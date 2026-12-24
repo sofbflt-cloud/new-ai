@@ -139,13 +139,13 @@ fun SettingsDialog(
     val focusManager = LocalFocusManager.current
     Card(
       modifier =
-        Modifier.fillMaxSize().clickable(
+        Modifier.fillMaxSize().padding(8.dp).clickable(
           interactionSource = interactionSource,
           indication = null, // Disable the ripple effect
         ) {
           focusManager.clearFocus()
         },
-      shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
+      shape = RoundedCornerShape(28.dp),
     ) {
       Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp),
@@ -389,8 +389,8 @@ fun SettingsDialog(
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-              Box(modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape).padding(10.dp)) {
-                Icon(Icons.Rounded.Analytics, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+              Box(modifier = Modifier.background(Color(0xFFEAF3F1), CircleShape).padding(10.dp)) {
+                Icon(Icons.Rounded.Analytics, contentDescription = null, tint = Color(0xFF4D807A))
               }
               Column(
                 modifier = Modifier.weight(1f).padding(end = 16.dp),
