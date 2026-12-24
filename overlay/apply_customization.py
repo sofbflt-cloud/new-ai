@@ -2147,7 +2147,7 @@ def update_manifest_and_gradle() -> None:
     gradle = read(gradle_path)
     gradle = gradle.replace("alias(libs.plugins.oss.licenses)", "")
     gradle = gradle.replace("implementation(libs.play.services.oss.licenses)", "")
-    gradle = gradle.replace("isMinifyEnabled = false", "isMinifyEnabled = true\\n      isShrinkResources = true", 1)
+    gradle = gradle.replace("isMinifyEnabled = false", "isMinifyEnabled = true\n      isShrinkResources = true", 1)
     gradle = re.sub(r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{NEW_PACKAGE}"', gradle)
     gradle = re.sub(r'versionCode\s*=\s*\d+', f'versionCode = {APP_VERSION_CODE}', gradle)
     gradle = re.sub(r'versionName\s*=\s*"[^"]+"', f'versionName = "{APP_VERSION}"', gradle)
