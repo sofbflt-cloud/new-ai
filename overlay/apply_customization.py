@@ -2653,6 +2653,7 @@ def configure_release_build_memory() -> None:
         content = heap_pattern.sub(lambda _: heap_args, content, count=1)
     else:
         content = content.rstrip() + "\n" + heap_args + "\n"
+    content = re.sub(r"(?m)^kotlin\\.compiler\\.execution\\.strategy=.*(?:\\n|$)", "", content)
     for key, value in (
         ("org.gradle.parallel", "false"),
         ("org.gradle.workers.max", "1"),
