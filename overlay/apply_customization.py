@@ -137,7 +137,7 @@ def update_home() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/home/HomeScreen.kt"
     text = read(path)
     text = text.replace('val text1 = "Google"', 'val text1 = "Local"')
-    text = text.replace('val text2 = "AI Edge Gallery"', 'val text2 = "AI"')
+    text = text.replace('val text2 = "Local AI"', 'val text2 = "AI"')
 
     start = text.find("@Composable\nprivate fun IntroText(enableAnimation: Boolean)")
     if start < 0:
@@ -275,7 +275,7 @@ def update_settings() -> None:
 def update_gemma_notice() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/common/tos/GemmaTermsOfUseDialog.kt"
     text = read(path)
-    old = '''              append("Gemma models on the Google AI Edge Gallery app are governed by the ")
+    old = '''              append("Gemma models on the Local AI app are governed by the ")
               append(
                 buildTrackableUrlAnnotatedString(
                   url = "https://ai.google.dev/gemma/terms",
