@@ -1001,12 +1001,11 @@ def create_brand_assets() -> None:
     res = APP / "src/main/res"
     assets = Path(__file__).resolve().parent / "assets"
     foreground_source = assets / "local_ai_foreground.png"
-    splash_source = assets / "local_ai_splash.png"
-    if not foreground_source.exists() or not splash_source.exists():
-        raise RuntimeError("Local AI icon source images are missing")
+    if not foreground_source.exists():
+        raise RuntimeError("Local AI icon source image is missing")
 
     foreground = Image.open(foreground_source).convert("RGBA")
-    splash = Image.open(splash_source).convert("RGBA")
+    splash = foreground.copy()
     foreground_target = res / "drawable-nodpi/ic_local_ai_foreground.png"
     foreground_target.parent.mkdir(parents=True, exist_ok=True)
     foreground.save(foreground_target, format="PNG", optimize=True)
