@@ -1255,6 +1255,10 @@ def redesign_settings_navigation() -> None:
     analytics_section = text[analytics_start:inner_close].strip("\n")
 
     replacement = """
+        Column(
+          modifier = Modifier.weight(1f, fill = true),
+          verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
         Row(
           modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(16.dp))
@@ -1359,7 +1363,13 @@ def patch_global_model_manager() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/GlobalModelManager.kt"
     text = read(path)
     imports = {
-        "import androidx.compose.material3.Button\n":
+        "import androidx.compose.material3.Button\n":    if "import androidx.compose.foundation.shape.RoundedCornerShape\n" not in text:
+        text = text.replace(
+            "import androidx.compose.material.icons.Icons\n",
+            "import androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.material.icons.Icons\n",
+            1,
+        )
+
             "import androidx.compose.material3.Button\nimport androidx.compose.material3.CircularProgressIndicator\nimport androidx.compose.material3.TextButton\n",
         "import androidx.compose.runtime.Composable\n":
             "import androidx.compose.animation.core.RepeatMode\nimport androidx.compose.animation.core.animateFloat\n"
