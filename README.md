@@ -1,20 +1,44 @@
 # Local AI
 
-A branded Android build of Google AI Edge Gallery, customized as **Local AI**.
+**Local AI** is a rebranded Android application for discovering, downloading, and running compatible generative AI models directly on the device.
 
-## Project status
+## Features
 
-This repository contains the Local AI customization layer and build automation. The full upstream source is synchronized from `google-ai-edge/gallery` before the Android build.
+- On-device text chat and prompt experiments.
+- Model library, downloads, and device performance benchmarks.
+- Image, audio, and other demos supported by the device and selected model.
+- Agent Skills and local device-action demonstrations.
+- Full-screen Settings and About page with developer contact links.
+- Qwen3-0.6B added to the downloadable LiteRT-LM model catalog.
 
-## Planned customization
+## Android app
 
-- Local AI name, icon, package identity and app metadata.
-- Full-screen settings page with developer information.
-- Removal of manual Hugging Face token controls and Gemma documentation links from the settings UI.
-- Additional compatible on-device model entries.
-- Automated Android APK build and GitHub Release.
+- Display name: Local AI
+- Application ID: com.mouhamed.localai
+- Version: 1.0.26
+- Minimum Android version: 12
+- Main code: Kotlin + Jetpack Compose
+- Inference runtime: LiteRT-LM
 
-## Attribution and license
+## Build
 
-The upstream application is licensed under Apache-2.0. Required upstream copyright and license notices are retained. Third-party model weights have their own separate licenses and terms.
+GitHub Actions imports the upstream source, applies the Local AI customizations, builds the debug APK, uploads it as an Actions artifact, and publishes it as a GitHub Release.
 
+Manual build (Android SDK and JDK 21 required):
+
+```bash
+cd Android/src
+./gradlew assembleDebug
+```
+
+See [LOCAL_AI_BUILD.md](LOCAL_AI_BUILD.md) for setup notes. Some gated model downloads may require a Hugging Face OAuth app. Public models such as Qwen3-0.6B do not require a manually entered access token.
+
+## Developer
+
+- محمد
+- Telegram: [@mouhamed_ma](https://t.me/mouhamed_ma)
+- Channel: [illctil](https://t.me/illctil)
+
+## Attribution and licensing
+
+This project is a customized build derived from the upstream Android application and is distributed under the Apache-2.0 license. Required upstream copyright and license notices are retained. Third-party libraries and model weights have their own licenses; review the license for each model before use.
