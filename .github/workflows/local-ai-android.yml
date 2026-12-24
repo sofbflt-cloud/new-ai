@@ -50,6 +50,8 @@ jobs:
             --exclude='**/__pycache__/' \
             --exclude='*.pyc' \
             /tmp/local-ai-upstream/ ./
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 -B overlay/install_launcher_icon.py .
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -116,7 +118,7 @@ jobs:
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.43-release
+          name: Local-AI-1.0.44-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -126,8 +128,8 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.43
-          name: Local AI v1.0.43
+          tag_name: local-ai-v1.0.44
+          name: Local AI v1.0.44
           body: |
             Local AI Android build.
 
