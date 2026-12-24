@@ -37,6 +37,7 @@ jobs:
 
       - name: Apply Local AI customization and sync complete source
         run: |
+          python3 -m py_compile overlay/apply_customization.py overlay/translate_android_resources.py
           python3 overlay/apply_customization.py /tmp/local-ai-upstream
           python3 overlay/translate_android_resources.py /tmp/local-ai-upstream/Android/src/app/src/main/res
           rsync -a --delete \

@@ -2595,32 +2595,37 @@ def create_brand_assets() -> None:
 
 
 def update_mlkit_ksp_toolchain() -> None:
-    """Use the stable ML Kit schema processor and a compatible KSP2 release."""
+    """Pin compatible ML Kit schema compiler and KSP2 versions."""
     path = APP.parent / "gradle" / "libs.versions.toml"
     content = read(path)
-    content = content.replace('ksp = "2.3.6"', 'ksp = "2.3.16"')
-    content = content.replace('mlkitGenaiSchema = "1.0.0-alpha2"', 'mlkitGenaiSchema = "1.0.0"')
-    if 'ksp = "2.3.16"' not in content or 'mlkitGenaiSchema = "1.0.0"' not in content:
-        raise RuntimeError("Stable ML Kit schema/KSP version update failed.")
+    updates = {
+        "ksp": "2.3.16",
+        "mlkitGenaiSchema": "1.0.0",
+    }
+    for key, value in updates.items():
+        pattern = re.compile(r"(?m)^" + re.escape(key) + r'\s*=\s*"[^"]+"\s*$')
+        content, count = pattern.subn(lambda _: f'{key} = "{value}"', content, count=1)
+        if count != 1:
+            raise RuntimeError(f"Could not set {key} to {value} in libs.versions.toml")
     write(path, content)
 
 
 def configure_release_build_memory() -> None:
-    """Normalize Gradle properties and remove duplicate heap entries before release builds."""
+    """Normalize Gradle properties to avoid R8/Lint heap exhaustion on release builds."""
     path = APP.parent / "gradle.properties"
     if not path.exists():
         raise RuntimeError(f"Gradle properties file is missing: {path}")
     properties = {
-        "org.gradle.jvmargs": "-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError",
+        "org.gradle.jvmargs": "-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8",
         "org.gradle.parallel": "false",
         "org.gradle.workers.max": "1",
         "kotlin.compiler.execution.strategy": "in-process",
         "ksp.incremental": "false",
     }
-    existing = read(path).splitlines()
+    lines = read(path).splitlines()
     output = []
     written = set()
-    for line in existing:
+    for line in lines:
         stripped = line.strip()
         if stripped and not stripped.startswith("#") and "=" in stripped:
             key = stripped.split("=", 1)[0].strip()
@@ -2633,9 +2638,9 @@ def configure_release_build_memory() -> None:
     for key, value in properties.items():
         if key not in written:
             output.append(f"{key}={value}")
+            written.add(key)
     newline = chr(10)
     write(path, newline.join(output).rstrip() + newline)
-
 
 
 def update_model_allowlist() -> None:
@@ -2747,11 +2752,11 @@ def verify_customization() -> None:
 
 
 def create_build_notes() -> None:
-    notes = """# Local AI build notes
+    notes = f"""# Local AI build notes
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.38
+- Version: {APP_VERSION}
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
