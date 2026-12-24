@@ -98,8 +98,8 @@ def set_branding(root: Path) -> None:
         'android:scheme="localai"',
     )
 
-    # Remove the Google web-launcher deep-link filter only. It is not used for model
-    # discovery, authentication, downloads, inference, or app navigation.
+    # Remove the obsolete Google website deep-link filter only. Keep the app's own
+    # local scheme and Hugging Face OAuth callback so model sign-in remains possible.
     marker = "developers.google.com/.well-known/assetlinks.json"
     start = manifest.find(marker)
     if start >= 0:
