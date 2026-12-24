@@ -769,17 +769,20 @@ def update_manifest_and_gradle() -> None:
     ):
         if theme_path.exists():
             theme = read(theme_path)
-            theme = re.sub(
-                r'  <style name="Theme.Gallery.OssLicenses"[^>]*>.*?</style>\\s*',
-                "",
-                theme,
-                flags=re.S,
-            )
-            theme = re.sub(
-                r'(<item name="windowSplashScreenBackground">)[^<]*(</item>)',
-                r'\\1#FF111827\\2',
-                theme,
-            )
+            style_start = theme.find('<style name="Theme.Gallery.OssLicenses"')
+            if style_start >= 0:
+                style_end = theme.find("</style>", style_start)
+                if style_end >= 0:
+                    theme = theme[:style_start] + theme[style_end + len("</style>"):]
+            splash_start = theme.find('<item name="windowSplashScreenBackground">')
+            if splash_start >= 0:
+                splash_end = theme.find("</item>", splash_start)
+                if splash_end >= 0:
+                    theme = (
+                        theme[:splash_start]
+                        + '<item name="windowSplashScreenBackground">#FF111827</item>'
+                        + theme[splash_end + len("</item>"):]
+                    )
             write(theme_path, theme)
 
     gradle_path = APP / "build.gradle.kts"
