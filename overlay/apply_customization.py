@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.35"
-APP_VERSION_CODE = 70
+APP_VERSION = "1.0.36"
+APP_VERSION_CODE = 71
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -1114,8 +1114,17 @@ def validate_locale_resources() -> None:
                 if expected != actual:
                     raise RuntimeError(f"{locale}: plural placeholder mismatch for {key}/{quantity}")
         for key, base_node in base_arrays.items():
-            if len(base_node.findall("item")) != len(arrays[key].findall("item")):
+            source_items = base_node.findall("item")
+            localized_items = arrays[key].findall("item")
+            if len(source_items) != len(localized_items):
                 raise RuntimeError(f"{locale}: array size mismatch for {key}")
+            for index, (source_item, localized_item) in enumerate(zip(source_items, localized_items)):
+                expected = sorted(placeholder_re.findall("".join(source_item.itertext())))
+                actual = sorted(placeholder_re.findall("".join(localized_item.itertext())))
+                if expected != actual:
+                    raise RuntimeError(f"{locale}: array placeholder mismatch in {key}[{index}]")
+                if not "".join(localized_item.itertext()).strip():
+                    raise RuntimeError(f"{locale}: empty array item in {key}[{index}]")
 
 
 
@@ -1853,7 +1862,7 @@ def polish_settings_screen() -> None:
     text = text.replace("Color(0xFF7664A8)", "Color(0xFF365B83)")
     text = text.replace(
         "icon = Icons.Rounded.Info,\n                accent = Color(0xFF365B83),\n                iconBackground = Color(0xFFEAF1F6),",
-        "icon = Icons.Rounded.Info,\n                accent = Color(0xFFAD8135),\n                iconBackground = Color(0xFFF6F0E4),",
+        "icon = Icons.Rounded.Info,\n                accent = Color(0xFF4D807A),\n                iconBackground = Color(0xFFEAF3F1),",
         1,
     )
     text = text.replace(
@@ -2412,6 +2421,26 @@ if (!localAiKeyStoreBase64.isNullOrBlank()) {
 }
 """,
     )
+    gradle_properties_path = ROOT / "Android/src/gradle.properties"
+    if not gradle_properties_path.exists():
+        raise RuntimeError("Android/src/gradle.properties file not found")
+    gradle_property_lines = [
+        line for line in read(gradle_properties_path).splitlines()
+        if not line.startswith((
+            "org.gradle.jvmargs=",
+            "org.gradle.parallel=",
+            "org.gradle.workers.max=",
+            "kotlin.compiler.execution.strategy=",
+        ))
+    ]
+    gradle_property_lines.extend([
+        "org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8",
+        "org.gradle.parallel=false",
+        "org.gradle.workers.max=1",
+        "kotlin.compiler.execution.strategy=in-process",
+    ])
+    write(gradle_properties_path, "\\n".join(gradle_property_lines) + "\\n")
+
 
     config_path = APP / "src/main/java/com/mouhamed/localai/common/ProjectConfig.kt"
     if config_path.exists():
@@ -2516,23 +2545,13 @@ def create_brand_assets() -> None:
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#F4F7FB"
-        android:strokeWidth="6.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M25,59 C22,43 32,28 48,24 C63,20 78,28 83,43 C87,55 80,66 69,74" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#4CB8AE"
-        android:strokeWidth="6.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M83,49 C86,65 76,80 60,84 C45,88 30,80 25,65 C21,53 28,42 39,34" />
-    <path
-        android:fillColor="#D6B36A"
-        android:pathData="M54,39 C56,47 60,51 69,54 C60,57 56,61 54,69 C51,61 47,57 39,54 C47,51 51,47 54,39 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,19 C35,19 19,35 19,54 C19,73 35,89 54,89 C73,89 89,73 89,54 C89,35 73,19 54,19 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,29 L54,42 M66,54 L79,54 M54,66 L54,79 M29,54 L42,54" />
+    <path android:fillColor="#4D807A" android:pathData="M54,40 L60,49 L69,54 L60,59 L54,68 L48,59 L39,54 L48,49 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M49,13 A5,5 0 1,0 59,13 A5,5 0 1,0 49,13 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M83,49 A5,5 0 1,0 93,49 A5,5 0 1,0 83,49 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M49,83 A5,5 0 1,0 59,83 A5,5 0 1,0 49,83 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M13,49 A5,5 0 1,0 23,49 A5,5 0 1,0 13,49 Z" />
 </vector>
 """
     monochrome = """<?xml version="1.0" encoding="utf-8"?>
@@ -2541,9 +2560,13 @@ def create_brand_assets() -> None:
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M25,59 C22,43 32,28 48,24 C63,20 78,28 83,43 C87,55 80,66 69,74" />
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M83,49 C86,65 76,80 60,84 C45,88 30,80 25,65 C21,53 28,42 39,34" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,39 C56,47 60,51 69,54 C60,57 56,61 54,69 C51,61 47,57 39,54 C47,51 51,47 54,39 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,19 C35,19 19,35 19,54 C19,73 35,89 54,89 C73,89 89,73 89,54 C89,35 73,19 54,19 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,29 L54,42 M66,54 L79,54 M54,66 L54,79 M29,54 L42,54" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,40 L60,49 L69,54 L60,59 L54,68 L48,59 L39,54 L48,49 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M49,13 A5,5 0 1,0 59,13 A5,5 0 1,0 49,13 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M83,49 A5,5 0 1,0 93,49 A5,5 0 1,0 83,49 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M49,83 A5,5 0 1,0 59,83 A5,5 0 1,0 49,83 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M13,49 A5,5 0 1,0 23,49 A5,5 0 1,0 13,49 Z" />
 </vector>
 """
     write(drawable / "ic_local_ai_foreground.xml", foreground)
@@ -2635,7 +2658,7 @@ def update_model_allowlist() -> None:
 
     for model in data.get("models", []):
         if model.get("name") == "EmbeddingGemma-2":
-            model["commitHash"] = "86b903a293f96d042bb92e1b7af333d94114458f"
+            model["commitHash"] = "main"
             model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
             # The optional sample archive endpoint is stale and returns HTTP 404.
             # Samples are not required to run the embedding model, so keep its download independent.
@@ -2706,6 +2729,8 @@ def verify_customization() -> None:
     expected_model_url = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
     if model.get("url") != expected_model_url or model.get("extraDataFiles"):
         raise RuntimeError("EmbeddingGemma-2 download metadata is not release-ready")
+    if model.get("commitHash") != "main":
+        raise RuntimeError("EmbeddingGemma-2 revision metadata must match its canonical URL")
     manifest_text = read(APP / "src/main/AndroidManifest.xml")
     gradle_text = read(APP / "build.gradle.kts")
     if "OssLicenses" in manifest_text or "play.services.oss.licenses" in gradle_text:
@@ -2726,7 +2751,7 @@ def create_build_notes() -> None:
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.35
+- Version: 1.0.36
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
