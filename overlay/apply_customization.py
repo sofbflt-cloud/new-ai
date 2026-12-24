@@ -1362,14 +1362,14 @@ def patch_global_model_manager() -> None:
     """Show animated progress and actionable empty states instead of a blank model catalog."""
     path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/GlobalModelManager.kt"
     text = read(path)
-    imports = {
-        "import androidx.compose.material3.Button\n":    if "import androidx.compose.foundation.shape.RoundedCornerShape\n" not in text:
+    if "import androidx.compose.foundation.shape.RoundedCornerShape\n" not in text:
         text = text.replace(
             "import androidx.compose.material.icons.Icons\n",
             "import androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.material.icons.Icons\n",
             1,
         )
-
+    imports = {
+        "import androidx.compose.material3.Button\n":
             "import androidx.compose.material3.Button\nimport androidx.compose.material3.CircularProgressIndicator\nimport androidx.compose.material3.TextButton\n",
         "import androidx.compose.runtime.Composable\n":
             "import androidx.compose.animation.core.RepeatMode\nimport androidx.compose.animation.core.animateFloat\n"
