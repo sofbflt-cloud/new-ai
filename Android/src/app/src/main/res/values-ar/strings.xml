@@ -41,10 +41,13 @@
   <string name="aichat_initializing_title" translatable="true" description="Status indicator when initializing model. [CHAR_LIMIT=31]">تهيئة النموذج</string>
   <string name="aichat_initializing_content" translatable="true" description="Loading message shown while a chat or translator session is initializing. [CHAR_LIMIT=110]">انتظر، قد يستغرق هذا ما يصل إلى دقيقة واحدة</string>
   <string name="app_intro" translatable="true" description="Introduction text shown on the home screen. [CHAR_LIMIT=90]">استكشف عالمًا من النماذج المذهلة الموجودة على الجهاز من</string>
+  <string name="askimage_emptystate_title">اسأل عن صورة</string>
+  <string name="askaudio_emptystate_title">تفريغ الصوت</string>
   <string name="askaudio_emptystate_content" translatable="true" description="Instructions shown when starting a chat with audio input, explaining how to add a clip. [CHAR_LIMIT=234]">للبدء، انقر فوق + أدناه لإضافة مقطع صوتي (يقتصر على مقطع واحد لمدة تصل إلى 30 ثانية) واكتب مطالبة نسخ أو ترجمة ذلك!</string>
   <string name="gallery_news_notification_title" translatable="true" description="Default title for push notifications about gallery news; Gallery is the Local AI product name and News is a generic term, not Google News. [CHAR_LIMIT=26]">تحديثات AI المحلية</string>
   <string name="baseline" translatable="true" description="Label for a button or chip to set a benchmark run as the comparison baseline. [CHAR_LIMIT=18]">خط الأساس</string>
   <string name="basic_info" translatable="true" description="Header for a section showing basic information about a benchmark run. [CHAR_LIMIT=26]">معلومات أساسية</string>
+  <string name="benchmark">اختبار الأداء</string>
   <string name="benchmark_comparison_help_title" translatable="true" description="Title of the help dialog explaining benchmark comparisons. [CHAR_LIMIT=45]">كيفية مقارنة عمليات تشغيل المعيار</string>
   <string name="benchmark_comparison_help_content" translatable="true" description="Detailed instructions on how to compare benchmark results. [CHAR_LIMIT=369]">قارن عمليات تشغيل المعيار من خلال النقر على شريحة **خط الأساس** على أي بطاقة نتائج تشغيل لتعيين التشغيل كخط أساس للمقارنة. سنقوم تلقائيًا بحساب وعرض فروق النسبة المئوية في **جميع** بطاقات نتائج التشغيل الأخرى.</string>
   <string name="benchmark_model" translatable="true" description="Title of the screen where users configure and run benchmarks. [CHAR_LIMIT=30]">نموذج المعيار</string>
@@ -84,6 +87,7 @@
   <string name="config_dialog_tab_model_configs" translatable="true" description="Tab label for model-specific configurations in the configuration side sheet; shown on two lines. [CHAR_LIMIT=22]">إعدادات النموذج</string>
   <string name="config_dialog_tab_system_prompt" translatable="true" description="Tab label for system prompt configuration; shown on two lines. [CHAR_LIMIT=22]">تعليمات النظام</string>
   <string name="config_dialog_tab_audio" translatable="true" description="Tab label for speech recognition and text-to-speech audio settings in the configuration side sheet. [CHAR_LIMIT=12]">الصوت</string>
+  <string name="config_dialog_title" description="Title of the settings/configuration dialog. [CHAR_LIMIT=26]">إعدادات التكوين</string>
   <string name="config_dialog_configure_settings_title" translatable="true" description="Title of the configuration dialog when voice and TTS settings are included. [CHAR_LIMIT=40]">تكوين الإعدادات</string>
   <string name="benchmark_config_dialog_title" translatable="true" description="Title of the benchmark configuration dialog. [CHAR_LIMIT=29]">تكوينات المعيار</string>
   <string name="start" translatable="true" description="Button label to start benchmarking. [CHAR_LIMIT=9]">بدء</string>
@@ -227,8 +231,11 @@
   <string name="set_timer_message" translatable="true" description="Status message indicating the app is setting a timer for a specific number of seconds. [CHAR_LIMIT=110]">ضبط المؤقت للثواني %1$d.</string>
   <string name="add_calendar_event_message" translatable="true" description="Status message confirming a calendar event is being added. [CHAR_LIMIT=110]">إضافة \"اجتماع الفريق (10 صباحًا - 11 صباحًا)\" إلى التقويم الخاص بك.</string>
   <string name="take_picture_message" translatable="true" description="Status message confirming the camera app is being opened. [CHAR_LIMIT=45]">فتح تطبيق الكاميرا.</string>
+  <string name="mobile_actions_title">الإجراءات على الهاتف</string>
   <string name="mobile_actions_description" translatable="true" description="Subtitle/description of the Mobile Actions feature, explaining users can control the device. [CHAR_LIMIT=44]">تحكم في جهازك بأوامر بسيطة</string>
   <string name="mobile_actions_supported_actions" translatable="true" description="Header for the list of sample commands supported by the mobile actions model. [CHAR_LIMIT=30]">نماذج الإجراءات المدعومة:</string>
+  <string name="mobile_actions_tab_model_response">رد النموذج</string>
+  <string name="mobile_actions_tab_function_called">الدوال المستدعاة</string>
   <string name="update" translatable="true" description="Button label to update a model to a newer version. [CHAR_LIMIT=18]">تحديث</string>
   <string name="update_available" translatable="true" description="Label indicating a new version of the model is available. [CHAR_LIMIT=20]">التحديث متاح</string>
   <string name="view_results" translatable="true" description="Button label to navigate to the benchmark results viewer. [CHAR_LIMIT=12]">عرض النتائج</string>
@@ -263,6 +270,11 @@
   <string name="mobile_actions_challenge_instruction_4" translatable="true" description="Fourth step of instructions, telling the user to tap the button to load the model. [CHAR_LIMIT=105]">4. اضغط على <![CDATA[<b>Load Model</b>]]> أدناه لفتح العرض التوضيحي.</string>
   <string name="mobile_actions_challenge_email_colab" translatable="true" description="Button label to send the link to the guide/colab to the user's email. [CHAR_LIMIT=30]">دليل البريد الإلكتروني لنفسي</string>
   <string name="mobile_actions_challenge_load_model" translatable="true" description="Button label to initiate loading the custom-built model. [CHAR_LIMIT=20]">تحميل النموذج</string>
+  <string name="xrteacher_engine_mlkit_asr">التعرّف على الكلام (ML Kit)</string>
+  <string name="xrteacher_engine_parakeet_asr">التعرّف على الكلام (Parakeet)</string>
+  <string name="xrteacher_engine_mlkit_tts">تحويل النص إلى كلام (ML Kit)</string>
+  <string name="xrteacher_engine_kokoro_tts">تحويل النص إلى كلام (Kokoro)</string>
+  <string name="xrteacher_engine_pocket_tts">تحويل النص إلى كلام (PocketTTS)</string>
   <string name="xrteacher_engine_warming" translatable="true" description="Status label shown next to a pulsing yellow dot in the AR Language Teacher heads-up display while an on-device speech engine is still downloading or warming up. %1$s is the engine name, for example 'ML Kit TTS'. [CHAR_LIMIT=50]">%1$s (تدفئة...)</string>
   <string name="xrteacher_engine_error" translatable="true" description="Status label shown next to a red dot in the AR Language Teacher heads-up display when the selected speech engine couldn't start. %1$s is the engine name, for example 'ML Kit TTS'. [CHAR_LIMIT=50]">%1$s (خطأ)</string>
   <string name="xrteacher_engine_asr_native" translatable="true" description="Status label shown next to a status dot in the AR Language Teacher heads-up display when speech recognition is being served by the built-in Android on-device recognizer. [CHAR_LIMIT=35]">ASR (مدمج)</string>
@@ -642,6 +654,7 @@
   <string name="unsaved_changes_stay" translatable="true" description="This string appears within the Scrapbook editors as a dialog button within the exit confirmation. It means to cancel exiting and stay. [CHAR_LIMIT=30]">البقاء</string>
   <string name="unsaved_changes_exit" translatable="true" description="This string appears within the Scrapbook editors as a dialog button within the exit confirmation. It means to confirm exiting and lose changes. [CHAR_LIMIT=30]">خروج</string>
   <string name="vertical" translatable="true" description="This string appears within the Scrapbook grid maker as a layout option within the grid generator. It means vertical orientation. [CHAR_LIMIT=30]">عمودي</string>
+  <string name="aichat_emptystate_title">محادثة AI</string>
   <string name="aichat_emptystate_content" translatable="true" description="Description text shown on the empty state screen of the AI Chat feature, explaining what it does. [CHAR_LIMIT=110]">قم بالدردشة مع نماذج اللغات الكبيرة الموجودة على الجهاز.</string>
   <string name="aichat_emptystate_support_audio" translatable="true" description="Description text shown on the empty state screen of the AI Chat feature, explaining the multimodal limits. [CHAR_LIMIT=90]">يدعم مقطع صوتي واحد يصل إلى 30 ثانية.</string>
   <string name="add_script" translatable="true" description="Title of the dialog for adding a new script to a skill. [CHAR_LIMIT=26]">إضافة برنامج نصي</string>
@@ -661,6 +674,7 @@
   <string name="add_skill_dialog_title_from_local_import" translatable="true" description="Title of the dialog for importing a skill from the device's local storage. [CHAR_LIMIT=31]">استيراد المهارة المحلية</string>
   <string name="add_skill_dialog_subtitle_from_local_import" translatable="true" description="Instructions for developers on how to prepare the skill directory on the device before importing it. [CHAR_LIMIT=118]">يرجى أولاً \"adb دفع\" دليل المهارات بالكامل إلى /sdcard/تنزيل</string>
   <string name="add_skill_manual_input_sheet_title" translatable="true" description="Title of the bottom sheet when the user is creating a new skill manually. [CHAR_LIMIT=26]">إنشاء مهارة</string>
+  <string name="agent_skills">مهارات الوكيل</string>
   <string name="disclaimer_dialog_content" translatable="true" description="Disclaimer warning users about the risks of using third-party skills. [CHAR_LIMIT=544]">لا يتم إنشاء مهارات الطرف الثالث أو اعتمادها بواسطة مطور الذكاء الاصطناعي المحلي. المطور ليس مسؤولاً عن محتوياته أو الأمان أو ممارسات التعامل مع البيانات. \n\n توخي الحذر قبل تقديم معلومات حساسة مثل التعريف الشخصي أو كلمات المرور أو الرموز المميزة أو مفاتيح API. \n\n قد يكون لكل مهارة شروطها وممارسات الخصوصية الخاصة بها.</string>
   <string name="disclaimer_dialog_title" translatable="true" description="Title of the disclaimer dialog shown when adding a third-party skill. [CHAR_LIMIT=35]">إضافة مهارة طرف ثالث</string>
   <string name="disclaimer_dialog_agree" translatable="true" description="Button label to agree to the disclaimer terms and proceed. [CHAR_LIMIT=15]">أوافق</string>
@@ -951,11 +965,44 @@
   <string name="external_prompt_dialog_content" translatable="true" description="Body of the dialog asking the user to review a chat prompt that arrived from a link or another app before sending it to the on-device AI agent, which may run tools or perform actions on the user's behalf. [CHAR_LIMIT=190]">تم فتح هذه المطالبة من رابط أو تطبيق آخر. قم بمراجعتها بعناية قبل إرسالها إلى الوكيل، الذي قد يقوم بإجراءات نيابة عنك.</string>
   <string name="external_prompt_dialog_prompt_label" translatable="true" description="Label shown above the text of the externally supplied prompt in the review dialog. [CHAR_LIMIT=12]">مطالبة</string>
   <string name="external_prompt_dialog_send" translatable="true" description="Button label to confirm sending the externally supplied prompt to the on-device AI agent. [CHAR_LIMIT=8]">إرسال</string>
+  <string name="config_label_max_tokens">الحد الأقصى للرموز</string>
+  <string name="config_label_max_output_tokens">الحد الأقصى لرموز الإخراج</string>
+  <string name="config_label_temperature">درجة الحرارة</string>
+  <string name="config_label_default_max_tokens">الحد الافتراضي للرموز</string>
+  <string name="config_label_default_topk">TopK الافتراضي</string>
+  <string name="config_label_default_topp">TopP الافتراضي</string>
+  <string name="config_label_default_temperature">درجة الحرارة الافتراضية</string>
+  <string name="config_label_support_image">دعم الصور</string>
+  <string name="config_label_support_audio">دعم الصوت</string>
+  <string name="config_label_support_tiny_garden">دعم Tiny Garden</string>
+  <string name="config_label_support_mobile_actions">دعم إجراءات الهاتف</string>
+  <string name="config_label_support_thinking">دعم التفكير</string>
+  <string name="config_label_support_speculative_decoding">دعم فك الترميز التكهني</string>
+  <string name="config_label_enable_thinking">تفعيل التفكير</string>
+  <string name="config_label_enable_speculative_decoding">تفعيل فك الترميز التكهني</string>
   <string name="config_label_enable_context_compression" translatable="true" description="This string appears as a switch label in the model configuration dialog, allowing the user to toggle automatic conversation context compression when approaching the token limit. [CHAR_LIMIT=45]">ضغط السياق تلقائيًا</string>
   <string name="config_desc_enable_context_compression" translatable="true" description="This string appears as helper text below the 'Automatically compress context' switch in the model configuration dialog, explaining that the chat context will be automatically compressed when approaching the token limit. [CHAR_LIMIT=160]">عندما تقترب الدردشة من حد الرمز المميز، قم بضغط سياق الدردشة تلقائيًا حتى أتمكن من مواصلة الدردشة.  إحصائيات</string>
+  <string name="config_label_max_result_count">الحد الأقصى لعدد النتائج</string>
+  <string name="config_label_use_gpu">استخدام GPU</string>
+  <string name="config_label_accelerator">المسرّع</string>
+  <string name="config_label_vision_accelerator">مسرّع الرؤية</string>
+  <string name="config_label_visual_token_budget">ميزانية رموز الرؤية</string>
+  <string name="config_label_compatible_accelerators">المسرّعات المتوافقة</string>
+  <string name="config_label_warm_up_iterations">مرات التهيئة</string>
+  <string name="config_label_benchmark_iterations">مرات اختبار الأداء</string>
+  <string name="config_label_iterations">عدد التكرارات</string>
+  <string name="config_label_model_type">نوع النموذج</string>
+  <string name="config_label_model">النموذج</string>
+  <string name="config_label_reset_conversation_turn_count">عدد الأدوار قبل إعادة ضبط المحادثة</string>
+  <string name="config_label_prefill_tokens">رموز الإدخال المسبق</string>
+  <string name="config_label_decode_tokens">رموز فك الترميز</string>
+  <string name="config_label_number_of_runs">عدد مرات التشغيل</string>
   <string name="stats_on_accelerator" translatable="true" description="Label for the section displaying performance statistics on a specific hardware accelerator (e.g., 'Stats on GPU'). [CHAR_LIMIT=22]">على %1$s</string>
   <string name="gemma4_intro_part_1" translatable="true" description="First part of the introductory text on the home screen, preceding a link to the LiteRT community. [CHAR_LIMIT=90]">اكتشف نماذج الذكاء الاصطناعي الموجودة على الجهاز من</string>
   <string name="gemma4_intro_part_2" translatable="true" description="Second part of the introductory text, connecting the LiteRT community link and the Gemma 4 link. [CHAR_LIMIT=40]">، بما في ذلك</string>
+  <string name="config_label_show_3d_spinner">إظهار مؤشر ثلاثي الأبعاد أثناء إنشاء الصور</string>
+  <string name="config_label_font_size">حجم الخط</string>
+  <string name="config_label_max_char_count">الحد الأقصى لعدد الأحرف</string>
   <string name="new_badge" translatable="true" description="Badge label indicating a new feature. [CHAR_LIMIT=8]">الجديد</string>
   <string name="gemma_reskin_try_gemma_4_chat" translatable="true" description="Promo card description to try Gemma 4 chat. [CHAR_LIMIT=65]">تحدث اليوم مع أحدث طراز من Gemma 4</string>
   <string name="gemma_reskin_try_gemma_4_skills" translatable="true" description="Promo card description to try Gemma 4 skills. [CHAR_LIMIT=65]">احصل على Gemma 4 مهام وكيل كاملة لك</string>
@@ -998,6 +1045,12 @@
   <string name="try_speech_description" translatable="true" description="Description for the Try Speech (ASR/TTS) section on the home screen. 'XR Language Teacher' and 'AI Chat' are product feature names in the app (not generic terms). [CHAR_LIMIT=200]">أصبح التعرف على الكلام وتحويل النص إلى كلام متاحًا الآن! جربها في XR Language Teacher وAI Chat اليوم.</string>
   <string name="try_speech_chat_description" translatable="true" description="Promo card description for the AI Chat feature on the home screen when speech is highlighted. Chat is a generic term, not a product name. [CHAR_LIMIT=120]">الدردشة مع نماذج Gemma باستخدام الإملاء الصوتي والاستجابات الصوتية المنطوقة</string>
   <string name="explore_other_use_cases" translatable="true" description="Section header for other use cases. [CHAR_LIMIT=30]">استكشاف حالات الاستخدام الأخرى</string>
+  <string name="task_label_ai_chat">محادثة AI</string>
+  <string name="task_label_prompt_lab">مختبر المطالبات</string>
+  <string name="task_label_ask_image">اسأل عن صورة</string>
+  <string name="task_label_audio_scribe">تفريغ الصوت</string>
+  <string name="task_label_tiny_garden">الحديقة الصغيرة</string>
+  <string name="task_label_agent_skills">مهارات الوكيل</string>
   <string name="task_desc_ai_chat" translatable="true" description="Description for the AI Chat task. [CHAR_LIMIT=90]">الدردشة مع نماذج اللغات كبيرة الحجم على الجهاز</string>
   <string name="task_short_desc_ai_chat" translatable="true" description="Short description for the AI Chat task. [CHAR_LIMIT=45]">الدردشة مع LLM على الجهاز</string>
   <string name="task_desc_ask_image" translatable="true" description="Description for the Ask Image task. [CHAR_LIMIT=106]">طرح أسئلة حول الصور ذات الحجم الكبير على الجهاز نماذج اللغة</string>
@@ -1018,6 +1071,7 @@
   <string name="download_extra_data_notification_content_fail" translatable="true" description="Content of system notification when an extra data file download fails, where %1$s is the component label. [CHAR_LIMIT=60]">فشل تنزيل ملف البيانات الإضافية \'%1$s\'</string>
   <string name="download_extra_data_notification_title_paused" translatable="true" description="Title of the system notification shown when the download of a model's extra data file pauses while the app is in the background, e.g. because the network connection was lost. The download can be resumed from the app. [CHAR_LIMIT=45]">توقف تنزيل ملف البيانات الإضافية</string>
   <string name="download_extra_data_notification_content_paused" translatable="true" description="Body of the system notification shown when the download of a model's extra data file pauses while the app is in the background. Tapping it opens the app, where the user can resume the download. %1$s is the extra data file's label, e.g. 'Magic touch'. [CHAR_LIMIT=100]">افتح التطبيق لاستئناف تنزيل ملف البيانات الإضافية \'%1$s\'.</string>
+  <string name="task_label_smart_album">بحث فوري في الوسائط</string>
   <string name="task_desc_smart_album" translatable="true" description="Description for the Smart Album task. [CHAR_LIMIT=97]">يمكنك تنظيم الصور ومقاطع الفيديو والبحث فيها محليًا باستخدام EmbeddingGemma 2</string>
   <string name="task_short_desc_smart_album" translatable="true" description="Short description for the Smart Album task. [CHAR_LIMIT=45]">تنظيم الصور والبحث عنها محليًا</string>
   <string name="smartalbum_welcome_title" translatable="true" description="Welcome title for Instant Media Search. [CHAR_LIMIT=34]">البحث الفوري في الوسائط</string>
@@ -1130,6 +1184,7 @@
   <string name="task_short_desc_tiny_garden" translatable="true" description="Short description for the Tiny Garden task. [CHAR_LIMIT=45]">استخدم اللغة الطبيعية للزراعة</string>
   <string name="task_desc_video_moment_finder" translatable="true" description="Description of the Video Moment Finder task, shown on the task detail page; EmbeddingGemma 2 is a model name and should not be translated.">ابحث عن اللحظات في مقاطع الفيديو باستخدام اللغة الطبيعية مع EmbeddingGemma 2</string>
   <string name="task_short_desc_video_moment_finder" translatable="true" description="One-line subtitle shown under the Video Moment Finder task title on the home screen task card.">ابحث عن اللحظات في مقاطع الفيديو</string>
+  <string name="videomomentfinder_feature_name">العثور على لحظات الفيديو</string>
   <string name="videomomentfinder_project_list_empty_description" translatable="true" description="Body text of the empty state shown before any video has been added, explaining what the feature does; EmbeddingGemma 2 is a model name and should not be translated.">ابحث عن اللحظات في مقاطع الفيديو باستخدام اللغة الطبيعية مع EmbeddingGemma 2</string>
   <string name="videomomentfinder_add_video_button" translatable="true" description="Label on the button in the empty state that opens the photo picker so the user can add a first video.">إضافة فيديو</string>
   <string name="videomomentfinder_add_another_video" translatable="true" description="Label and accessibility description of the tile that lets the user add one more video to the grid of videos.">أضف فيديو آخر</string>
