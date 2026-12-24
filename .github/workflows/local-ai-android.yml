@@ -77,9 +77,12 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Verify EmbeddingGemma 2 download endpoint
+      - name: Verify published model catalog and EmbeddingGemma 2 endpoint
         shell: bash
         run: |
+          ALLOWLIST_URL="https://raw.githubusercontent.com/sofbflt-cloud/new-ai/refs/heads/main/model_allowlists/1_0_45.json"
+          curl --fail --location --silent --show-error --max-time 60 "$ALLOWLIST_URL" -o /tmp/local-ai-allowlist.json
+          python3 -m json.tool /tmp/local-ai-allowlist.json >/dev/null
           MODEL_URL="https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
           curl --fail --location --silent --show-error --head --max-time 90 "$MODEL_URL" >/dev/null
           echo "EmbeddingGemma 2 model endpoint is reachable."
@@ -116,7 +119,7 @@ jobs:
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.44-release
+          name: Local-AI-1.0.45-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -126,8 +129,8 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.44
-          name: Local AI v1.0.44
+          tag_name: local-ai-v1.0.45
+          name: Local AI v1.0.45
           body: |
             Local AI Android build.
 

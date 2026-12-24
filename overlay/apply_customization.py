@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.44"
-APP_VERSION_CODE = 79
+APP_VERSION = "1.0.45"
+APP_VERSION_CODE = 80
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -160,6 +160,11 @@ def update_language_resources() -> None:
         "home_intro_text": "Download a compatible AI model once, then chat and explore its capabilities directly on your phone. Supported models can run offline after download.",
         "privacy_policy_title": "Privacy policy",
         "terms_of_use_title": "Terms of use",
+        "settings_tab_general": "General",
+        "settings_tab_voice": "Voice",
+        "settings_tab_about": "About",
+        "model_catalog_empty_title": "No models are available",
+        "model_catalog_empty_description": "Check your connection or retry the model catalog. You can also import a model from a file.",
         "privacy_policy_body": "Local AI is designed to run compatible downloaded models on your device. When you chat with a fully local model, the prompt and response are processed by that model on your phone.\n\nInternet is used to browse and download model files and may be required for optional connected services. Model hosting providers receive normal network requests needed for downloads.\n\nIf you enable Usage diagnostics in Settings, the app may send anonymous usage and diagnostic signals through its analytics component. You can turn this option off in Settings.\n\nWhen you connect third-party tools, MCP servers, or skills, information required by those services may be sent to their operators. Review their privacy terms before sharing personal or confidential information.\n\nThe app stores preferences and downloaded model files locally. Third-party models and services may follow different privacy practices.",
         "terms_of_use_body": "Use Local AI lawfully and responsibly. AI output can be inaccurate, incomplete, biased, or inappropriate. Verify important information and do not treat output as professional advice.\n\nEach model has its own license and usage restrictions. Check the model license before downloading or using it. You are responsible for complying with those terms.\n\nDownloading models and using connected services may require internet access and may be subject to provider terms, fees, and availability.\n\nDo not use the app or connected tools to violate laws, infringe rights, distribute malware, or access data without authorization.\n\nThe app and third-party components are provided as available. Features and model performance vary by device hardware, memory, and third-party availability.",
     }
@@ -187,6 +192,11 @@ def update_language_resources() -> None:
             "home_intro_text": "نزّل نموذج ذكاء اصطناعي متوافقًا مرة واحدة، ثم تحدث واستكشف إمكاناته مباشرة على هاتفك. تعمل النماذج المدعومة دون اتصال بعد تنزيلها.",
             "privacy_policy_title": "سياسة الخصوصية",
             "terms_of_use_title": "شروط الاستخدام",
+            "settings_tab_general": "عام",
+            "settings_tab_voice": "الصوت",
+            "settings_tab_about": "حول التطبيق",
+            "model_catalog_empty_title": "لا توجد نماذج متاحة",
+            "model_catalog_empty_description": "تحقق من اتصالك أو أعد تحميل قائمة النماذج. ويمكنك أيضًا استيراد نموذج من ملف.",
             "privacy_policy_body": "صُمّم Local AI لتشغيل نماذج الذكاء الاصطناعي المتوافقة بعد تنزيلها على جهازك. عند استخدام نموذج محلي بالكامل، تتم معالجة رسالتك والرد على هاتفك.\n\nيُستخدم الإنترنت لتصفح ملفات النماذج وتنزيلها، وقد يلزم لبعض الخدمات المتصلة الاختيارية. وتتلقى مواقع استضافة النماذج طلبات الشبكة اللازمة للتنزيل.\n\nعند تفعيل خيار تشخيص الاستخدام في الإعدادات، قد يرسل التطبيق إشارات استخدام وتشخيص مجهولة عبر مكوّن التحليلات. يمكنك إيقاف هذا الخيار من الإعدادات.\n\nعند ربط أدوات أو خوادم MCP أو مهارات من جهات خارجية، قد تُرسل المعلومات اللازمة إلى مشغّلي تلك الخدمات. راجع سياساتهم قبل مشاركة معلومات شخصية أو سرية.\n\nيحفظ التطبيق التفضيلات وملفات النماذج التي تم تنزيلها محليًا. وقد تتبع النماذج والخدمات الخارجية ممارسات خصوصية مختلفة.",
             "terms_of_use_body": "استخدم Local AI بطريقة قانونية ومسؤولة. قد تكون مخرجات الذكاء الاصطناعي غير دقيقة أو ناقصة أو متحيزة أو غير مناسبة. تحقق من المعلومات المهمة ولا تعتبر المخرجات استشارة مهنية.\n\nلكل نموذج ترخيص وقيود استخدام خاصة به. راجع ترخيص النموذج قبل تنزيله أو استخدامه، وتتحمل مسؤولية الالتزام بشروطه.\n\nقد يتطلب تنزيل النماذج واستخدام الخدمات المتصلة اتصالًا بالإنترنت، وقد يخضع لشروط المزوّد ورسومه ومدى توفر خدماته.\n\nلا تستخدم التطبيق أو الأدوات المتصلة لمخالفة القانون أو انتهاك الحقوق أو نشر البرمجيات الضارة أو الوصول إلى بيانات دون تصريح.\n\nيُقدّم التطبيق والمكونات الخارجية حسب توفرها. وتختلف الميزات وأداء النماذج بحسب عتاد الجهاز والذاكرة وتوفر خدمات الجهات الخارجية.",
             "drawer_settings_label": "الإعدادات",
@@ -295,6 +305,11 @@ def update_language_resources() -> None:
             "home_intro_text": "Téléchargez un modèle d’IA compatible, puis discutez et découvrez ses capacités directement sur votre téléphone. Les modèles compatibles fonctionnent hors ligne après le téléchargement.",
             "privacy_policy_title": "Politique de confidentialité",
             "terms_of_use_title": "Conditions d’utilisation",
+            "settings_tab_general": "Général",
+            "settings_tab_voice": "Audio",
+            "settings_tab_about": "À propos",
+            "model_catalog_empty_title": "Aucun modèle disponible",
+            "model_catalog_empty_description": "Vérifiez votre connexion ou rechargez le catalogue. Vous pouvez aussi importer un modèle depuis un fichier.",
             "privacy_policy_body": "Local AI est conçu pour exécuter sur votre appareil les modèles compatibles que vous avez téléchargés. Avec un modèle entièrement local, votre message et la réponse sont traités sur votre téléphone.\n\nInternet sert à parcourir et télécharger les fichiers des modèles et peut être nécessaire pour certains services connectés facultatifs. Les hébergeurs reçoivent les requêtes réseau nécessaires au téléchargement.\n\nSi vous activez les diagnostics d’utilisation dans les paramètres, l’application peut envoyer des signaux anonymes d’utilisation et de diagnostic via son composant d’analyse. Vous pouvez désactiver cette option dans les paramètres.\n\nLorsque vous connectez des outils tiers, des serveurs MCP ou des compétences, les informations nécessaires peuvent être transmises à leurs opérateurs. Consultez leurs politiques avant de partager des informations personnelles ou confidentielles.\n\nL’application conserve localement les préférences et les fichiers de modèles téléchargés. Les modèles et services tiers peuvent appliquer des pratiques différentes.",
             "terms_of_use_body": "Utilisez Local AI de manière légale et responsable. Les réponses de l’IA peuvent être inexactes, incomplètes, biaisées ou inappropriées. Vérifiez les informations importantes et ne considérez pas ces réponses comme un conseil professionnel.\n\nChaque modèle possède sa propre licence et ses propres restrictions. Consultez sa licence avant de le télécharger ou de l’utiliser. Vous êtes responsable du respect de ces conditions.\n\nLe téléchargement de modèles et l’utilisation de services connectés peuvent nécessiter Internet et être soumis aux conditions, frais et disponibilités des fournisseurs.\n\nN’utilisez pas l’application ou les outils connectés pour enfreindre la loi, violer des droits, diffuser des logiciels malveillants ou accéder à des données sans autorisation.\n\nL’application et les composants tiers sont fournis selon leur disponibilité. Les fonctions et performances varient selon le matériel, la mémoire et les services tiers.",
             "drawer_settings_label": "Paramètres",
@@ -1927,8 +1942,17 @@ def polish_settings_screen() -> None:
     write(path, text)
 
 
+def brand_home_title() -> None:
+    path = APP / "src/main/java/com/mouhamed/localai/ui/home/HomeScreen.kt"
+    text = read(path)
+    text = text.replace('val text1 = "Google"', 'val text1 = "Local"')
+    text = text.replace('val text2 = "Local AI"', 'val text2 = "AI"')
+    text = text.replace('val text2 = "AI Edge Gallery"', 'val text2 = "AI"')
+    write(path, text)
+
+
 def optimize_startup_and_home() -> None:
-    """Avoid artificial startup waits and expensive decorative rendering on the home screen."""
+    """Remove only the artificial startup delay; preserve the original animated home UI."""
     activity_path = APP / "src/main/java/com/mouhamed/localai/MainActivity.kt"
     activity = read(activity_path)
     delayed_fallback = """    // Set the content when the system-provided splash screen is not shown.
@@ -1942,13 +1966,12 @@ def optimize_startup_and_home() -> None:
       }
     }
 """
-    if delayed_fallback not in activity:
-        raise RuntimeError("The artificial one-second startup delay was not found.")
-    activity = activity.replace(
-        delayed_fallback,
-        "    // Prepare Compose immediately behind the system splash screen; no artificial blank wait.\n    setContent()\n",
-        1,
-    )
+    if delayed_fallback in activity:
+        activity = activity.replace(
+            delayed_fallback,
+            "    // Prepare Compose immediately; Android handles the splash transition.\n    setContent()\n",
+            1,
+        )
     activity = activity.replace("  private var splashScreenAboutToExit: Boolean = false\n", "", 1)
     activity = activity.replace("      splashScreenAboutToExit = true\n\n", "", 1)
     activity = activity.replace("import android.view.WindowManager\n", "", 1)
@@ -1960,91 +1983,108 @@ def optimize_startup_and_home() -> None:
     )
     write(activity_path, activity)
 
-    home_path = APP / "src/main/java/com/mouhamed/localai/ui/home/HomeScreen.kt"
-    home = read(home_path)
-    home_start = home.find("fun HomeScreen(")
-    body_start = home.find("  val uiState by modelManagerViewModel.uiState.collectAsState()", home_start)
-    body_end = home.find("\n}\n\n@Composable\nprivate fun AppTitle", body_start)
-    if home_start < 0 or body_start < 0 or body_end < 0:
-        raise RuntimeError("HomeScreen body markers were not found.")
-    body = home[body_start:body_end]
-    body = body.replace("enableAnimation = enableAnimation", "enableAnimation = false")
-    body = body.replace("if (!enableAnimation)", "if (true)")
-    body = body.replace("if (enableAnimation)", "if (false)")
-    body = body.replace("&& enableAnimation", "&& false")
-    star_start = body.find("              // Background star at top.")
-    star_end = body.find("              Column(modifier = Modifier.fillMaxWidth()) {", star_start)
-    if star_start < 0 or star_end < 0:
-        raise RuntimeError("The blurred home background star block was not found.")
-    body = body[:star_start] + body[star_end:]
-    home = home[:body_start] + body + home[body_end:]
-    task_list_start = home.find("private fun TaskList(")
-    task_list_end = home.find("\n@Composable\nprivate fun TaskCard", task_list_start)
-    if task_list_start >= 0 and task_list_end > task_list_start:
-        task_list = home[task_list_start:task_list_end]
-        animation_block = """  var initialAnimationDone by remember { mutableStateOf(false) }
-  LaunchedEffect(Unit) {
-    // Use 5 iterations to make sure all visible task cards are animated.
-    delay(((TASK_CARD_ANIMATION_DURATION + TASK_CARD_ANIMATION_DELAY_OFFSET) * 5).toLong())
-    initialAnimationDone = true
-  }"""
-        task_list = task_list.replace(animation_block, "  val initialAnimationDone = true", 1)
-        home = home[:task_list_start] + task_list + home[task_list_end:]
-    write(home_path, home)
 
 
+def patch_model_allowlist_fallback() -> None:
+    """Load a packaged model catalog when the versioned network catalog is unavailable."""
+    path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelManagerViewModel.kt"
+    text = read(path)
+    old_fetch = """                val data = allowlistFetcher(url)
+                modelAllowlist = data?.jsonObj
 
-def fix_startup_flow() -> None:
-    """Initialize AndroidX SplashScreen before super and let Android dismiss it normally."""
-    path = APP / "src/main/java/com/mouhamed/localai/MainActivity.kt"
-    activity = read(path)
-    marker = "  override fun onCreate(savedInstanceState: Bundle?) {\n"
-    if marker not in activity:
-        raise RuntimeError("MainActivity onCreate was not found.")
-    if "installSplashScreen()" not in activity:
-        activity = activity.replace(
-            marker,
-            marker + "    // AndroidX requires splash installation before super.onCreate().\n"
-            "    installSplashScreen()\n",
-            1,
-        )
-    elif activity.find("installSplashScreen()") > activity.find("super.onCreate(null)"):
-        activity = activity.replace(
-            "    // We intentionally pass null to discard the saved instance state bundle.\n"
-            "    // This prevents Jetpack Compose from automatically restoring the previous screen\n"
-            "    // and forces the app to start cleanly on the Home Screen after an OS kill.\n"
-            "    super.onCreate(null)",
-            "    // AndroidX SplashScreen must be installed before the Activity is created.\n"
-            "    installSplashScreen()\n"
-            "    // Do not restore stale navigation state after an OS kill.\n"
-            "    super.onCreate(null)",
-            1,
-        )
-    activity = activity.replace(
-        "    modelManagerViewModel.loadModelAllowlist()\n\n"
-        "    // Show splash screen.\n"
-        "    val splashScreen = installSplashScreen()\n\n",
-        "",
+                if (modelAllowlist == null) {
+                  Log.w(
+                    TAG,
+                    "Failed to load model allowlist from internet. Trying to load it from disk",
+                  )
+                  modelAllowlist = readModelAllowlistFromDisk()
+                } else {
+                  Log.d(TAG, "Done: loading model allowlist from internet")
+                  saveModelAllowlistToDisk(modelAllowlistContent = data?.textContent ?: "{}")
+                }"""
+    new_fetch = """                val data =
+                  try {
+                    allowlistFetcher(url)
+                  } catch (networkError: Exception) {
+                    Log.w(TAG, "Remote model catalog is unavailable; trying local catalogs.", networkError)
+                    null
+                  }
+                modelAllowlist = data?.jsonObj
+
+                if (modelAllowlist == null) {
+                  Log.w(TAG, "Remote model catalog was unavailable. Trying the saved catalog.")
+                  modelAllowlist = readModelAllowlistFromDisk()
+                }
+                if (modelAllowlist == null) {
+                  Log.w(TAG, "Saved model catalog was unavailable. Trying the bundled catalog.")
+                  modelAllowlist = readBundledModelAllowlist()
+                }
+                if (modelAllowlist != null && data?.jsonObj != null) {
+                  Log.d(TAG, "Done: loading model allowlist from internet")
+                  saveModelAllowlistToDisk(modelAllowlistContent = data.textContent)
+                }"""
+    if old_fetch not in text:
+        raise RuntimeError("Model allowlist network loading block was not found.")
+    text = text.replace(old_fetch, new_fetch, 1)
+
+    failed_state = """                _uiState.update {
+                  it.copy(loadingModelAllowlistError = "Failed to load model list")
+                }"""
+    if failed_state not in text:
+        raise RuntimeError("Model catalog empty-state update was not found.")
+    text = text.replace(
+        failed_state,
+        """                _uiState.update {
+                  it.copy(
+                    loadingModelAllowlist = false,
+                    loadingModelAllowlistError = "Failed to load model list",
+                  )
+                }""",
         1,
     )
-    listener_start = activity.find("    splashScreen.setOnExitAnimationListener {")
-    if listener_start >= 0:
-        listener_end = activity.find("    SystemBars.configureEdgeToEdge(window)", listener_start)
-        if listener_end < 0:
-            raise RuntimeError("Could not locate the end of the splash animation block.")
-        activity = activity[:listener_start] + activity[listener_end:]
-    activity = activity.replace(
-        "    // Prepare Compose immediately behind the system splash screen; no artificial blank wait.\n"
-        "    setContent()\n",
-        "    // Render the first frame immediately; Android handles splash dismissal.\n"
-        "    setContent()\n"
-        "    // Start remote model-list loading only after the first frame is scheduled.\n"
-        "    modelManagerViewModel.loadModelAllowlist()\n",
+
+    catch_state = """            } catch (e: Exception) {
+              Log.e(TAG, "Failed to load model allowlist", e)
+            }"""
+    if catch_state not in text:
+        raise RuntimeError("Model catalog catch block was not found.")
+    text = text.replace(
+        catch_state,
+        """            } catch (e: Exception) {
+              Log.e(TAG, "Failed to load model allowlist", e)
+              _uiState.update {
+                it.copy(
+                  loadingModelAllowlist = false,
+                  loadingModelAllowlistError = "Failed to load model list",
+                )
+              }
+            }""",
         1,
     )
-    if "splashScreen.setOnExitAnimationListener" in activity:
-        raise RuntimeError("Manual splash callback remains in MainActivity.")
-    write(path, activity)
+
+    disk_marker = "  private fun createEmptyUiState(): ModelManagerUiState {"
+    bundled_reader = """  private fun readBundledModelAllowlist(): ModelAllowlist? {
+    return try {
+      val content =
+        context.resources.openRawResource(R.raw.local_ai_model_allowlist)
+          .bufferedReader()
+          .use { it.readText() }
+      val parsed = Gson().fromJson(content, ModelAllowlist::class.java)
+      if (parsed != null) {
+        saveModelAllowlistToDisk(modelAllowlistContent = content)
+      }
+      parsed
+    } catch (e: Exception) {
+      Log.e(TAG, "Failed to read bundled model catalog", e)
+      null
+    }
+  }
+
+"""
+    if disk_marker not in text:
+        raise RuntimeError("Bundled allowlist reader insertion point was not found.")
+    text = text.replace(disk_marker, bundled_reader + disk_marker, 1)
+    write(path, text)
 
 
 def unify_brand_palette() -> None:
@@ -2052,35 +2092,64 @@ def unify_brand_palette() -> None:
     color_path = APP / "src/main/java/com/mouhamed/localai/ui/theme/Color.kt"
     color = read(color_path)
     values = {
-        "primaryLight": "0xFF0C1A31", "onPrimaryLight": "0xFFFFFFFF",
-        "primaryContainerLight": "0xFFE8EDF4", "onPrimaryContainerLight": "0xFF0C1A31",
-        "secondaryLight": "0xFF53627A", "onSecondaryLight": "0xFFFFFFFF",
-        "secondaryContainerLight": "0xFFE8EDF4", "onSecondaryContainerLight": "0xFF26364D",
-        "tertiaryLight": "0xFF53627A", "onTertiaryLight": "0xFFFFFFFF",
-        "tertiaryContainerLight": "0xFFE8EDF4", "onTertiaryContainerLight": "0xFF26364D",
-        "backgroundLight": "0xFFF6F7F9", "onBackgroundLight": "0xFF162238",
-        "surfaceLight": "0xFFFFFFFF", "onSurfaceLight": "0xFF162238",
-        "surfaceVariantLight": "0xFFE9EDF2", "onSurfaceVariantLight": "0xFF53627A",
-        "surfaceContainerLowestLight": "0xFFFFFFFF", "surfaceContainerLowLight": "0xFFF6F7F9",
-        "surfaceContainerLight": "0xFFEFF2F6", "surfaceContainerHighLight": "0xFFE8EDF4",
-        "surfaceContainerHighestLight": "0xFFDDE4EC", "outlineLight": "0xFF7B8797",
-        "outlineVariantLight": "0xFFD5DCE5", "inversePrimaryLight": "0xFFB8C6D8",
-        "surfaceDimLight": "0xFFE2E7EE", "surfaceBrightLight": "0xFFFFFFFF",
-        "primaryDark": "0xFFD8E1ED", "onPrimaryDark": "0xFF0C1A31",
-        "primaryContainerDark": "0xFF263750", "onPrimaryContainerDark": "0xFFE8EDF4",
-        "secondaryDark": "0xFFB5C1D1", "onSecondaryDark": "0xFF162238",
-        "secondaryContainerDark": "0xFF263750", "onSecondaryContainerDark": "0xFFE8EDF4",
-        "tertiaryDark": "0xFFB5C1D1", "onTertiaryDark": "0xFF162238",
-        "tertiaryContainerDark": "0xFF263750", "onTertiaryContainerDark": "0xFFE8EDF4",
-        "backgroundDark": "0xFF091321", "onBackgroundDark": "0xFFF2F5F9",
-        "surfaceDark": "0xFF0E1A2B", "onSurfaceDark": "0xFFF2F5F9",
-        "surfaceVariantDark": "0xFF26364D", "onSurfaceVariantDark": "0xFFC5CFDC",
-        "surfaceContainerLowestDark": "0xFF091321", "surfaceContainerLowDark": "0xFF101F32",
-        "surfaceContainerDark": "0xFF14243A", "surfaceContainerHighDark": "0xFF1B2B42",
-        "surfaceContainerHighestDark": "0xFF24364E", "outlineDark": "0xFF9AA8BA",
-        "outlineVariantDark": "0xFF34465E", "inversePrimaryDark": "0xFF0C1A31",
-        "surfaceDimDark": "0xFF091321", "surfaceBrightDark": "0xFF33445B",
+        "primaryLight": "0xFF245BDD",
+        "onPrimaryLight": "0xFFFFFFFF",
+        "primaryContainerLight": "0xFFDCE8FF",
+        "onPrimaryContainerLight": "0xFF173B8C",
+        "secondaryLight": "0xFF009F96",
+        "onSecondaryLight": "0xFFFFFFFF",
+        "secondaryContainerLight": "0xFFD5F5F1",
+        "onSecondaryContainerLight": "0xFF004E49",
+        "tertiaryLight": "0xFF8756D5",
+        "onTertiaryLight": "0xFFFFFFFF",
+        "tertiaryContainerLight": "0xFFEEE4FF",
+        "onTertiaryContainerLight": "0xFF351A6B",
+        "backgroundLight": "0xFFF4F6FB",
+        "onBackgroundLight": "0xFF172338",
+        "surfaceLight": "0xFFFFFFFF",
+        "onSurfaceLight": "0xFF172338",
+        "surfaceVariantLight": "0xFFE9EEF7",
+        "onSurfaceVariantLight": "0xFF56647A",
+        "surfaceContainerLowestLight": "0xFFFFFFFF",
+        "surfaceContainerLowLight": "0xFFF7F8FC",
+        "surfaceContainerLight": "0xFFEDF1F8",
+        "surfaceContainerHighLight": "0xFFE4EAF4",
+        "surfaceContainerHighestLight": "0xFFD9E1EE",
+        "outlineLight": "0xFF77849A",
+        "outlineVariantLight": "0xFFD5DEEB",
+        "inversePrimaryLight": "0xFFC3D5FF",
+        "surfaceDimLight": "0xFFE2E7EF",
+        "surfaceBrightLight": "0xFFFFFFFF",
+        "primaryDark": "0xFFA9C4FF",
+        "onPrimaryDark": "0xFF0B2453",
+        "primaryContainerDark": "0xFF1C3D77",
+        "onPrimaryContainerDark": "0xFFE2ECFF",
+        "secondaryDark": "0xFF68DCD1",
+        "onSecondaryDark": "0xFF062D29",
+        "secondaryContainerDark": "0xFF0D4845",
+        "onSecondaryContainerDark": "0xFFD2FAF5",
+        "tertiaryDark": "0xFFC8A8FF",
+        "onTertiaryDark": "0xFF32165E",
+        "tertiaryContainerDark": "0xFF492B74",
+        "onTertiaryContainerDark": "0xFFF2E7FF",
+        "backgroundDark": "0xFF070E1A",
+        "onBackgroundDark": "0xFFF4F7FF",
+        "surfaceDark": "0xFF0D1728",
+        "onSurfaceDark": "0xFFF4F7FF",
+        "surfaceVariantDark": "0xFF202E44",
+        "onSurfaceVariantDark": "0xFFB7C4D8",
+        "surfaceContainerLowestDark": "0xFF080F1D",
+        "surfaceContainerLowDark": "0xFF111F33",
+        "surfaceContainerDark": "0xFF17263B",
+        "surfaceContainerHighDark": "0xFF1E304A",
+        "surfaceContainerHighestDark": "0xFF293D5A",
+        "outlineDark": "0xFF8FA2BE",
+        "outlineVariantDark": "0xFF344963",
+        "inversePrimaryDark": "0xFF245BDD",
+        "surfaceDimDark": "0xFF060B14",
+        "surfaceBrightDark": "0xFF2A3F5F",
     }
+
     for name, value in values.items():
         pattern = re.compile(r"(val\s+" + re.escape(name) + r"\s*=\s*Color\()0x[0-9A-Fa-f]{8}(\))")
         color, count = pattern.subn(lambda match: match.group(1) + value + match.group(2), color, count=1)
@@ -2539,11 +2608,11 @@ def png_chunk(kind: bytes, data: bytes) -> bytes:
 
 
 def write_png(path: Path, size: int, mode: str) -> None:
-    """Render the Local AI code-bracket mark for legacy Android launcher densities."""
+    """Render the precise Local AI code-bracket/slash icon for legacy launchers."""
     background = (255, 255, 255, 255) if mode in {"combined", "background"} else (0, 0, 0, 0)
     navy = (5, 22, 53, 255)
     blue = (0, 83, 255, 255)
-    factor = 3
+    factor = 4
     side = size * factor
     pixels = bytearray(background * (side * side))
 
@@ -2562,13 +2631,12 @@ def write_png(path: Path, size: int, mode: str) -> None:
         right = min(side - 1, int(max(ax, bx) + radius + 1))
         top = max(0, int(min(ay, by) - radius - 1))
         bottom = min(side - 1, int(max(ay, by) + radius + 1))
-        radius_sq = radius * radius
         for y in range(top, bottom + 1):
             for x in range(left, right + 1):
                 px, py = x + 0.5, y + 0.5
                 t = 0.0 if length_sq == 0 else max(0.0, min(1.0, ((px-ax)*dx + (py-ay)*dy) / length_sq))
                 qx, qy = ax + t*dx, ay + t*dy
-                if (px-qx)**2 + (py-qy)**2 <= radius_sq:
+                if (px-qx)**2 + (py-qy)**2 <= radius*radius:
                     put(x, y, color)
 
     def polyline(points, width: float, color) -> None:
@@ -2576,11 +2644,10 @@ def write_png(path: Path, size: int, mode: str) -> None:
             segment(a, b, width, color)
 
     if mode != "background":
-        polyline([(80, 31), (18, 54), (80, 77)], 8.4, navy)
-        polyline([(28, 31), (90, 54), (28, 77)], 8.4, navy)
-        polyline([(64, 24), (43, 84)], 9.8, blue)
+        polyline([(67, 31), (24, 54), (67, 77)], 8.4, navy)
+        polyline([(41, 31), (84, 54), (41, 77)], 8.4, navy)
+        polyline([(65, 18), (43, 90)], 9.4, blue)
 
-    # 3x supersampling keeps the small legacy icons clean without external imaging tools.
     out = bytearray()
     for y in range(size):
         for x in range(size):
@@ -2602,13 +2669,13 @@ def write_png(path: Path, size: int, mode: str) -> None:
 
 
 def create_brand_assets() -> None:
-    """Create the supplied code-bracket/slash identity as native Android vector artwork."""
+    """Create a clean, balanced code-bracket/slash launcher icon."""
     res = APP / "src/main/res"
     drawable = res / "drawable"
     paths = [
-        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M80,31 L18,54 L80,77" />',
-        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M28,31 L90,54 L28,77" />',
-        '<path android:fillColor="#00000000" android:strokeColor="#0053FF" android:strokeWidth="9.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M64,24 L43,84" />',
+        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M67,31 L24,54 L67,77" />',
+        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M41,31 L84,54 L41,77" />',
+        '<path android:fillColor="#00000000" android:strokeColor="#0053FF" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M65,18 L43,90" />',
     ]
     vector_header = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -2616,10 +2683,12 @@ def create_brand_assets() -> None:
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <group android:scaleX="0.94" android:scaleY="0.94" android:pivotX="54" android:pivotY="54">
 """
-    write(drawable / "ic_local_ai_foreground.xml", vector_header + "\n".join(paths) + "\n</vector>\n")
+    vector_footer = "\n    </group>\n</vector>\n"
+    write(drawable / "ic_local_ai_foreground.xml", vector_header + "\n".join(paths) + vector_footer)
     mono_paths = [p.replace("#051635", "#FFFFFFFF").replace("#0053FF", "#FFFFFFFF") for p in paths]
-    write(drawable / "ic_local_ai_monochrome.xml", vector_header + "\n".join(mono_paths) + "\n</vector>\n")
+    write(drawable / "ic_local_ai_monochrome.xml", vector_header + "\n".join(mono_paths) + vector_footer)
 
     adaptive = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -2661,7 +2730,6 @@ def create_brand_assets() -> None:
                 count=1,
             )
             write(theme_path, theme)
-
 
 
 def update_mlkit_ksp_toolchain() -> None:
@@ -2752,7 +2820,9 @@ def update_model_allowlist() -> None:
     if not any(model.get("name") == qwen["name"] for model in data.get("models", [])):
         data.setdefault("models", []).insert(0, qwen)
 
-    write(allowlists / f"{APP_VERSION.replace('.', '_')}.json", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    allowlist_json = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    write(allowlists / f"{APP_VERSION.replace('.', '_')}.json", allowlist_json)
+    write(APP / "src/main/res/raw/local_ai_model_allowlist.json", allowlist_json)
 
 
 def verify_customization() -> None:
@@ -2785,6 +2855,8 @@ def verify_customization() -> None:
         raise RuntimeError("Native Local AI vector icon is missing")
     if not (APP / "src/main/res/drawable/ic_local_ai_monochrome.xml").exists():
         raise RuntimeError("Monochrome Local AI vector icon is missing")
+    if not (APP / "src/main/res/raw/local_ai_model_allowlist.json").exists():
+        raise RuntimeError("Bundled offline model catalog is missing")
     if not (APP / "src/main/res/mipmap-anydpi-v26/ic_launcher.xml").exists():
         raise RuntimeError("Adaptive launcher icon resource is missing")
     for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
@@ -2844,7 +2916,7 @@ def main() -> None:
     update_language_resources()
     restore_translation_templates()
     apply_reviewed_locale_fixes()
-    update_home()
+    brand_home_title()
     optimize_startup_and_home()
     fix_startup_flow()
     update_settings()
@@ -2862,6 +2934,7 @@ def main() -> None:
     configure_release_build_memory()
     create_brand_assets()
     update_model_allowlist()
+    patch_model_allowlist_fallback()
     create_build_notes()
     verify_customization()
     print("Local AI customization applied and static checks passed.")
