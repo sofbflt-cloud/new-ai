@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.45"
-APP_VERSION_CODE = 80
+APP_VERSION = "1.0.46"
+APP_VERSION_CODE = 81
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -2425,12 +2425,19 @@ def patch_model_allowlist_fallback() -> None:
                   saveModelAllowlistToDisk(modelAllowlistContent = data?.textContent ?: "{}")
                 }"""
     new_fetch = """                val data =
-                  try {
-                    allowlistFetcher(url)
-                  } catch (networkError: Exception) {
-                    Log.w(TAG, "Remote model catalog is unavailable; trying local catalogs.", networkError)
-                    null
+                  withTimeoutOrNull(15_000L) {
+                    try {
+                      allowlistFetcher(url)
+                    } catch (networkError: CancellationException) {
+                      throw networkError
+                    } catch (networkError: Exception) {
+                      Log.w(TAG, "Remote model catalog is unavailable; trying local catalogs.", networkError)
+                      null
+                    }
                   }
+                if (data == null) {
+                  Log.w(TAG, "Remote model catalog request timed out or failed; using local catalogs.")
+                }
                 modelAllowlist = data?.jsonObj
 
                 if (modelAllowlist == null) {
@@ -3091,39 +3098,35 @@ def write_png(path: Path, size: int, mode: str) -> None:
 
 
 def create_brand_assets() -> None:
-    """Create a clean, balanced code-bracket/slash launcher icon."""
+    """Install the exact icon supplied by the project owner without redrawing or layering it."""
     res = APP / "src/main/res"
-    drawable = res / "drawable"
-    paths = [
-        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M73,30 L20,54 L73,78" />',
-        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M35,30 L88,54 L35,78" />',
-        '<path android:fillColor="#00000000" android:strokeColor="#0053FF" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M64,17 L44,91" />',
-    ]
-    vector_header = """<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group android:scaleX="0.94" android:scaleY="0.94" android:pivotX="54" android:pivotY="54">
-"""
-    vector_footer = "\n    </group>\n</vector>\n"
-    write(drawable / "ic_local_ai_foreground.xml", vector_header + "\n".join(paths) + vector_footer)
-    mono_paths = [p.replace("#051635", "#FFFFFFFF").replace("#0053FF", "#FFFFFFFF") for p in paths]
-    write(drawable / "ic_local_ai_monochrome.xml", vector_header + "\n".join(mono_paths) + vector_footer)
+    source = Path(__file__).resolve().parent / "assets" / "local-ai-icon.png"
+    if not source.exists():
+        raise RuntimeError(f"Supplied Local AI icon asset is missing: {source}")
+    image_bytes = source.read_bytes()
+    if image_bytes[:8] != b"\x89PNG\r\n\x1a\n":
+        raise RuntimeError("Supplied Local AI icon is not a valid PNG.")
+
+    drawable_nodpi = res / "drawable-nodpi"
+    drawable_nodpi.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, drawable_nodpi / "local_ai_icon.png")
 
     adaptive = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_local_ai_foreground" />
-    <monochrome android:drawable="@drawable/ic_local_ai_monochrome" />
+    <foreground android:drawable="@drawable/local_ai_icon" />
 </adaptive-icon>
 """
     mipmap = res / "mipmap-anydpi-v26"
     write(mipmap / "ic_launcher.xml", adaptive)
     write(mipmap / "ic_launcher_round.xml", adaptive)
-    for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
-        write_png(res / f"mipmap-{density}" / "ic_launcher.png", size, "combined")
+
+    # Android legacy launcher slots use the same untouched bitmap asset.
+    for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+        target = res / f"mipmap-{density}" / "ic_launcher.png"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+
     write(
         res / "values" / "ic_launcher_background.xml",
         """<?xml version="1.0" encoding="utf-8"?>
@@ -3141,7 +3144,7 @@ def create_brand_assets() -> None:
             theme = read(theme_path)
             theme = re.sub(
                 r'(<item name="windowSplashScreenAnimatedIcon">)[\s\S]*?(</item>)',
-                lambda match: match.group(1) + "@drawable/ic_local_ai_foreground" + match.group(2),
+                lambda match: match.group(1) + "@drawable/local_ai_icon" + match.group(2),
                 theme,
                 count=1,
             )
@@ -3274,21 +3277,20 @@ def verify_customization() -> None:
     if not (APP / "src/main/res/values-fr/strings.xml").exists():
         raise RuntimeError("French translations are missing")
     validate_locale_resources()
-    if not (APP / "src/main/res/drawable/ic_local_ai_foreground.xml").exists():
-        raise RuntimeError("Native Local AI vector icon is missing")
-    if not (APP / "src/main/res/drawable/ic_local_ai_monochrome.xml").exists():
-        raise RuntimeError("Monochrome Local AI vector icon is missing")
+    supplied_icon = Path(__file__).resolve().parent / "assets" / "local-ai-icon.png"
+    installed_icon = APP / "src/main/res/drawable-nodpi/local_ai_icon.png"
+    if not supplied_icon.exists() or not installed_icon.exists():
+        raise RuntimeError("The supplied Local AI icon was not installed")
+    if supplied_icon.read_bytes() != installed_icon.read_bytes():
+        raise RuntimeError("The installed launcher icon differs from the supplied original")
     if not (APP / "src/main/res/raw/local_ai_model_allowlist.json").exists():
         raise RuntimeError("Bundled offline model catalog is missing")
     if not (APP / "src/main/res/mipmap-anydpi-v26/ic_launcher.xml").exists():
         raise RuntimeError("Adaptive launcher icon resource is missing")
-    for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+    for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
         legacy_icon = APP / f"src/main/res/mipmap-{density}/ic_launcher.png"
-        if not legacy_icon.exists():
-            raise RuntimeError(f"Legacy launcher icon is missing for {density}")
-        icon_bytes = legacy_icon.read_bytes()
-        if icon_bytes[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", icon_bytes[16:24]) != (size, size):
-            raise RuntimeError(f"Legacy launcher icon has an invalid size for {density}")
+        if not legacy_icon.exists() or legacy_icon.read_bytes() != supplied_icon.read_bytes():
+            raise RuntimeError(f"Legacy launcher icon differs from the supplied original for {density}")
     if not (APP / "proguard-rules.pro").exists():
         raise RuntimeError("Release ProGuard rules are missing")
     model = next((item for item in allowlist.get("models", []) if item.get("name") == "EmbeddingGemma-2"), None)
@@ -3340,8 +3342,6 @@ def main() -> None:
     restore_translation_templates()
     apply_reviewed_locale_fixes()
     brand_home_title()
-    optimize_startup_and_home()
-    fix_startup_flow()
     update_settings()
     restyle_settings_ui()
     polish_settings_screen()
