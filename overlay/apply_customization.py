@@ -399,6 +399,10 @@ private fun IntroText(enableAnimation: Boolean) {
   )
 }
 '''
+    intro = intro.replace(
+        '"Download a compatible AI model once, then chat and explore its capabilities directly on your phone. Supported models can run offline after download."',
+        'stringResource(R.string.home_intro_text)',
+    )
     text = text[:start] + intro + text[next_composable:]
     write(path, text)
 
@@ -717,6 +721,12 @@ def write_png(path: Path, size: int, mode: str) -> None:
 
 def create_brand_assets() -> None:
     res = APP / "src/main/res"
+    icon_source = Path(__file__).resolve().parent / "assets/local_ai_foreground.png.b64"
+    if not icon_source.exists():
+        raise RuntimeError("Replacement Local AI icon asset is missing")
+    icon_target = res / "drawable-nodpi/ic_local_ai_foreground.png"
+    icon_target.parent.mkdir(parents=True, exist_ok=True)
+    icon_target.write_bytes(base64.b64decode(read(icon_source).strip()))
     foreground = '''<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
@@ -731,7 +741,7 @@ def create_brand_assets() -> None:
   <path android:fillColor="#40D6C6" android:pathData="M54,81 A7,7 0,1 0,54.01 81 Z"/>
 </vector>
 '''
-    for name in ("icon.xml", "logo.xml", "ic_local_ai_foreground.xml"):
+    for name in ("icon.xml", "logo.xml"):
         write(res / "drawable" / name, foreground)
 
     adaptive = '''<?xml version="1.0" encoding="utf-8"?>
@@ -815,6 +825,18 @@ def verify_customization() -> None:
             raise RuntimeError("Local AI app name string missing")
     if not any(model.get("name") == "Qwen3-0.6B" for model in allowlist.get("models", [])):
         raise RuntimeError("Qwen3-0.6B model entry missing")
+    settings_text = read(APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt")
+    model_list_text = read(APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelList.kt")
+    if "Third party licenses." in settings_text or "Terms of service" in settings_text:
+        raise RuntimeError("Removed settings sections are still visible")
+    if "api_doc" in model_list_text or "example_code" in model_list_text:
+        raise RuntimeError("Documentation/example links remain in model cards")
+    if not (APP / "src/main/res/values-ar/strings.xml").exists():
+        raise RuntimeError("Arabic translations are missing")
+    if not (APP / "src/main/res/values-fr/strings.xml").exists():
+        raise RuntimeError("French translations are missing")
+    if not (APP / "src/main/res/drawable-nodpi/ic_local_ai_foreground.png").exists():
+        raise RuntimeError("Replacement app icon is missing")
 
     import xml.etree.ElementTree as ET
     for xml_path in APP.rglob("*.xml"):
