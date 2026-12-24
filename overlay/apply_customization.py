@@ -455,7 +455,9 @@ def update_model_allowlist() -> None:
     source = allowlists / "1_0_25.json"
     if not source.exists():
         raise RuntimeError("Upstream model allowlist 1_0_25.json was not found")
-    data = json.loads(read(source))
+    raw_allowlist = read(source)
+    raw_allowlist = re.sub(r",\s*([}\]])", r"\1", raw_allowlist)
+    data = json.loads(raw_allowlist)
 
     for model in data.get("models", []):
         description = model.get("description", "")
