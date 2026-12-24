@@ -1042,6 +1042,20 @@ def apply_reviewed_locale_fixes() -> None:
         "smartalbum_pause_camera": "Suspendre la caméra",
         "tts_pause": "Mettre en pause",
     })
+    translations["ar"].update({
+        "settings_tab_general": "عام",
+        "settings_tab_voice": "الصوت",
+        "settings_tab_about": "حول التطبيق",
+        "model_catalog_empty_title": "لا توجد نماذج متاحة",
+        "model_catalog_empty_description": "تحقق من اتصالك أو أعد تحميل قائمة النماذج. ويمكنك أيضًا استيراد نموذج من ملف.",
+    })
+    translations["fr"].update({
+        "settings_tab_general": "Général",
+        "settings_tab_voice": "Audio",
+        "settings_tab_about": "À propos",
+        "model_catalog_empty_title": "Aucun modèle disponible",
+        "model_catalog_empty_description": "Vérifiez votre connexion ou rechargez le catalogue. Vous pouvez aussi importer un modèle depuis un fichier.",
+    })
     do_not_translate = {
         "app_name", "app_name_first_part", "app_name_second_part",
         "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp",
