@@ -3058,7 +3058,7 @@ def write_png(path: Path, size: int, mode: str) -> None:
     if mode != "background":
         polyline([(73, 30), (20, 54), (73, 78)], 8.4, navy)
         polyline([(35, 30), (88, 54), (35, 78)], 8.4, navy)
-        polyline([(64, 17), (44, 91)], 9.4, blue
+        polyline([(64, 17), (44, 91)], 9.4, blue)
 
     out = bytearray()
     for y in range(size):
