@@ -112,7 +112,7 @@ jobs:
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.40-release
+          name: Local-AI-1.0.41-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -122,12 +122,12 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.40
-          name: Local AI v1.0.40
+          tag_name: local-ai-v1.0.41
+          name: Local AI v1.0.41
           body: |
             Local AI Android build.
 
-            Includes a redesigned native vector launcher icon, a rounded full-window settings page, coordinated muted icon accents, a verified current EmbeddingGemma 2 download endpoint, reviewed Arabic/French UI labels, and increased Gradle memory for release lint/R8.
+            Includes a new geometric neural-network vector icon, full-screen rounded settings, a calm navy/teal palette, corrected Arabic/French labels with validation, the verified EmbeddingGemma 2 download and model card, and a separate Kotlin daemon with one Gradle worker.
             The release APK and Android App Bundle use R8 and resource shrinking. A persistent upload keystore is required for Play Console publication and reliable signed updates; without it, the workflow uses the temporary GitHub debug signing key for clean installs only.
           files: |
             Android/src/app/build/outputs/apk/release/app-release.apk

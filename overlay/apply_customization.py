@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.40"
-APP_VERSION_CODE = 75
+APP_VERSION = "1.0.41"
+APP_VERSION_CODE = 76
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -996,6 +996,37 @@ def apply_reviewed_locale_fixes() -> None:
         "dino_game_input_vision_short": "Visuel",
         "decision_lab_question_options_label": "Choix",
     })
+    translations["ar"].update({
+        "resume_download": "استئناف التنزيل",
+        "cd_resume_download": "استئناف تنزيل النموذج",
+        "mobile_actions_challenge_instructions_title": "تعليمات التحدي",
+        "live_metrics_ram": "الذاكرة",
+        "category_llm": "نماذج اللغة",
+        "category_agents": "وكلاء الذكاء الاصطناعي",
+        "instructions": "التعليمات",
+        "description_required": "الوصف مطلوب",
+        "smartalbum_pause": "إيقاف مؤقت",
+        "smartalbum_pause_camera": "إيقاف الكاميرا مؤقتًا",
+        "tts_pause": "إيقاف مؤقت",
+        "secret": "المفتاح السري",
+        "test": "اختبار",
+        "live_metrics_tokens": "الرموز",
+    })
+    translations["fr"].update({
+        "resume_download": "Reprendre",
+        "cd_resume_download": "Reprendre le téléchargement",
+        "mobile_actions_challenge_instructions_title": "Instructions du défi",
+        "category_llm": "Modèles de langage",
+        "category_agents": "Agents IA",
+        "description_required": "Description requise",
+        "secret": "Clé secrète",
+        "test": "Tester",
+        "instructions": "Instructions",
+        "live_metrics_ram": "Mémoire RAM",
+        "smartalbum_pause": "Mettre en pause",
+        "smartalbum_pause_camera": "Suspendre la caméra",
+        "tts_pause": "Mettre en pause",
+    })
     do_not_translate = {
         "app_name", "app_name_first_part", "app_name_second_part",
         "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp",
@@ -1103,6 +1134,12 @@ def validate_locale_resources() -> None:
                 raise RuntimeError(f"{locale}: placeholder mismatch in string {key}: {expected} != {actual}")
             if not translated_text.strip():
                 raise RuntimeError(f"{locale}: empty translation for {key}")
+        suspicious_values = {":", "CV"}
+        for key, node in strings.items():
+            value = "".join(node.itertext()).strip()
+            if value in suspicious_values:
+                raise RuntimeError(f"{locale}: suspicious translation in {key}: {value!r}")
+
         for key, base_node in base_plurals.items():
             originals = {item.attrib.get("quantity"): item for item in base_node.findall("item")}
             localized = {item.attrib.get("quantity"): item for item in plurals[key].findall("item")}
@@ -1856,18 +1893,18 @@ def polish_settings_screen() -> None:
         raise RuntimeError("Full-screen settings container marker was not found.")
     text = text.replace(outer, "Modifier.fillMaxSize().padding(8.dp).clickable(", 1)
     # Keep all four corners rounded for a balanced full-window settings page.
-    text = text.replace("Color(0xFF527CB8)", "Color(0xFF365B83)")
-    text = text.replace("Color(0xFFEAF1FA)", "Color(0xFFEAF1F6)")
-    text = text.replace("Color(0xFFD7E2F1)", "Color(0xFFD6E0EA)")
-    text = text.replace("Color(0xFF7664A8)", "Color(0xFF365B83)")
+    text = text.replace("Color(0xFF527CB8)", "Color(0xFF0C1A31)")
+    text = text.replace("Color(0xFFEAF1FA)", "MaterialTheme.colorScheme.primaryContainer")
+    text = text.replace("Color(0xFFD7E2F1)", "MaterialTheme.colorScheme.outlineVariant")
+    text = text.replace("Color(0xFF7664A8)", "Color(0xFF0C1A31)")
     text = text.replace(
-        "icon = Icons.Rounded.Info,\n                accent = Color(0xFF365B83),\n                iconBackground = Color(0xFFEAF1F6),",
-        "icon = Icons.Rounded.Info,\n                accent = Color(0xFF4D807A),\n                iconBackground = Color(0xFFEAF3F1),",
+        "icon = Icons.Rounded.Info,\n                accent = Color(0xFF0C1A31),\n                iconBackground = MaterialTheme.colorScheme.primaryContainer,",
+        "icon = Icons.Rounded.Info,\n                accent = Color(0xFF4D807A),\n                iconBackground = MaterialTheme.colorScheme.primaryContainer,",
         1,
     )
     text = text.replace(
         "Box(modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape).padding(10.dp))",
-        "Box(modifier = Modifier.background(Color(0xFFEAF3F1), CircleShape).padding(10.dp))",
+        "Box(modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, CircleShape).padding(10.dp))",
         1,
     )
     text = text.replace(
@@ -1875,12 +1912,12 @@ def polish_settings_screen() -> None:
         "Icon(Icons.Rounded.Analytics, contentDescription = null, tint = Color(0xFF4D807A))",
         1,
     )
-    text = text.replace("Color(0xFFF0EDF8)", "Color(0xFFEAF1F6)")
+    text = text.replace("Color(0xFFF0EDF8)", "MaterialTheme.colorScheme.primaryContainer")
     text = text.replace("Color(0xFF258F88)", "Color(0xFF4D807A)")
     text = text.replace("Color(0xFF248A9B)", "Color(0xFF4D807A)")
-    text = text.replace("Color(0xFFE8F5F2)", "Color(0xFFEAF3F1)")
-    text = text.replace("Color(0xFFEAF5F7)", "Color(0xFFEAF3F1)")
-    text = text.replace("Color(0xFFD2EAE5)", "Color(0xFFD7E9E5)")
+    text = text.replace("Color(0xFFE8F5F2)", "MaterialTheme.colorScheme.primaryContainer")
+    text = text.replace("Color(0xFFEAF5F7)", "MaterialTheme.colorScheme.primaryContainer")
+    text = text.replace("Color(0xFFD2EAE5)", "MaterialTheme.colorScheme.outlineVariant")
     write(path, text)
 
 
@@ -2003,14 +2040,9 @@ def unify_brand_palette() -> None:
     appTitleGradientColors = listOf(primaryLight, primaryLight),
     tabHeaderBgColor = primaryLight,
     taskCardBgColor = surfaceContainerLowestLight,
-    taskBgColors = listOf(Color(0xFFEAF1FA), Color(0xFFE8F5F2), Color(0xFFFFF4E2), Color(0xFFF0EDF8)),
-    taskBgGradientColors = listOf(
-      listOf(Color(0xFF527CB8), Color(0xFF3D6FA8)),
-      listOf(Color(0xFF258F88), Color(0xFF207D78)),
-      listOf(Color(0xFFB77B2C), Color(0xFF99631F)),
-      listOf(Color(0xFF7664A8), Color(0xFF62528F)),
-    ),
-    taskIconColors = listOf(Color(0xFF527CB8), Color(0xFF258F88), Color(0xFFB77B2C), Color(0xFF7664A8)),
+    taskBgColors = List(4) { surfaceContainerLowLight },
+    taskBgGradientColors = List(4) { listOf(primaryLight, primaryLight) },
+    taskIconColors = List(4) { Color(0xFF4D807A) },
     taskIconShapeBgColor = Color.White,
     homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
     userBubbleBgColor = primaryContainerLight,
@@ -2043,14 +2075,9 @@ def unify_brand_palette() -> None:
     appTitleGradientColors = listOf(primaryDark, primaryDark),
     tabHeaderBgColor = primaryDark,
     taskCardBgColor = surfaceContainerHighDark,
-    taskBgColors = listOf(Color(0xFF1A2A41), Color(0xFF142D2D), Color(0xFF302719), Color(0xFF29233A)),
-    taskBgGradientColors = listOf(
-      listOf(Color(0xFF7097C7), Color(0xFF527CB8)),
-      listOf(Color(0xFF5AB8B0), Color(0xFF258F88)),
-      listOf(Color(0xFFD6AE6C), Color(0xFFB77B2C)),
-      listOf(Color(0xFFAA9ACF), Color(0xFF7664A8)),
-    ),
-    taskIconColors = listOf(Color(0xFF8AB0DF), Color(0xFF6DC8BF), Color(0xFFE5C18C), Color(0xFFB4A5D8)),
+    taskBgColors = List(4) { surfaceContainerDark },
+    taskBgGradientColors = List(4) { listOf(primaryDark, primaryDark) },
+    taskIconColors = List(4) { Color(0xFF7FB9B0) },
     taskIconShapeBgColor = Color(0xFF1B2B42),
     homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
     userBubbleBgColor = primaryContainerDark,
@@ -2526,13 +2553,13 @@ def create_brand_assets() -> None:
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,19 C35,19 19,35 19,54 C19,73 35,89 54,89 C73,89 89,73 89,54 C89,35 73,19 54,19 Z" />
-    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,29 L54,42 M66,54 L79,54 M54,66 L54,79 M29,54 L42,54" />
-    <path android:fillColor="#4D807A" android:pathData="M54,40 L60,49 L69,54 L60,59 L54,68 L48,59 L39,54 L48,49 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M49,13 A5,5 0 1,0 59,13 A5,5 0 1,0 49,13 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M83,49 A5,5 0 1,0 93,49 A5,5 0 1,0 83,49 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M49,83 A5,5 0 1,0 59,83 A5,5 0 1,0 49,83 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M13,49 A5,5 0 1,0 23,49 A5,5 0 1,0 13,49 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="5.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,15 L84,32 L84,76 L54,93 L24,76 L24,32 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,31 L54,45 M54,63 L54,77 M54,54 L39,44 L29,44 M54,54 L69,44 L79,44 M54,54 L39,64 L29,64 M54,54 L69,64 L79,64" />
+    <path android:fillColor="#4D807A" android:pathData="M54,46 A8,8 0 1,0 54,62 A8,8 0 1,0 54,46 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M29,39 A5,5 0 1,0 29,49 A5,5 0 1,0 29,39 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M79,39 A5,5 0 1,0 79,49 A5,5 0 1,0 79,39 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M29,59 A5,5 0 1,0 29,69 A5,5 0 1,0 29,59 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M79,59 A5,5 0 1,0 79,69 A5,5 0 1,0 79,59 Z" />
 </vector>
 """
     monochrome = """<?xml version="1.0" encoding="utf-8"?>
@@ -2541,13 +2568,13 @@ def create_brand_assets() -> None:
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,19 C35,19 19,35 19,54 C19,73 35,89 54,89 C73,89 89,73 89,54 C89,35 73,19 54,19 Z" />
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,29 L54,42 M66,54 L79,54 M54,66 L54,79 M29,54 L42,54" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,40 L60,49 L69,54 L60,59 L54,68 L48,59 L39,54 L48,49 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M49,13 A5,5 0 1,0 59,13 A5,5 0 1,0 49,13 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M83,49 A5,5 0 1,0 93,49 A5,5 0 1,0 83,49 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M49,83 A5,5 0 1,0 59,83 A5,5 0 1,0 49,83 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M13,49 A5,5 0 1,0 23,49 A5,5 0 1,0 13,49 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="5.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,15 L84,32 L84,76 L54,93 L24,76 L24,32 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,31 L54,45 M54,63 L54,77 M54,54 L39,44 L29,44 M54,54 L69,44 L79,44 M54,54 L39,64 L29,64 M54,54 L69,64 L79,64" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,46 A8,8 0 1,0 54,62 A8,8 0 1,0 54,46 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M29,39 A5,5 0 1,0 29,49 A5,5 0 1,0 29,39 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M79,39 A5,5 0 1,0 79,49 A5,5 0 1,0 79,39 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M29,59 A5,5 0 1,0 29,69 A5,5 0 1,0 29,59 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M79,59 A5,5 0 1,0 79,69 A5,5 0 1,0 79,59 Z" />
 </vector>
 """
     write(drawable / "ic_local_ai_foreground.xml", foreground)
@@ -2611,36 +2638,24 @@ def update_mlkit_ksp_toolchain() -> None:
 
 
 def configure_release_build_memory() -> None:
-    """Normalize Gradle properties to avoid R8/Lint heap exhaustion on release builds."""
+    """Normalize Gradle memory while keeping KSP on its own Kotlin daemon."""
     path = APP.parent / "gradle.properties"
     if not path.exists():
         raise RuntimeError(f"Gradle properties file is missing: {path}")
+    content = read(path)
     properties = {
-        "org.gradle.jvmargs": "-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8",
+        "org.gradle.jvmargs": "-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError",
         "org.gradle.parallel": "false",
         "org.gradle.workers.max": "1",
-        "kotlin.compiler.execution.strategy": "in-process",
+        "kotlin.daemon.jvmargs": "-Xmx1g -XX:MaxMetaspaceSize=512m",
         "ksp.incremental": "false",
     }
-    lines = read(path).splitlines()
-    output = []
-    written = set()
-    for line in lines:
-        stripped = line.strip()
-        if stripped and not stripped.startswith("#") and "=" in stripped:
-            key = stripped.split("=", 1)[0].strip()
-            if key in properties:
-                if key not in written:
-                    output.append(f"{key}={properties[key]}")
-                    written.add(key)
-                continue
-        output.append(line)
+    for key in (*properties.keys(), "kotlin.compiler.execution.strategy"):
+        content = re.sub(r"(?m)^" + re.escape(key) + r"=.*(?:\n|$)", "", content)
+    content = content.rstrip()
     for key, value in properties.items():
-        if key not in written:
-            output.append(f"{key}={value}")
-            written.add(key)
-    newline = chr(10)
-    write(path, newline.join(output).rstrip() + newline)
+        content += f"\n{key}={value}"
+    write(path, content + "\n")
 
 
 def update_model_allowlist() -> None:
@@ -2665,6 +2680,7 @@ def update_model_allowlist() -> None:
         if model.get("name") == "EmbeddingGemma-2":
             model["commitHash"] = "main"
             model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+            model["learnMoreUrl"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm"
             # The optional sample archive endpoint is stale and returns HTTP 404.
             # Samples are not required to run the embedding model, so keep its download independent.
             model.pop("extraDataFiles", None)
@@ -2736,6 +2752,8 @@ def verify_customization() -> None:
         raise RuntimeError("EmbeddingGemma-2 download metadata is not release-ready")
     if model.get("commitHash") != "main":
         raise RuntimeError("EmbeddingGemma-2 revision metadata must match its canonical URL")
+    if model.get("learnMoreUrl") != "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm":
+        raise RuntimeError("EmbeddingGemma-2 model card link is missing")
     manifest_text = read(APP / "src/main/AndroidManifest.xml")
     gradle_text = read(APP / "build.gradle.kts")
     if "OssLicenses" in manifest_text or "play.services.oss.licenses" in gradle_text:
