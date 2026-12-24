@@ -15,11 +15,11 @@ limitations under the License.
 
 syntax = "proto3";
 
-package com.google.ai.edge.gallery.proto;
+package com.mouhamed.localai.proto;
 
 option java_multiple_files = true;
 option java_outer_classname = "VideoMomentFinderProto";
-option java_package = "com.google.ai.edge.gallery.proto";
+option java_package = "com.mouhamed.localai.proto";
 
 // Top-level persistent data stored for the Video Moment Finder task.
 message VideoMomentFinderData {
