@@ -421,14 +421,14 @@ def set_or_add_xml_string(xml: str, base_xml: str, key: str, value: str) -> str:
         encoded = value
     else:
         encoded = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        encoded = re.sub(r"(?<!\\\\)'", r"\\\\'", encoded)
-    if re.search(r'<string\\s+name="' + re.escape(key) + r'"', xml):
+        encoded = re.sub(r"(?<!\\)'", r"\\'", encoded)
+    if re.search(r'<string\s+name="' + re.escape(key) + r'"', xml):
         return set_xml_string(xml, key, encoded)
-    base_match = re.search(r'<string\\s+name="' + re.escape(key) + r'"([^>]*)>', base_xml)
+    base_match = re.search(r'<string\s+name="' + re.escape(key) + r'"([^>]*)>', base_xml)
     if not base_match:
         raise RuntimeError(f"Reviewed translation key is absent from English resources: {key}")
     attrs = ' translatable="false"' if 'translatable="false"' in base_match.group(1) else ""
-    insertion = f'  <string name="{key}"{attrs}>{encoded}</string>\\n</resources>'
+    insertion = f'  <string name="{key}"{attrs}>{encoded}</string>\n</resources>'
     if "</resources>" not in xml:
         raise RuntimeError("Malformed locale resources: missing </resources>")
     return xml.replace("</resources>", insertion, 1)
@@ -436,8 +436,8 @@ def set_or_add_xml_string(xml: str, base_xml: str, key: str, value: str) -> str:
 
 def set_xml_plural_item(xml: str, key: str, quantity: str, value: str) -> str:
     encoded = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    outer = re.compile(r'(<plurals\\s+name="' + re.escape(key) + r'"[^>]*>)([\\s\\S]*?)(</plurals>)', re.S)
-    item = re.compile(r'(<item\\s+quantity="' + re.escape(quantity) + r'"[^>]*>)(.*?)(</item>)', re.S)
+    outer = re.compile(r'(<plurals\s+name="' + re.escape(key) + r'"[^>]*>)([\s\S]*?)(</plurals>)', re.S)
+    item = re.compile(r'(<item\s+quantity="' + re.escape(quantity) + r'"[^>]*>)(.*?)(</item>)', re.S)
     match = outer.search(xml)
     if not match:
         raise RuntimeError(f"Plural resource not found: {key}")
@@ -911,7 +911,7 @@ def validate_locale_resources() -> None:
     base_strings = {node.attrib.get("name"): node for node in base_root.findall("string")}
     base_plurals = {node.attrib.get("name"): node for node in base_root.findall("plurals")}
     base_arrays = {node.attrib.get("name"): node for node in base_root.findall("string-array")}
-    placeholder_re = re.compile(r"%(?:[0-9]+\\$)?[sdif]")
+    placeholder_re = re.compile(r"%(?:[0-9]+\$)?[sdif]")
     for locale in ("ar", "fr"):
         root = ET.parse(APP / f"src/main/res/values-{locale}/strings.xml").getroot()
         strings = {node.attrib.get("name"): node for node in root.findall("string")}
