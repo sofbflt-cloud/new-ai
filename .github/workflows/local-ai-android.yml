@@ -63,7 +63,8 @@ jobs:
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platform-tools" "platforms;android-37" "platforms;android-37-ext1" "build-tools;37.0.0"
+          yes | "$SDKMANAGER" "platform-tools" "platforms;android-37" "platforms;android-37-ext1" "build-tools;37.0.0"
+          yes | "$SDKMANAGER" --licenses
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
