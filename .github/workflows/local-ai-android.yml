@@ -161,9 +161,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
           script: |
-            APK="$GITHUB_WORKSPACE/Android/src/app/build/outputs/apk/release/app-release.apk"
+            APK="app/build/outputs/apk/release/app-release.apk"
             echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
             echo "Current directory: $(pwd)"
+            ls -lh "$APK"
             test -s "$APK"
             adb install "$APK"
             adb shell pm path com.mouhamed.localai
