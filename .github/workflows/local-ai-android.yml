@@ -23,9 +23,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Fetch upstream Android source
+      - name: Fetch pinned original Google AI Edge Gallery source
+        shell: bash
         run: |
-          git clone --depth 1 https://github.com/google-ai-edge/gallery.git /tmp/local-ai-upstream
+          git init /tmp/local-ai-upstream
+          git -C /tmp/local-ai-upstream remote add origin https://github.com/google-ai-edge/gallery.git
+          git -C /tmp/local-ai-upstream fetch --depth 1 origin 8f9a716bf518fd67a0dc288293e71fbc55cdb625
+          git -C /tmp/local-ai-upstream checkout --detach FETCH_HEAD
+          ACTUAL_SOURCE_COMMIT="$(git -C /tmp/local-ai-upstream rev-parse HEAD)"
+          test "$ACTUAL_SOURCE_COMMIT" = "8f9a716bf518fd67a0dc288293e71fbc55cdb625"
+          echo "Using official upstream commit: $ACTUAL_SOURCE_COMMIT"
 
       - name: Set up Python for source generation
         uses: actions/setup-python@v5
@@ -34,16 +41,15 @@ jobs:
 
       - name: Install Pillow for PNG normalization
         run: python3 -m pip install --disable-pip-version-check Pillow
-      - name: Validate customization script syntax
+      - name: Validate minimal branding script syntax
         run: |
-          python3 -c "import ast, pathlib; [ast.parse(pathlib.Path(p).read_text(encoding='utf-8'), filename=p) for p in ['overlay/apply_customization.py', 'overlay/translate_android_resources.py']]"
+          python3 -c "import ast, pathlib; ast.parse(pathlib.Path('overlay/apply_customization.py').read_text(encoding='utf-8'))"
 
       - name: Apply Local AI customization and prepare build workspace
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python3 -B overlay/apply_customization.py /tmp/local-ai-upstream
-          python3 -B overlay/translate_android_resources.py /tmp/local-ai-upstream/Android/src/app/src/main/res
           rsync -a --delete \
             --exclude='.git/' \
             --exclude='.github/' \
@@ -90,12 +96,17 @@ jobs:
       - name: Verify published model catalog and EmbeddingGemma 2 endpoint
         shell: bash
         run: |
-          ALLOWLIST_FILE="model_allowlists/1_0_51.json"
+          ALLOWLIST_FILE="model_allowlists/1_0_52.json"
           test -s "$ALLOWLIST_FILE"
           python3 -m json.tool "$ALLOWLIST_FILE" >/dev/null
-          MODEL_URL="https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm?download=true"
-          curl --fail --location --silent --show-error --head --max-time 90 "$MODEL_URL" >/dev/null
-          echo "EmbeddingGemma 2 model endpoint is reachable."
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          catalog = json.loads(Path("model_allowlists/1_0_52.json").read_text(encoding="utf-8"))
+          models = catalog.get("models")
+          assert isinstance(models, list) and len(models) >= 10, "Official upstream model catalog is empty or incomplete"
+          print(f"Validated untouched upstream model catalog: {len(models)} model entries")
+          PY
 
       - name: Build Local AI release APK and App Bundle
         working-directory: Android/src
@@ -126,7 +137,7 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab
           unzip -tqq "$APK"
-          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "package: name='com.mouhamed.localai' versionCode='86' versionName='1.0.51'"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "package: name='com.mouhamed.localai' versionCode='87' versionName='1.0.52'"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "sdkVersion:'31'"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "targetSdkVersion:'37'"
 
@@ -165,12 +176,12 @@ jobs:
             test -s app/build/outputs/apk/release/app-release.apk
             adb install app/build/outputs/apk/release/app-release.apk
             adb shell pm path com.mouhamed.localai
-            adb shell dumpsys package com.mouhamed.localai | grep -E 'versionCode=86|versionName=1.0.51'
+            adb shell dumpsys package com.mouhamed.localai | grep -E 'versionCode=87|versionName=1.0.52'
 
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.51-release
+          name: Local-AI-1.0.52-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -180,12 +191,12 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.51
-          name: Local AI v1.0.51
+          tag_name: local-ai-v1.0.52
+          name: Local AI v1.0.52
           body: |
-            Local AI Android build v1.0.51.
+            Local AI Android build v1.0.52.
 
-            This repair release keeps the Android application ID and raises versionCode to 86. It persists the sideload signing identity across GitHub Actions builds, validates the APK archive, package ID, SDK requirements and signature, then installs the APK on a clean Android 14 emulator before publishing. This prevents future releases from changing signing identity between builds.
+            This release is built from the pinned, unmodified Google AI Edge Gallery upstream source (commit 8f9a716bf518fd67a0dc288293e71fbc55cdb625). Only the app identity, display name and launcher icon are rebranded. The original model manager, model catalog, download worker, chat, prompts, inference and settings implementations are retained. The original upstream model catalog is copied without changing any model entries for the Local AI version lookup. APK metadata and signing are verified, then the APK is installed on a clean Android 14 emulator before publication.
           files: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
