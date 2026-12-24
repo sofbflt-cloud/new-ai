@@ -139,16 +139,16 @@ fun SettingsDialog(
     val focusManager = LocalFocusManager.current
     Card(
       modifier =
-        Modifier.fillMaxSize().clickable(
+        Modifier.fillMaxSize().padding(10.dp).clickable(
           interactionSource = interactionSource,
           indication = null, // Disable the ripple effect
         ) {
           focusManager.clearFocus()
         },
-      shape = RoundedCornerShape(0.dp),
+      shape = RoundedCornerShape(28.dp),
     ) {
       Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
 
@@ -187,8 +187,8 @@ fun SettingsDialog(
             SettingsSectionHeading(
               title = stringResource(R.string.theme_title),
               icon = Icons.Rounded.Palette,
-              accent = MaterialTheme.colorScheme.primary,
-              iconBackground = MaterialTheme.colorScheme.primaryContainer,
+              accent = Color(0xFF527CB8),
+              iconBackground = Color(0xFFEAF1FA),
             )
             MultiChoiceSegmentedButtonRow {
               THEME_OPTIONS.forEachIndexed { index, theme ->
@@ -255,8 +255,8 @@ fun SettingsDialog(
               SettingsSectionHeading(
                 title = stringResource(R.string.app_language_title),
                 icon = Icons.Rounded.Language,
-                accent = MaterialTheme.colorScheme.primary,
-                iconBackground = MaterialTheme.colorScheme.surfaceContainerHigh,
+                accent = Color(0xFF258F88),
+                iconBackground = Color(0xFFE8F5F2),
               )
               Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
@@ -298,8 +298,8 @@ fun SettingsDialog(
               SettingsSectionHeading(
                 title = stringResource(R.string.about_local_ai_title),
                 icon = Icons.Rounded.Info,
-                accent = MaterialTheme.colorScheme.primary,
-                iconBackground = MaterialTheme.colorScheme.surfaceContainerHigh,
+                accent = Color(0xFF7664A8),
+                iconBackground = Color(0xFFF0EDF8),
               )
               Text(stringResource(R.string.about_local_ai_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
               Text(stringResource(R.string.developer_label), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
@@ -308,14 +308,14 @@ fun SettingsDialog(
                 linkText = stringResource(R.string.telegram_contact),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFEAF1FA), RoundedCornerShape(15.dp)).border(1.dp, Color(0xFFD7E2F1), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
                 linkText = stringResource(R.string.telegram_channel),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFE8F5F2), RoundedCornerShape(15.dp)).border(1.dp, Color(0xFFD2EAE5), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               OutlinedButton(
                 onClick = { legalPage = "privacy" },
@@ -323,7 +323,7 @@ fun SettingsDialog(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
-                Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = Color(0xFF7664A8))
                 Text(stringResource(R.string.privacy_policy_title), fontWeight = FontWeight.SemiBold)
               }
               OutlinedButton(
@@ -332,7 +332,7 @@ fun SettingsDialog(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
-                Icon(Icons.Rounded.Description, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                Icon(Icons.Rounded.Description, contentDescription = null, tint = Color(0xFF258F88))
                 Text(stringResource(R.string.terms_of_use_title), fontWeight = FontWeight.SemiBold)
               }
             }
@@ -350,8 +350,8 @@ fun SettingsDialog(
             SettingsSectionHeading(
               title = stringResource(R.string.asr_engine_title),
               icon = Icons.Rounded.GraphicEq,
-              accent = MaterialTheme.colorScheme.primary,
-              iconBackground = MaterialTheme.colorScheme.primaryContainer,
+              accent = Color(0xFF248A9B),
+              iconBackground = Color(0xFFEAF5F7),
             )
             Column(
               modifier = Modifier.selectableGroup(),
@@ -424,7 +424,7 @@ fun SettingsDialog(
           modifier = Modifier.fillMaxWidth().height(52.dp),
           shape = RoundedCornerShape(16.dp),
         ) {
-          Icon(Icons.Rounded.Close, contentDescription = null)
+          Icon(Icons.Rounded.Close, contentDescription = null, tint = Color.White)
           Text(stringResource(R.string.close), fontWeight = FontWeight.Bold)
         }
       }
@@ -461,7 +461,7 @@ private fun SettingsSectionHeading(
 @Composable
 private fun LegalDocumentDialog(title: String, body: String, onDismissed: () -> Unit) {
   Dialog(onDismissRequest = onDismissed, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-    Card(modifier = Modifier.fillMaxSize(), shape = RoundedCornerShape(0.dp)) {
+    Card(modifier = Modifier.fillMaxSize().padding(10.dp), shape = RoundedCornerShape(28.dp)) {
       Column(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()))

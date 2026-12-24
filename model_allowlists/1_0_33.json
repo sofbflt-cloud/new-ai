@@ -172,7 +172,8 @@
       "defaultConfig": {
         "accelerators": "gpu,cpu"
       },
-      "variantLabel": "GPU"
+      "variantLabel": "GPU",
+      "url": "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
     },
     {
       "name": "Gemma-3n-E2B-it",
