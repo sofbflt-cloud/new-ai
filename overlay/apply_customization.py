@@ -5,6 +5,7 @@ The upstream Apache-2.0 license and required copyright notices are intentionally
 """
 from __future__ import annotations
 
+import base64
 import json
 import re
 import shutil
@@ -16,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.26"
-APP_VERSION_CODE = 61
+APP_VERSION = "1.0.27"
+APP_VERSION_CODE = 62
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -182,6 +183,16 @@ private fun IntroText(enableAnimation: Boolean) {
 def update_settings() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt"
     text = read(path)
+    text = text.replace("import android.app.UiModeManager\\n", "import android.app.Activity\\nimport android.app.UiModeManager\\n")
+    text = text.replace("import android.content.Intent\\n", "")
+    text = text.replace("import androidx.compose.foundation.clickable\\n", "import androidx.compose.foundation.clickable\\nimport androidx.compose.foundation.BorderStroke\\n")
+    text = text.replace("import androidx.compose.material.icons.rounded.CheckCircle\\n", "import androidx.compose.material.icons.rounded.CheckCircle\\nimport androidx.compose.material.icons.outlined.Send\\n")
+    text = text.replace("import com.google.android.gms.oss.licenses.OssLicensesMenuActivity\\n", "")
+    text = text.replace("import com.mouhamed.localai.BuildConfig\\n", "import com.mouhamed.localai.AppLanguage\\nimport com.mouhamed.localai.BuildConfig\\n")
+    text = text.replace("import com.mouhamed.localai.ui.common.tos.AppTosDialog\\n", "")
+    text = text.replace("  var showTos by remember { mutableStateOf(false) }\\n", "")
+    text = text.replace(") {\\n  var selectedTheme by remember", ") {\\n  val context = LocalContext.current\\n  var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }\\n  var selectedTheme by remember")
+    text = text.replace("          val context = LocalContext.current\\n", "")
 
     if "import androidx.compose.ui.window.DialogProperties" not in text:
         text = text.replace(
@@ -244,6 +255,50 @@ def update_settings() -> None:
     )
 
     about = '''
+          // App language selector.
+          Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              stringResource(R.string.app_language_title),
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            )
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              listOf(
+                "en" to stringResource(R.string.language_english),
+                "ar" to stringResource(R.string.language_arabic),
+                "fr" to stringResource(R.string.language_french),
+              ).forEach { (languageTag, label) ->
+                OutlinedButton(
+                  onClick = {
+                    if (selectedLanguage != languageTag) {
+                      AppLanguage.set(context, languageTag)
+                      selectedLanguage = languageTag
+                      (context as? Activity)?.recreate()
+                    }
+                  },
+                  modifier = Modifier.weight(1f),
+                  border = BorderStroke(
+                    1.dp,
+                    if (selectedLanguage == languageTag) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outline,
+                  ),
+                  shape = RoundedCornerShape(14.dp),
+                ) {
+                  Text(
+                    label,
+                    fontWeight = if (selectedLanguage == languageTag) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                  )
+                }
+              }
+            }
+          }
+
           // Local AI identity and developer information.
           Card(
             modifier = Modifier.fillMaxWidth(),
@@ -254,27 +309,29 @@ def update_settings() -> None:
               verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
               Text(
-                "نبذة عن Local AI",
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                stringResource(R.string.about_local_ai_title),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
               )
               Text(
-                "Local AI يتيح لك تنزيل نماذج ذكاء اصطناعي متوافقة وتشغيلها مباشرة على هاتفك. بعد تنزيل النموذج، تعمل المحادثات محليًا دون إرسالها إلى خادم محادثة سحابي.",
+                stringResource(R.string.about_local_ai_description),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Text(
-                "المطور: محمد",
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                stringResource(R.string.developer_label),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
               )
               ClickableLink(
                 url = "https://t.me/mouhamed_ma",
-                linkText = "تلغرام: @mouhamed_ma",
+                linkText = stringResource(R.string.telegram_contact),
+                icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
-                linkText = "قناة المطور: t.me/illctil",
+                linkText = stringResource(R.string.telegram_channel),
+                icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
               )
@@ -286,6 +343,16 @@ def update_settings() -> None:
     if marker not in text:
         raise RuntimeError("Settings insertion point not found")
     text = text.replace(marker, about + marker, 1)
+    remove_start = text.find("          // Third party licenses.")
+    remove_end = text.find("\\n        }\\n\\n        // Button row.", remove_start)
+    if remove_start < 0 or remove_end < 0:
+        raise RuntimeError("Settings license and terms sections were not found")
+    text = text[:remove_start] + text[remove_end:]
+    text = re.sub(r"\\n  if \\(showTos\\) \\{\\n    AppTosDialog.*?\\n  \\}\\n", "\\n", text, flags=re.S)
+    text = text.replace(
+        "Button(onClick = { onDismissed() }) { Text(stringResource(R.string.close)) }",
+        "OutlinedButton(\\n            onClick = { onDismissed() },\\n            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),\\n            shape = RoundedCornerShape(12.dp),\\n          ) { Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold) }",
+    )
     write(path, text)
 
 
