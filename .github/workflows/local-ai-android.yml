@@ -50,8 +50,6 @@ jobs:
             --exclude='**/__pycache__/' \
             --exclude='*.pyc' \
             /tmp/local-ai-upstream/ ./
-          python3 -m pip install --disable-pip-version-check Pillow
-          python3 -B overlay/install_launcher_icon.py .
 
       - name: Set up Java
         uses: actions/setup-java@v4

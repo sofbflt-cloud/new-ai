@@ -2539,79 +2539,60 @@ def png_chunk(kind: bytes, data: bytes) -> bytes:
 
 
 def write_png(path: Path, size: int, mode: str) -> None:
-    """Write a density-specific legacy launcher icon matching the adaptive vector."""
-    background = (12, 26, 49, 255)
-    stroke = (244, 246, 248, 255)
-    accent = (77, 128, 122, 255)
-    transparent = (0, 0, 0, 0)
-    pixels = bytearray(background * (size * size)) if mode in {"combined", "background"} else bytearray(transparent * (size * size))
+    """Render the Local AI code-bracket mark for legacy Android launcher densities."""
+    background = (255, 255, 255, 255) if mode in {"combined", "background"} else (0, 0, 0, 0)
+    navy = (5, 22, 53, 255)
+    blue = (0, 83, 255, 255)
+    factor = 3
+    side = size * factor
+    pixels = bytearray(background * (side * side))
 
     def put(x: int, y: int, color) -> None:
-        if 0 <= x < size and 0 <= y < size:
-            offset = (y * size + x) * 4
+        if 0 <= x < side and 0 <= y < side:
+            offset = (y * side + x) * 4
             pixels[offset:offset + 4] = bytes(color)
 
-    scale = (size / 108.0) * 0.78
-    center = size / 2.0
-
-    def point(x: float, y: float) -> tuple[int, int]:
-        return round(center + (x - 54.0) * scale), round(center + (y - 54.0) * scale)
-
-    def draw_line(x0: int, y0: int, x1: int, y1: int, width: int, color) -> None:
-        dx, dy = abs(x1 - x0), abs(y1 - y0)
-        sx = 1 if x0 < x1 else -1
-        sy = 1 if y0 < y1 else -1
-        err = dx - dy
-        radius = max(1, width // 2)
-        while True:
-            for oy in range(-radius, radius + 1):
-                for ox in range(-radius, radius + 1):
-                    if ox * ox + oy * oy <= radius * radius + 1:
-                        put(x0 + ox, y0 + oy, color)
-            if x0 == x1 and y0 == y1:
-                break
-            e2 = 2 * err
-            if e2 > -dy:
-                err -= dy
-                x0 += sx
-            if e2 < dx:
-                err += dx
-                y0 += sy
-
-    def draw_polyline(points, width: int, color) -> None:
-        projected = [point(x, y) for x, y in points]
-        for first, second in zip(projected, projected[1:]):
-            draw_line(first[0], first[1], second[0], second[1], width, color)
-
-    def draw_circle(cx: float, cy: float, radius: float, color) -> None:
-        x_center, y_center = point(cx, cy)
-        scaled_radius = max(1, round(radius * scale))
-        for y in range(y_center - scaled_radius, y_center + scaled_radius + 1):
-            for x in range(x_center - scaled_radius, x_center + scaled_radius + 1):
-                if (x - x_center) ** 2 + (y - y_center) ** 2 <= scaled_radius ** 2:
+    def segment(a, b, width: float, color) -> None:
+        ax, ay = a[0] * side / 108.0, a[1] * side / 108.0
+        bx, by = b[0] * side / 108.0, b[1] * side / 108.0
+        dx, dy = bx - ax, by - ay
+        length_sq = dx * dx + dy * dy
+        radius = max(1.0, width * side / 108.0 / 2.0)
+        left = max(0, int(min(ax, bx) - radius - 1))
+        right = min(side - 1, int(max(ax, bx) + radius + 1))
+        top = max(0, int(min(ay, by) - radius - 1))
+        bottom = min(side - 1, int(max(ay, by) + radius + 1))
+        radius_sq = radius * radius
+        for y in range(top, bottom + 1):
+            for x in range(left, right + 1):
+                px, py = x + 0.5, y + 0.5
+                t = 0.0 if length_sq == 0 else max(0.0, min(1.0, ((px-ax)*dx + (py-ay)*dy) / length_sq))
+                qx, qy = ax + t*dx, ay + t*dy
+                if (px-qx)**2 + (py-qy)**2 <= radius_sq:
                     put(x, y, color)
 
-    if mode != "background":
-        draw_polyline(
-            [(54, 15), (84, 32), (84, 76), (54, 93), (24, 76), (24, 32), (54, 15)],
-            max(1, round(5.2 * scale)),
-            stroke,
-        )
-        inner_paths = [
-            [(54, 31), (54, 45)],
-            [(54, 63), (54, 77)],
-            [(54, 54), (39, 44), (29, 44)],
-            [(54, 54), (69, 44), (79, 44)],
-            [(54, 54), (39, 64), (29, 64)],
-            [(54, 54), (69, 64), (79, 64)],
-        ]
-        for path_points in inner_paths:
-            draw_polyline(path_points, max(1, round(4.4 * scale)), stroke)
-        draw_circle(54, 54, 8, accent)
-        for node in [(29, 44), (79, 44), (29, 64), (79, 64)]:
-            draw_circle(node[0], node[1], 5, accent)
+    def polyline(points, width: float, color) -> None:
+        for a, b in zip(points, points[1:]):
+            segment(a, b, width, color)
 
-    raw = b"".join(b"\x00" + bytes(pixels[y * size * 4:(y + 1) * size * 4]) for y in range(size))
+    if mode != "background":
+        polyline([(80, 31), (18, 54), (80, 77)], 8.4, navy)
+        polyline([(28, 31), (90, 54), (28, 77)], 8.4, navy)
+        polyline([(64, 24), (43, 84)], 9.8, blue)
+
+    # 3x supersampling keeps the small legacy icons clean without external imaging tools.
+    out = bytearray()
+    for y in range(size):
+        for x in range(size):
+            sums = [0, 0, 0, 0]
+            for sy in range(factor):
+                for sx in range(factor):
+                    offset = (((y*factor+sy)*side)+(x*factor+sx))*4
+                    for channel in range(4):
+                        sums[channel] += pixels[offset+channel]
+            out.extend(bytes((value // (factor*factor) for value in sums)))
+
+    raw = b"".join(b"\x00" + bytes(out[y * size * 4:(y + 1) * size * 4]) for y in range(size))
     png = b"\x89PNG\r\n\x1a\n"
     png += png_chunk(b"IHDR", struct.pack(">2I5B", size, size, 8, 6, 0, 0, 0))
     png += png_chunk(b"IDAT", zlib.compress(raw, 9))
@@ -2619,47 +2600,26 @@ def write_png(path: Path, size: int, mode: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(png)
 
+
 def create_brand_assets() -> None:
-    """Create crisp adaptive launcher artwork as native Android VectorDrawables."""
+    """Create the supplied code-bracket/slash identity as native Android vector artwork."""
     res = APP / "src/main/res"
     drawable = res / "drawable"
-
-    foreground = """<?xml version="1.0" encoding="utf-8"?>
+    paths = [
+        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M80,31 L18,54 L80,77" />',
+        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M28,31 L90,54 L28,77" />',
+        '<path android:fillColor="#00000000" android:strokeColor="#0053FF" android:strokeWidth="9.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M64,24 L43,84" />',
+    ]
+    vector_header = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:scaleX="0.78" android:scaleY="0.78" android:pivotX="54" android:pivotY="54">
-    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="5.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,15 L84,32 L84,76 L54,93 L24,76 L24,32 Z" />
-    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,31 L54,45 M54,63 L54,77 M54,54 L39,44 L29,44 M54,54 L69,44 L79,44 M54,54 L39,64 L29,64 M54,54 L69,64 L79,64" />
-    <path android:fillColor="#4D807A" android:pathData="M54,46 A8,8 0 1,0 54,62 A8,8 0 1,0 54,46 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M29,39 A5,5 0 1,0 29,49 A5,5 0 1,0 29,39 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M79,39 A5,5 0 1,0 79,49 A5,5 0 1,0 79,39 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M29,59 A5,5 0 1,0 29,69 A5,5 0 1,0 29,59 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M79,59 A5,5 0 1,0 79,69 A5,5 0 1,0 79,59 Z" />
-    </group>
-</vector>
 """
-    monochrome = """<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group android:scaleX="0.78" android:scaleY="0.78" android:pivotX="54" android:pivotY="54">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="5.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,15 L84,32 L84,76 L54,93 L24,76 L24,32 Z" />
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,31 L54,45 M54,63 L54,77 M54,54 L39,44 L29,44 M54,54 L69,44 L79,44 M54,54 L39,64 L29,64 M54,54 L69,64 L79,64" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,46 A8,8 0 1,0 54,62 A8,8 0 1,0 54,46 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M29,39 A5,5 0 1,0 29,49 A5,5 0 1,0 29,39 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M79,39 A5,5 0 1,0 79,49 A5,5 0 1,0 79,39 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M29,59 A5,5 0 1,0 29,69 A5,5 0 1,0 29,59 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M79,59 A5,5 0 1,0 79,69 A5,5 0 1,0 79,59 Z" />
-    </group>
-</vector>
-"""
-    write(drawable / "ic_local_ai_foreground.xml", foreground)
-    write(drawable / "ic_local_ai_monochrome.xml", monochrome)
+    write(drawable / "ic_local_ai_foreground.xml", vector_header + "\n".join(paths) + "\n</vector>\n")
+    mono_paths = [p.replace("#051635", "#FFFFFFFF").replace("#0053FF", "#FFFFFFFF") for p in paths]
+    write(drawable / "ic_local_ai_monochrome.xml", vector_header + "\n".join(mono_paths) + "\n</vector>\n")
 
     adaptive = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -2671,14 +2631,13 @@ def create_brand_assets() -> None:
     mipmap = res / "mipmap-anydpi-v26"
     write(mipmap / "ic_launcher.xml", adaptive)
     write(mipmap / "ic_launcher_round.xml", adaptive)
-    # Older Android launchers use density-specific bitmaps instead of adaptive icons.
     for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
         write_png(res / f"mipmap-{density}" / "ic_launcher.png", size, "combined")
     write(
         res / "values" / "ic_launcher_background.xml",
         """<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0C1A31</color>
+    <color name="ic_launcher_background">#FFFFFFFF</color>
 </resources>
 """,
     )
@@ -2695,13 +2654,13 @@ def create_brand_assets() -> None:
                 theme,
                 count=1,
             )
-            theme = theme.replace(
-                '<item name="windowSplashScreenBackground">#FF111827</item>',
-                '<item name="windowSplashScreenBackground">#FF0C1A31</item>',
+            theme = re.sub(
+                r'(<item name="windowSplashScreenBackground">)[\s\S]*?(</item>)',
+                lambda match: match.group(1) + "#FFFFFFFF" + match.group(2),
+                theme,
+                count=1,
             )
             write(theme_path, theme)
-
-
 
 
 
