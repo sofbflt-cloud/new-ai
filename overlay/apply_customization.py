@@ -565,8 +565,7 @@ def update_settings() -> None:
     text = text.replace("import com.mouhamed.localai.BuildConfig\n", "import com.mouhamed.localai.AppLanguage\nimport com.mouhamed.localai.BuildConfig\n")
     text = text.replace("import com.mouhamed.localai.ui.common.tos.AppTosDialog\n", "")
     text = text.replace("  var showTos by remember { mutableStateOf(false) }\n", "")
-    text = text.replace(") {\n  var selectedTheme by remember", ") {\n  val context = LocalContext.current\n  var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }
-  var legalPage by remember { mutableStateOf<String?>(null) }\n  var selectedTheme by remember")
+    text = text.replace(") {\n  var selectedTheme by remember", ") {\n  val context = LocalContext.current\n  var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }\n  var legalPage by remember { mutableStateOf<String?>(null) }\n  var selectedTheme by remember")
     text = text.replace("          val context = LocalContext.current\n", "")
 
     if "import androidx.compose.ui.window.DialogProperties" not in text:
