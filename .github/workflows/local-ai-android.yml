@@ -27,13 +27,10 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/google-ai-edge/gallery.git /tmp/local-ai-upstream
 
-      - name: Set up Python for icon processing
+      - name: Set up Python for source generation
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Install icon processing dependency
-        run: python -m pip install --disable-pip-version-check Pillow
 
       - name: Apply Local AI customization and sync complete source
         run: |
@@ -107,7 +104,7 @@ jobs:
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.33-release
+          name: Local-AI-1.0.34-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -117,12 +114,12 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.33
-          name: Local AI v1.0.33
+          tag_name: local-ai-v1.0.34
+          name: Local AI v1.0.34
           body: |
             Local AI Android build.
 
-            Includes the redesigned Local AI launcher icon, full-screen settings, restrained icon accents, the corrected EmbeddingGemma 2 download URL, and checked Arabic/French resources.
+            Includes a native vector launcher icon, a full-window settings screen, a restrained navy/teal icon system, a pinned EmbeddingGemma 2 URL without the stale optional sample archive, checked Arabic/French resources, and the R8 configuration fix.
             The release APK and Android App Bundle use R8 and resource shrinking. A persistent upload keystore is required for Play Console publication and reliable signed updates; without it, the workflow uses the temporary GitHub debug signing key for clean installs only.
           files: |
             Android/src/app/build/outputs/apk/release/app-release.apk

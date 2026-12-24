@@ -913,6 +913,18 @@ def apply_reviewed_locale_fixes() -> None:
         "dino_game_spawn_bird_low": "+ Drone",
         "dino_game_spawn_cactus_small": "+ Cactus",
     })
+    translations["ar"].update({
+        "language_english": "الإنجليزية",
+        "language_french": "الفرنسية",
+        "dino_game_score_ai_format": "الذكاء الاصطناعي %1$d",
+    })
+    translations["fr"].update({
+        "language_english": "Anglais",
+        "language_arabic": "Arabe",
+        "language_french": "Français",
+        "dino_game_control_sprint": "COURSE",
+        "dino_game_action_sprint": "SPRINTER",
+    })
     do_not_translate = {
         "app_name", "app_name_first_part", "app_name_second_part",
         "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp",
@@ -2379,61 +2391,107 @@ def write_png(path: Path, size: int, mode: str) -> None:
 
 
 def create_brand_assets() -> None:
-    from PIL import Image
-
+    """Create crisp adaptive launcher artwork as native Android VectorDrawables."""
     res = APP / "src/main/res"
-    assets = Path(__file__).resolve().parent / "assets"
-    foreground_source = assets / "local_ai_foreground.png"
-    if not foreground_source.exists():
-        raise RuntimeError("Local AI icon source image is missing")
+    drawable = res / "drawable"
 
-    foreground = Image.open(foreground_source).convert("RGBA")
-    splash = foreground.copy()
-    foreground_target = res / "drawable-nodpi/ic_local_ai_foreground.png"
-    foreground_target.parent.mkdir(parents=True, exist_ok=True)
-    foreground.save(foreground_target, format="PNG", optimize=True)
-
-    monochrome = Image.new("RGBA", foreground.size, (255, 255, 255, 0))
-    monochrome.putalpha(foreground.getchannel("A"))
-    monochrome.save(res / "drawable-nodpi/ic_local_ai_monochrome.png", format="PNG", optimize=True)
-    splash.save(res / "drawable-nodpi/splash_screen_animated_icon.png", format="PNG", optimize=True)
-    for name in ("icon.png", "logo.png"):
-        foreground.save(res / "drawable-nodpi" / name, format="PNG", optimize=True)
-
-    for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
-        folder = res / f"mipmap-{density}"
-        folder.mkdir(parents=True, exist_ok=True)
-        fg = foreground.resize((size, size), Image.Resampling.LANCZOS)
-        mono = Image.new("RGBA", (size, size), (255, 255, 255, 0))
-        mono.putalpha(fg.getchannel("A"))
-        combined = Image.new("RGBA", (size, size), (12, 26, 49, 255))
-        combined.alpha_composite(fg)
-        combined.save(folder / "ic_launcher.png", format="PNG", optimize=True)
-        combined.save(folder / "ic_launcher_round.png", format="PNG", optimize=True)
-        fg.save(folder / "ic_launcher_foreground.png", format="PNG", optimize=True)
-        Image.new("RGBA", (size, size), (12, 26, 49, 255)).save(folder / "ic_launcher_background.png", format="PNG", optimize=True)
-        mono.save(folder / "ic_launcher_monochrome.png", format="PNG", optimize=True)
+    foreground = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F4F6F8"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,19 C41,19 35,30 41,42 L54,54 L67,42 C73,30 67,19 54,19 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F4F6F8"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M89,54 C89,41 78,35 66,41 L54,54 L66,67 C78,73 89,67 89,54 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F4F6F8"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,89 C67,89 73,78 67,66 L54,54 L41,66 C35,78 41,89 54,89 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F4F6F8"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M19,54 C19,67 30,73 42,67 L54,54 L42,41 C30,35 19,41 19,54 Z" />
+    <path
+        android:fillColor="#F4F6F8"
+        android:pathData="M54,45 L63,54 L54,63 L45,54 Z" />
+</vector>
+"""
+    monochrome = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,19 C41,19 35,30 41,42 L54,54 L67,42 C73,30 67,19 54,19 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M89,54 C89,41 78,35 66,41 L54,54 L66,67 C78,73 89,67 89,54 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,89 C67,89 73,78 67,66 L54,54 L41,66 C35,78 41,89 54,89 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M19,54 C19,67 30,73 42,67 L54,54 L42,41 C30,35 19,41 19,54 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,45 L63,54 L54,63 L45,54 Z" />
+</vector>
+"""
+    write(drawable / "ic_local_ai_foreground.xml", foreground)
+    write(drawable / "ic_local_ai_monochrome.xml", monochrome)
 
     adaptive = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-  <background android:drawable="@color/ic_launcher_background" />
-  <foreground android:drawable="@drawable/ic_local_ai_foreground" />
-  <monochrome android:drawable="@drawable/ic_local_ai_monochrome" />
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_local_ai_foreground" />
+    <monochrome android:drawable="@drawable/ic_local_ai_monochrome" />
 </adaptive-icon>
 """
-    write(res / "mipmap-anydpi-v26/ic_launcher.xml", adaptive)
-    write(res / "mipmap-anydpi-v26/ic_launcher_round.xml", adaptive)
-    write(res / "values/ic_launcher_background.xml", '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#0C1A31</color></resources>\n')
+    mipmap = res / "mipmap-anydpi-v26"
+    write(mipmap / "ic_launcher.xml", adaptive)
+    write(mipmap / "ic_launcher_round.xml", adaptive)
+    write(
+        res / "values" / "ic_launcher_background.xml",
+        """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0C1A31</color>
+</resources>
+""",
+    )
 
-    drawable_dir = res / "drawable"
-    for old_name in ("ic_local_ai_foreground.xml", "icon.xml", "logo.xml", "splash_screen_animated_icon.xml"):
-        old_path = drawable_dir / old_name
-        if old_path.exists():
-            old_path.unlink()
+    for theme_path in (
+        res / "values" / "themes.xml",
+        res / "values-night" / "themes.xml",
+    ):
+        if theme_path.exists():
+            theme = read(theme_path)
+            theme = re.sub(
+                r'(<item name="windowSplashScreenAnimatedIcon">)[\s\S]*?(</item>)',
+                lambda match: match.group(1) + "@drawable/ic_local_ai_foreground" + match.group(2),
+                theme,
+                count=1,
+            )
+            theme = theme.replace(
+                '<item name="windowSplashScreenBackground">#FF111827</item>',
+                '<item name="windowSplashScreenBackground">#FF0C1A31</item>',
+            )
+            write(theme_path, theme)
+
+
 
 def update_model_allowlist() -> None:
     allowlists = ROOT / "model_allowlists"
-    source = allowlists / "1_0_25.json"
+    source = allowlists / "1_0_33.json"
     if not source.exists():
         raise RuntimeError("Upstream model allowlist 1_0_25.json was not found")
     raw_allowlist = read(source)
@@ -2508,12 +2566,20 @@ def verify_customization() -> None:
     if not (APP / "src/main/res/values-fr/strings.xml").exists():
         raise RuntimeError("French translations are missing")
     validate_locale_resources()
-    if not (APP / "src/main/res/drawable-nodpi/ic_local_ai_foreground.png").exists():
-        raise RuntimeError("Replacement app icon is missing")
-    if not (APP / "src/main/res/drawable-nodpi/splash_screen_animated_icon.png").exists():
-        raise RuntimeError("Replacement splash icon is missing")
-    if (APP / "src/main/res/drawable/splash_screen_animated_icon.xml").exists():
-        raise RuntimeError("Original splash artwork was not removed")
+    if not (APP / "src/main/res/drawable/ic_local_ai_foreground.xml").exists():
+        raise RuntimeError("Native Local AI vector icon is missing")
+    if not (APP / "src/main/res/drawable/ic_local_ai_monochrome.xml").exists():
+        raise RuntimeError("Monochrome Local AI vector icon is missing")
+    if not (APP / "src/main/res/mipmap-anydpi-v26/ic_launcher.xml").exists():
+        raise RuntimeError("Adaptive launcher icon resource is missing")
+    if not (APP / "proguard-rules.pro").exists():
+        raise RuntimeError("Release ProGuard rules are missing")
+    model = next((item for item in allowlist.get("models", []) if item.get("name") == "EmbeddingGemma-2"), None)
+    if model is None:
+        raise RuntimeError("EmbeddingGemma-2 model entry missing")
+    expected_model_url = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/86b903a293f96d042bb92e1b7af333d94114458f/embeddinggemma-2-740m.litertlm?download=true"
+    if model.get("url") != expected_model_url or model.get("extraDataFiles"):
+        raise RuntimeError("EmbeddingGemma-2 download metadata is not release-ready")
     manifest_text = read(APP / "src/main/AndroidManifest.xml")
     gradle_text = read(APP / "build.gradle.kts")
     if "OssLicenses" in manifest_text or "play.services.oss.licenses" in gradle_text:
