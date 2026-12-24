@@ -2491,9 +2491,9 @@ def create_brand_assets() -> None:
 
 def update_model_allowlist() -> None:
     allowlists = ROOT / "model_allowlists"
-    source = allowlists / "1_0_33.json"
+    source = allowlists / "1_0_25.json"
     if not source.exists():
-        raise RuntimeError("Upstream model allowlist 1_0_25.json was not found")
+        raise RuntimeError("The upstream model allowlist 1_0_25.json was not found in the fetched source.")
     raw_allowlist = read(source)
     raw_allowlist = re.sub(r",\s*([}\]])", r"\1", raw_allowlist)
     data = json.loads(raw_allowlist)
