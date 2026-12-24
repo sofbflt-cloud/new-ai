@@ -15,14 +15,14 @@
 
 - Display name: Local AI
 - Application ID: com.mouhamed.localai
-- Version: 1.0.26
+- Version: 1.0.51
 - Minimum Android version: 12
 - Main code: Kotlin + Jetpack Compose
 - Inference runtime: LiteRT-LM
 
 ## Build
 
-GitHub Actions imports the upstream source, applies the Local AI customizations, builds the debug APK, uploads it as an Actions artifact, and publishes it as a GitHub Release.
+GitHub Actions imports the upstream source, applies the Local AI customizations, builds a release APK and App Bundle, validates the package metadata and signature, installs the APK on an Android 14 emulator, uploads the verified outputs, and publishes them as a GitHub Release.
 
 Manual build (Android SDK and JDK 21 required):
 
