@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: local-ai-android-build
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -74,7 +74,7 @@ jobs:
         working-directory: Android/src
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug
+          ./gradlew --no-daemon --stacktrace --console=plain --info assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
