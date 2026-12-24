@@ -147,7 +147,7 @@
       "modelFile": "embeddinggemma-2-740m.litertlm",
       "description": "A variant of EmbeddingGemma 2 ready for deployment on Android using MediaPipe UniversalEmbedder, SemanticRetriever, and DecisionMaker. It is a multimodal embedding model with image, audio, video, and text understanding.",
       "sizeInBytes": 484622336,
-      "commitHash": "86b903a293f96d042bb92e1b7af333d94114458f",
+      "commitHash": "main",
       "taskTypes": [
         "smart_album",
         "video_moment_finder",
