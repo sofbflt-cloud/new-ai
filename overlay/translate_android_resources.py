@@ -8,6 +8,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -18,7 +19,6 @@ PROTECT_RE = re.compile(
     r'www\.[^\s<>"]+|%(?:\d+\$)?[sdif]|\\[nrt]|'
     r'\{\{.*?\}\}|\{[A-Za-z0-9_.-]+\}|\x60[^\x60]*\x60|@[A-Za-z0-9_]{2,}',
     re.DOTALL,
-)
 )
 STRING_RE = re.compile(r"(?P<open><string\b[^>]*>)(?P<body>[\s\S]*?)(?P<close></string>)")
 PLURALS_RE = re.compile(r"(?P<open><plurals\b[^>]*>)(?P<body>[\s\S]*?)(?P<close></plurals>)")
@@ -268,6 +268,7 @@ def main() -> None:
         output.append("</resources>")
         locale_path.parent.mkdir(parents=True, exist_ok=True)
         locale_path.write_text("\n".join(output) + "\n", encoding="utf-8")
+        ET.parse(locale_path)  # Fail early if translated Android XML is malformed.
 
         final_strings, final_plurals, final_arrays = parse_existing(locale_path)
         final_total = len(final_strings) + sum(len(x) for x in final_plurals.values()) + sum(len(x) for x in final_arrays.values())
