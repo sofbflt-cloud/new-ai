@@ -11,8 +11,8 @@
       "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm?download=true",
       "defaultConfig": {
         "topK": 40,
-        "topP": 0.95,
-        "temperature": 0.7,
+        "topP": 0.9,
+        "temperature": 0.55,
         "maxTokens": 1024,
         "accelerators": "gpu,cpu"
       },

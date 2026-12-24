@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val TAG = "AGChatViewModel"
@@ -161,6 +162,105 @@ abstract class ChatViewModel(
 
   private val _uiState = MutableStateFlow(createUiState())
   val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
+
+  private data class PendingStreamingUpdate(
+    val content: StringBuilder = StringBuilder(),
+    var flushJob: Job? = null,
+  )
+
+  private val streamingUpdateLock = Any()
+  private val pendingStreamingUpdates = mutableMapOf<String, PendingStreamingUpdate>()
+
+  private fun streamingUpdateKey(model: Model, type: ChatMessageType): String =
+    "${model.name}:${type.name}"
+
+  private fun enqueueStreamingUpdate(
+    model: Model,
+    type: ChatMessageType,
+    partialContent: String,
+    latencyMs: Float = -1f,
+  ) {
+    val key = streamingUpdateKey(model, type)
+    var immediateContent: String? = null
+    var scheduledJob: Job? = null
+    synchronized(streamingUpdateLock) {
+      val pending = pendingStreamingUpdates.getOrPut(key) { PendingStreamingUpdate() }
+      pending.content.append(partialContent)
+      if (latencyMs >= 0f) {
+        scheduledJob = pending.flushJob
+        immediateContent = pending.content.toString()
+        pendingStreamingUpdates.remove(key)
+      } else if (pending.flushJob?.isActive != true) {
+        pending.flushJob = viewModelScope.launch {
+          delay(45)
+          flushStreamingUpdate(model, type, cancelScheduledJob = false)
+        }
+      }
+    }
+    scheduledJob?.cancel()
+    if (immediateContent != null) {
+      applyStreamingUpdate(model, type, immediateContent!!, latencyMs)
+    }
+  }
+
+  private fun flushStreamingUpdate(
+    model: Model,
+    type: ChatMessageType,
+    cancelScheduledJob: Boolean = true,
+  ) {
+    val key = streamingUpdateKey(model, type)
+    var scheduledJob: Job? = null
+    val content = synchronized(streamingUpdateLock) {
+      val pending = pendingStreamingUpdates.remove(key) ?: return
+      scheduledJob = pending.flushJob
+      pending.content.toString()
+    }
+    if (cancelScheduledJob) scheduledJob?.cancel()
+    if (content.isNotEmpty()) {
+      applyStreamingUpdate(model, type, content, -1f)
+    }
+  }
+
+  fun flushStreamingUpdates(model: Model) {
+    flushStreamingUpdate(model, ChatMessageType.TEXT)
+    flushStreamingUpdate(model, ChatMessageType.THINKING)
+  }
+
+  private fun applyStreamingUpdate(
+    model: Model,
+    type: ChatMessageType,
+    partialContent: String,
+    latencyMs: Float,
+  ) {
+    when (type) {
+      ChatMessageType.THINKING -> updateMessages(model) { currentMessages ->
+        val lastMessage = currentMessages.lastOrNull() as? ChatMessageThinking ?: return@updateMessages null
+        val newContent = processLlmResponse(response = "${lastMessage.content}${partialContent}")
+        val newLastMessage = ChatMessageThinking(
+          content = newContent,
+          inProgress = lastMessage.inProgress,
+          side = lastMessage.side,
+          hideSenderLabel = lastMessage.hideSenderLabel,
+          accelerator = lastMessage.accelerator,
+        )
+        currentMessages.toMutableList().apply { this[lastIndex] = newLastMessage }
+      }
+      ChatMessageType.TEXT -> updateMessages(model) { currentMessages ->
+        val lastMessage = currentMessages.lastOrNull() as? ChatMessageText ?: return@updateMessages null
+        val newContent = processLlmResponse(response = "${lastMessage.content}${partialContent}")
+        val newLastMessage = ChatMessageText(
+          content = newContent,
+          side = lastMessage.side,
+          latencyMs = latencyMs,
+          accelerator = lastMessage.accelerator,
+          hideSenderLabel = lastMessage.hideSenderLabel,
+          id = lastMessage.id,
+        )
+        currentMessages.toMutableList().apply { this[lastIndex] = newLastMessage }
+      }
+      else -> Unit
+    }
+  }
 
   /** Real-time inference metrics stream for the currently observed model. */
   open val liveMetrics: StateFlow<InferenceMetrics?> =
@@ -823,20 +923,7 @@ abstract class ChatViewModel(
   }
 
   fun updateLastThinkingMessageContentIncrementally(model: Model, partialContent: String) {
-    updateMessages(model) { currentMessages ->
-      val lastMessage =
-        currentMessages.lastOrNull() as? ChatMessageThinking ?: return@updateMessages null
-      val newContent = processLlmResponse(response = "${lastMessage.content}${partialContent}")
-      val newLastMessage =
-        ChatMessageThinking(
-          content = newContent,
-          inProgress = lastMessage.inProgress,
-          side = lastMessage.side,
-          hideSenderLabel = lastMessage.hideSenderLabel,
-          accelerator = lastMessage.accelerator,
-        )
-      currentMessages.toMutableList().apply { this[lastIndex] = newLastMessage }
-    }
+    enqueueStreamingUpdate(model, ChatMessageType.THINKING, partialContent)
   }
 
   fun updateLastTextMessageContentIncrementally(
@@ -844,21 +931,7 @@ abstract class ChatViewModel(
     partialContent: String,
     latencyMs: Float,
   ) {
-    updateMessages(model) { currentMessages ->
-      val lastMessage =
-        currentMessages.lastOrNull() as? ChatMessageText ?: return@updateMessages null
-      val newContent = processLlmResponse(response = "${lastMessage.content}${partialContent}")
-      val newLastMessage =
-        ChatMessageText(
-          content = newContent,
-          side = lastMessage.side,
-          latencyMs = latencyMs,
-          accelerator = lastMessage.accelerator,
-          hideSenderLabel = lastMessage.hideSenderLabel,
-          id = lastMessage.id,
-        )
-      currentMessages.toMutableList().apply { this[lastIndex] = newLastMessage }
-    }
+    enqueueStreamingUpdate(model, ChatMessageType.TEXT, partialContent, latencyMs)
   }
 
   fun updateLastTextMessageLlmBenchmarkResult(

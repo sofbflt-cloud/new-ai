@@ -80,7 +80,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -155,8 +154,8 @@ fun SettingsDialog(
 
         Box(
           modifier = Modifier.fillMaxWidth().background(
-            brush = Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)),
-            shape = RoundedCornerShape(26.dp),
+            color = MaterialTheme.colorScheme.primary,
+            shape = RoundedCornerShape(22.dp),
           ).padding(horizontal = 18.dp, vertical = 20.dp),
         ) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -179,8 +178,8 @@ fun SettingsDialog(
           // Theme switcher.
           Column(
             modifier = Modifier.fillMaxWidth()
-              .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
-              .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(22.dp))
+              .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(22.dp))
+              .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp))
               .padding(16.dp)
               .semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -246,18 +245,18 @@ fun SettingsDialog(
 
           // App language selector.
           Card(
-            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(22.dp)),
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
             shape = RoundedCornerShape(22.dp),
           ) {
             Column(
-              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.26f), RoundedCornerShape(22.dp)).padding(16.dp),
-              verticalArrangement = Arrangement.spacedBy(14.dp),
+              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(22.dp)).padding(16.dp),
+              verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
               SettingsSectionHeading(
                 title = stringResource(R.string.app_language_title),
                 icon = Icons.Rounded.Language,
-                accent = MaterialTheme.colorScheme.secondary,
-                iconBackground = MaterialTheme.colorScheme.secondaryContainer,
+                accent = MaterialTheme.colorScheme.primary,
+                iconBackground = MaterialTheme.colorScheme.surfaceContainerHigh,
               )
               Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
@@ -289,18 +288,18 @@ fun SettingsDialog(
 
           // Local AI identity and developer information.
           Card(
-            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.24f), RoundedCornerShape(24.dp)),
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
             shape = RoundedCornerShape(24.dp),
           ) {
             Column(
-              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.22f), RoundedCornerShape(24.dp)).padding(18.dp),
+              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(18.dp),
               verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
               SettingsSectionHeading(
                 title = stringResource(R.string.about_local_ai_title),
                 icon = Icons.Rounded.Info,
-                accent = MaterialTheme.colorScheme.tertiary,
-                iconBackground = MaterialTheme.colorScheme.tertiaryContainer,
+                accent = MaterialTheme.colorScheme.primary,
+                iconBackground = MaterialTheme.colorScheme.surfaceContainerHigh,
               )
               Text(stringResource(R.string.about_local_ai_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
               Text(stringResource(R.string.developer_label), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
@@ -309,7 +308,7 @@ fun SettingsDialog(
                 linkText = stringResource(R.string.telegram_contact),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
@@ -321,7 +320,7 @@ fun SettingsDialog(
               OutlinedButton(
                 onClick = { legalPage = "privacy" },
                 modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
                 Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -330,7 +329,7 @@ fun SettingsDialog(
               OutlinedButton(
                 onClick = { legalPage = "terms" },
                 modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
                 Icon(Icons.Rounded.Description, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
@@ -383,8 +382,8 @@ fun SettingsDialog(
 
             Row(
               modifier = Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
-                .border(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.20f), RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(20.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
                 .padding(16.dp)
                 .semantics(mergeDescendants = true) {},
               verticalAlignment = Alignment.CenterVertically,

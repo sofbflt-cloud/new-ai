@@ -16,6 +16,7 @@
 
 package com.mouhamed.localai.common
 
+import com.mouhamed.localai.data.BuiltInTaskId
 import com.mouhamed.localai.data.SystemPromptRepository
 import com.mouhamed.localai.data.Task
 import kotlinx.coroutines.flow.firstOrNull
@@ -35,8 +36,21 @@ object SystemPromptHelper {
    * @return A [String] representing the effective system prompt instructions.
    */
   suspend fun getEffectiveSystemPrompt(repo: SystemPromptRepository?, task: Task): String {
-    if (repo == null) return task.defaultSystemPrompt
-    val customPrompt = repo.getCustomSystemPrompt(task.id).firstOrNull()
-    return customPrompt ?: task.defaultSystemPrompt
+    val customPrompt = repo?.getCustomSystemPrompt(task.id)?.firstOrNull()
+    val basePrompt = customPrompt ?: task.defaultSystemPrompt
+    if (task.id != BuiltInTaskId.LLM_CHAT && task.id != BuiltInTaskId.LLM_TEST) {
+      return basePrompt
+    }
+    val responseQualityInstructions = """
+      You are Local AI, a careful on-device assistant.
+      Respond in the same language as the user's latest message. If the user writes in Arabic, use clear, natural Arabic with correct spelling and punctuation; if the user writes in French, use correct French; otherwise follow the user's language. Do not mix languages unless asked.
+      Answer the actual question directly. Prefer clear, concise wording and simple structure. Use numbered steps only when they make an explanation easier to follow.
+      Check spelling, grammar, names, units, and logical consistency before answering. Avoid repeated phrases, unfinished sentences, malformed Markdown, and unnecessary filler.
+      Never invent facts, sources, links, tool results, or actions. When information is uncertain or unavailable, say so plainly. Ask one focused question only when essential.
+      For code, provide complete, syntactically valid examples and explain any important assumptions. Preserve user-provided identifiers and requirements.
+    """.trimIndent()
+    return listOf(basePrompt.trim(), responseQualityInstructions)
+      .filter { it.isNotEmpty() }
+      .joinToString("\n\n")
   }
 }

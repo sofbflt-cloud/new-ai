@@ -507,6 +507,7 @@ open class LlmChatViewModelBase(
               }
               is AgentEvent.LoopTerminated -> {
                 if (isCurrentTurn()) {
+                  flushStreamingUpdates(model)
                   finalizeActiveProgress(ProgressPanelStatus.COMPLETED)
                   finalizeActiveThinkingMessage(model = model)
                   setPreparing(false)
@@ -590,6 +591,7 @@ open class LlmChatViewModelBase(
   }
 
   private fun finishTurn(model: Model, terminalStatus: ProgressPanelStatus, turnStopped: Boolean) {
+    flushStreamingUpdates(model)
     val resolvedStatus = if (turnStopped) ProgressPanelStatus.CANCELLED else terminalStatus
     finalizeActiveProgressPanels(model = model, terminalStatus = resolvedStatus)
     finalizeActiveThinkingMessage(model = model)
@@ -603,6 +605,9 @@ open class LlmChatViewModelBase(
 
   fun stopResponse(model: Model) {
     Log.d(TAG, "Stopping response for model ${model.name}...")
+    activeTurnStoppedByModel[model.name]?.set(true)
+    flushStreamingUpdates(model)
+
     activeTurnStoppedByModel[model.name]?.set(true)
     cancelCompaction()
     if (getContextCompactionStatus(model) == ContextCompactionStatus.COMPACTING) {

@@ -341,7 +341,7 @@ fun HomeScreen(
             //
             // Fade in and move down at the same time.
             val progress =
-              if (!enableAnimation) 1f
+              if (true) 1f
               else
                 rememberDelayedAnimationProgress(
                   initialDelay = ANIMATION_INIT_DELAY - 50,
@@ -381,37 +381,6 @@ fun HomeScreen(
                   .padding(top = innerPadding.calculateTopPadding())
                   .verticalScroll(rememberScrollState()),
             ) {
-              // Background star at top.
-              val progress =
-                if (!enableAnimation) {
-                  1f
-                } else {
-                  rememberDelayedAnimationProgress(
-                    initialDelay = ANIMATION_INIT_DELAY,
-                    animationDurationMs = 2000,
-                    animationLabel = "bg star",
-                  )
-                }
-              val configuration = LocalConfiguration.current
-              val screenWidth = configuration.screenWidthDp.dp
-              val targetWidth = screenWidth * 1.5f
-              Image(
-                painter = painterResource(id = R.drawable.bg_star),
-                contentDescription = null,
-                modifier =
-                  Modifier.requiredWidth(targetWidth)
-                    .blur(radius = 35.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
-                    .offset(x = screenWidth * 0.25f, y = -screenWidth * 0.1f)
-                    .graphicsLayer {
-                      rotationZ = (1f - progress) * 40f
-                      scaleX = 0.4f + 0.6f * progress
-                      scaleY = 0.4f + 0.6f * progress
-                      alpha = progress * 2f
-                    },
-                contentScale = ContentScale.Crop,
-                colorFilter = ColorFilter.tint(MaterialTheme.customColors.bgStarColor),
-              )
-
               Column(modifier = Modifier.fillMaxWidth()) {
                 var selectedCategoryIndex by remember { mutableIntStateOf(0) }
                 val featuredDecisionLabTask = tasks.find { it.id == BuiltInTaskId.DECISION_LAB }
@@ -424,8 +393,8 @@ fun HomeScreen(
                       .semantics(mergeDescendants = true) {},
                   verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                  AppTitle(enableAnimation = enableAnimation)
-                  IntroText(enableAnimation = enableAnimation)
+                  AppTitle(enableAnimation = false)
+                  IntroText(enableAnimation = false)
                   when {
                     featuredDecisionLabTask != null -> {
                       val titleRes = R.string.explore_latest_demo_title
@@ -434,7 +403,7 @@ fun HomeScreen(
                         titleRes = titleRes,
                         descriptionRes = descriptionRes,
                         iconRes = null,
-                        enableAnimation = enableAnimation,
+                        enableAnimation = false,
                       )
                     }
                   }
@@ -452,7 +421,7 @@ fun HomeScreen(
                   CategoryTabHeader(
                     sortedCategories = sortedCategories,
                     selectedIndex = selectedCategoryIndex,
-                    enableAnimation = enableAnimation,
+                    enableAnimation = false,
                     onCategorySelected = { index ->
                       selectedCategoryIndex = index
                       scope.launch { pagerState.animateScrollToPage(page = index) }
@@ -467,7 +436,7 @@ fun HomeScreen(
                   sortedCategories = sortedCategories,
                   tasksByCategories = uiState.tasksByCategory,
                   featuredDecisionLabTask = featuredDecisionLabTask,
-                  enableAnimation = enableAnimation,
+                  enableAnimation = false,
                   navigateToTaskScreen = navigateToTaskScreen,
                 )
 
@@ -753,12 +722,7 @@ private fun TaskList(
 
   // Tracks when the initial animation is done.
   //
-  var initialAnimationDone by remember { mutableStateOf(false) }
-  LaunchedEffect(Unit) {
-    // Use 5 iterations to make sure all visible task cards are animated.
-    delay(((TASK_CARD_ANIMATION_DURATION + TASK_CARD_ANIMATION_DELAY_OFFSET) * 5).toLong())
-    initialAnimationDone = true
-  }
+  val initialAnimationDone = true
 
   val featuredTasks = buildList {
     if (featuredDecisionLabTask != null) {

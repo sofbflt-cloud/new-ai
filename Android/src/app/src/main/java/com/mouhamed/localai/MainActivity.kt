@@ -23,7 +23,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -73,7 +72,6 @@ class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
 
   private val modelManagerViewModel: ModelManagerViewModel by viewModels()
   private val permissionsResultListeners = CopyOnWriteArraySet<PermissionsResultListener>()
-  private var splashScreenAboutToExit: Boolean = false
   private var contentSet: Boolean = false
 
   override fun registerPermissionsResultListener(listener: PermissionsResultListener) {
@@ -149,16 +147,8 @@ class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
     // Show splash screen.
     val splashScreen = installSplashScreen()
 
-    // Set the content when the system-provided splash screen is not shown.
-    //
-    // This is necessary on some Android versions where the splash screen is optimized away (e.g.,
-    // after a force-quit) to ensure the main content is displayed immediately and correctly.
-    lifecycleScope.launch {
-      delay(1000)
-      if (!splashScreenAboutToExit) {
-        setContent()
-      }
-    }
+    // Prepare Compose immediately behind the system splash screen; no artificial blank wait.
+    setContent()
 
     // Cross-fade transition from the splash screen to the main content.
     //
@@ -173,8 +163,6 @@ class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
     //    `splashScreenView.remove()` to properly remove the splash screen from the view hierarchy
     //    once it's fully transparent.
     splashScreen.setOnExitAnimationListener { splashScreenView ->
-      splashScreenAboutToExit = true
-
       val now = System.currentTimeMillis()
       val iconAnimationStartMs = splashScreenView.iconAnimationStartMillis
       val duration = splashScreenView.iconAnimationDurationMillis
@@ -193,8 +181,6 @@ class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
     }
 
     SystemBars.configureEdgeToEdge(window)
-    // Keep the screen on while the app is running for better demo experience.
-    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
   }
 
   override fun onNewIntent(intent: Intent) {

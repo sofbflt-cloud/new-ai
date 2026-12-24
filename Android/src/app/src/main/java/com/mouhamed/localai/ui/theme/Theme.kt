@@ -161,83 +161,33 @@ val LocalCustomColors: ProvidableCompositionLocal<CustomColors> = staticComposit
 
 val lightCustomColors =
   CustomColors(
-    appTitleGradientColors = listOf(Color(0xFF85B1F8), Color(0xFF3174F1)),
-    tabHeaderBgColor = Color(0xFF3174F1),
+    appTitleGradientColors = listOf(primaryLight, primaryLight),
+    tabHeaderBgColor = primaryLight,
     taskCardBgColor = surfaceContainerLowestLight,
-    taskBgColors =
-      listOf(
-        // blue
-        Color(0xFFF1F6FE),
-        // green
-        Color(0xFFF4FBF6),
-        // yellow
-        Color(0xFFFFFBF0),
-        // red
-        Color(0xFFFFF5F5),
-      ),
-    taskBgGradientColors =
-      listOf(
-        // blue
-        listOf(Color(0xFF669DF6), Color(0xFF3174F1)),
-        // green
-        listOf(Color(0xFF41A15F), Color(0xFF128937)),
-        // yellow
-        listOf(Color(0xFFFDD45D), Color(0xFFCAA12A)),
-        // red
-        listOf(Color(0xFFE25F57), Color(0xFFDB372D)),
-      ),
-    taskIconColors =
-      listOf(
-        // blue
-        Color(0xFF3174F1),
-        // green
-        Color(0xFF128937),
-        // yellow
-        Color(0xFFCAA12A),
-        // red
-        Color(0xFFDB372D),
-      ),
+    taskBgColors = List(4) { surfaceContainerLowLight },
+    taskBgGradientColors = List(4) { listOf(primaryLight, primaryLight) },
+    taskIconColors = List(4) { primaryLight },
     taskIconShapeBgColor = Color.White,
-    homeBottomGradient = listOf(Color(0x00F8F9FF), Color(0xffFFEFC9)),
-    agentBubbleBgColor = Color(0xFFe9eef6),
-    userBubbleBgColor = Color(0xFF32628D),
-    linkColor = Color(0xFF32628D),
-    successColor = Color(0xff3d860b),
-    positiveStrokeColor = Color(0xff3d860b),
-    negativeStrokeColor = Color(0xffd93025),
-    lassoStrokeColor = Color(0xFF00639B),
-    recordButtonBgColor = Color(0xFFEE675C),
-    waveFormBgColor = Color(0xFFaaaaaa),
-    modelInfoIconColor = Color(0xFFCCCCCC),
-    warningContainerColor = Color(0xfffef7e0),
-    warningTextColor = Color(0xffe37400),
-    errorContainerColor = Color(0xfffce8e6),
-    errorTextColor = Color(0xffd93025),
-    newFeatureContainerColor = Color(0xFFEEDCFE),
-    newFeatureTextColor = Color(0xFF400B84),
-    bgStarColor = Color(0x3A669AF5),
-    promoBannerBgBrush =
-      Brush.linearGradient(
-        colorStops =
-          arrayOf(
-            0.0f to Color(0x42ACB7FF),
-            0.6154f to Color(0x422D96FF),
-            1.0f to Color(0x423C6BFF),
-          ),
-        start = Offset(0f, 0f),
-        end = Offset(0f, Float.POSITIVE_INFINITY),
-      ),
-    promoBannerIconBgBrush =
-      Brush.linearGradient(
-        colorStops =
-          arrayOf(
-            0.2442f to Color(0x3B446EFF),
-            0.4296f to Color(0x3B2E96FF),
-            0.6651f to Color(0x3BB1C5FF),
-          ),
-        start = Offset(0f, 1f),
-        end = Offset(1f, 0f),
-      ),
+    homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
+    userBubbleBgColor = primaryContainerLight,
+    agentBubbleBgColor = surfaceContainerLight,
+    linkColor = primaryLight,
+    successColor = Color(0xFF3D860B),
+    positiveStrokeColor = Color(0xFF3D860B),
+    negativeStrokeColor = errorLight,
+    lassoStrokeColor = primaryLight,
+    recordButtonBgColor = Color(0xFFB94A48),
+    waveFormBgColor = Color(0xFF9AA4B2),
+    modelInfoIconColor = outlineLight,
+    warningContainerColor = Color(0xFFFFF4DE),
+    warningTextColor = Color(0xFF8A5A00),
+    errorContainerColor = errorContainerLight,
+    errorTextColor = errorLight,
+    newFeatureContainerColor = primaryContainerLight,
+    newFeatureTextColor = onPrimaryContainerLight,
+    bgStarColor = Color.Transparent,
+    promoBannerBgBrush = Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
+    promoBannerIconBgBrush = Brush.verticalGradient(listOf(primaryLight.copy(alpha = 0.08f), primaryLight.copy(alpha = 0.08f))),
     cameraHudGlowColor = primaryLight,
     onCameraHudGlowColor = onPrimaryLight,
     vocabGamePalette = lightVocabGamePalette,
@@ -245,80 +195,35 @@ val lightCustomColors =
 
 val darkCustomColors =
   CustomColors(
-    appTitleGradientColors = listOf(Color(0xFF85B1F8), Color(0xFF3174F1)),
-    tabHeaderBgColor = Color(0xFF3174F1),
+    appTitleGradientColors = listOf(primaryDark, primaryDark),
+    tabHeaderBgColor = primaryDark,
     taskCardBgColor = surfaceContainerHighDark,
-    taskBgColors =
-      listOf(
-        // blue
-        Color(0xFF191924),
-        // green
-        Color(0xFF131711),
-        // yellow
-        Color(0xFF1A1813),
-        // red
-        Color(0xFF181210),
-      ),
-    taskBgGradientColors =
-      listOf(
-        // blue
-        listOf(Color(0xFF669DF6), Color(0xFF3174F1)),
-        // green
-        listOf(Color(0xFF41A15F), Color(0xFF128937)),
-        // yellow
-        listOf(Color(0xFFFDD45D), Color(0xFFCAA12A)),
-        // red
-        listOf(Color(0xFFE25F57), Color(0xFFDB372D)),
-      ),
-    taskIconColors =
-      listOf(
-        // blue
-        Color(0xFF669DF6),
-        // green
-        Color(0xFF41A15F),
-        // yellow
-        Color(0xFFCAA12A),
-        // red
-        Color(0xFFE25F57),
-      ),
-    taskIconShapeBgColor = Color(0xFF202124),
-    homeBottomGradient = listOf(Color(0x00F8F9FF), Color(0x1AF6AD01)),
-    agentBubbleBgColor = Color(0xFF1b1c1d),
-    userBubbleBgColor = Color(0xFF1f3760),
-    linkColor = Color(0xFF9DCAFC),
+    taskBgColors = List(4) { surfaceContainerDark },
+    taskBgGradientColors = List(4) { listOf(primaryDark, primaryDark) },
+    taskIconColors = List(4) { primaryDark },
+    taskIconShapeBgColor = Color(0xFF1B2B42),
+    homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
+    userBubbleBgColor = primaryContainerDark,
+    agentBubbleBgColor = surfaceContainerHighDark,
+    linkColor = primaryDark,
     successColor = Color(0xFFA1CE83),
-    positiveStrokeColor = Color(0xff3d860b),
-    negativeStrokeColor = Color(0xffd93025),
-    lassoStrokeColor = Color(0xFF00639B),
-    recordButtonBgColor = Color(0xFFEE675C),
-    waveFormBgColor = Color(0xFFaaaaaa),
-    modelInfoIconColor = Color(0xFFCCCCCC),
-    warningContainerColor = Color(0xff554c33),
-    warningTextColor = Color(0xfffcc934),
-    errorContainerColor = Color(0xff523a3b),
-    errorTextColor = Color(0xffee675c),
-    newFeatureContainerColor = Color(0xFFEEDCFE),
-    newFeatureTextColor = Color(0xFF400B84),
-    bgStarColor = Color(0x19346BF0),
-    promoBannerBgBrush =
-      Brush.linearGradient(
-        colorStops = arrayOf(0.0f to Color(0x82183570), 0.8077f to Color(0x820A122D)),
-        start = Offset(0f, 0f),
-        end = Offset(0f, Float.POSITIVE_INFINITY),
-      ),
-    promoBannerIconBgBrush =
-      Brush.linearGradient(
-        colorStops =
-          arrayOf(
-            0.2442f to Color(0x6F0F41F8),
-            0.4296f to Color(0x6F1685F8),
-            0.6651f to Color(0x6F809EF3),
-          ),
-        start = Offset(0f, 1f),
-        end = Offset(1f, 0f),
-      ),
-    cameraHudGlowColor = primaryLight,
-    onCameraHudGlowColor = onPrimaryLight,
+    positiveStrokeColor = Color(0xFFA1CE83),
+    negativeStrokeColor = errorDark,
+    lassoStrokeColor = primaryDark,
+    recordButtonBgColor = Color(0xFFB94A48),
+    waveFormBgColor = Color(0xFF78869A),
+    modelInfoIconColor = outlineDark,
+    warningContainerColor = Color(0xFF47391F),
+    warningTextColor = Color(0xFFFFD18A),
+    errorContainerColor = errorContainerDark,
+    errorTextColor = errorDark,
+    newFeatureContainerColor = primaryContainerDark,
+    newFeatureTextColor = onPrimaryContainerDark,
+    bgStarColor = Color.Transparent,
+    promoBannerBgBrush = Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
+    promoBannerIconBgBrush = Brush.verticalGradient(listOf(primaryDark.copy(alpha = 0.08f), primaryDark.copy(alpha = 0.08f))),
+    cameraHudGlowColor = primaryDark,
+    onCameraHudGlowColor = onPrimaryDark,
     vocabGamePalette = darkVocabGamePalette,
   )
 
