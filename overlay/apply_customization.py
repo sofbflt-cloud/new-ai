@@ -1319,7 +1319,7 @@ private fun IntroText(enableAnimation: Boolean) {
 def update_settings() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt"
     text = read(path)
-    text = text.replace("import android.app.UiModeManager\n", "import android.app.Activity\nimport android.app.UiModeManager\n")
+    text = text.replace("import android.app.UiModeManager\n", "import android.app.Activity\nimport android.content.ContextWrapper\nimport android.app.UiModeManager\n")
     text = text.replace("import android.content.Intent\n", "")
     text = text.replace("import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.clickable\nimport androidx.compose.foundation.BorderStroke\n")
     text = text.replace("import androidx.compose.material.icons.rounded.CheckCircle\n", "import androidx.compose.material.icons.rounded.CheckCircle\nimport androidx.compose.material.icons.outlined.Send\n")
@@ -1414,7 +1414,13 @@ def update_settings() -> None:
                     if (selectedLanguage != languageTag) {
                       AppLanguage.set(context, languageTag)
                       selectedLanguage = languageTag
-                      (context as? Activity)?.recreate()
+                      // LocalContext can be a ContextThemeWrapper; walk back to the Activity
+                      // before recreating so the saved locale is applied on every Android version.
+                      var activityContext: Context = context
+                      while (activityContext !is Activity && activityContext is ContextWrapper) {
+                        activityContext = activityContext.baseContext
+                      }
+                      (activityContext as? Activity)?.recreate()
                     }
                   },
                   modifier = Modifier.weight(1f),
