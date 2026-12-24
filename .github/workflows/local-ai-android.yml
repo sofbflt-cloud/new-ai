@@ -11,12 +11,12 @@ permissions:
 
 concurrency:
   group: local-ai-android-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Check out Local AI repository
         uses: actions/checkout@v4
