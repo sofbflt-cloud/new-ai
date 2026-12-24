@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.32"
-APP_VERSION_CODE = 67
+APP_VERSION = "1.0.33"
+APP_VERSION_CODE = 68
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -886,8 +886,8 @@ import androidx.compose.material.icons.rounded.Close
         """SettingsSectionHeading(
               title = stringResource(R.string.theme_title),
               icon = Icons.Rounded.Palette,
-              accent = MaterialTheme.colorScheme.primary,
-              iconBackground = MaterialTheme.colorScheme.primaryContainer,
+              accent = Color(0xFF527CB8),
+              iconBackground = Color(0xFFEAF1FA),
             )""",
         1,
     )
@@ -911,8 +911,8 @@ import androidx.compose.material.icons.rounded.Close
               SettingsSectionHeading(
                 title = stringResource(R.string.app_language_title),
                 icon = Icons.Rounded.Language,
-                accent = MaterialTheme.colorScheme.primary,
-                iconBackground = MaterialTheme.colorScheme.surfaceContainerHigh,
+                accent = Color(0xFF258F88),
+                iconBackground = Color(0xFFE8F5F2),
               )
               Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
@@ -962,8 +962,8 @@ import androidx.compose.material.icons.rounded.Close
               SettingsSectionHeading(
                 title = stringResource(R.string.about_local_ai_title),
                 icon = Icons.Rounded.Info,
-                accent = MaterialTheme.colorScheme.primary,
-                iconBackground = MaterialTheme.colorScheme.surfaceContainerHigh,
+                accent = Color(0xFF7664A8),
+                iconBackground = Color(0xFFF0EDF8),
               )
               Text(stringResource(R.string.about_local_ai_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
               Text(stringResource(R.string.developer_label), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
@@ -972,14 +972,14 @@ import androidx.compose.material.icons.rounded.Close
                 linkText = stringResource(R.string.telegram_contact),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFEAF1FA), RoundedCornerShape(15.dp)).border(1.dp, Color(0xFFD7E2F1), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
                 linkText = stringResource(R.string.telegram_channel),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFE8F5F2), RoundedCornerShape(15.dp)).border(1.dp, Color(0xFFD2EAE5), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               OutlinedButton(
                 onClick = { legalPage = "privacy" },
@@ -987,7 +987,7 @@ import androidx.compose.material.icons.rounded.Close
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
-                Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = Color(0xFF7664A8))
                 Text(stringResource(R.string.privacy_policy_title), fontWeight = FontWeight.SemiBold)
               }
               OutlinedButton(
@@ -996,7 +996,7 @@ import androidx.compose.material.icons.rounded.Close
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
-                Icon(Icons.Rounded.Description, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                Icon(Icons.Rounded.Description, contentDescription = null, tint = Color(0xFF258F88))
                 Text(stringResource(R.string.terms_of_use_title), fontWeight = FontWeight.SemiBold)
               }
             }
@@ -1027,8 +1027,8 @@ import androidx.compose.material.icons.rounded.Close
             """SettingsSectionHeading(
               title = stringResource(R.string.asr_engine_title),
               icon = Icons.Rounded.GraphicEq,
-              accent = MaterialTheme.colorScheme.primary,
-              iconBackground = MaterialTheme.colorScheme.primaryContainer,
+              accent = Color(0xFF248A9B),
+              iconBackground = Color(0xFFEAF5F7),
             )""",
             1,
         )
@@ -1075,7 +1075,7 @@ import androidx.compose.material.icons.rounded.Close
           modifier = Modifier.fillMaxWidth().height(52.dp),
           shape = RoundedCornerShape(16.dp),
         ) {
-          Icon(Icons.Rounded.Close, contentDescription = null)
+          Icon(Icons.Rounded.Close, contentDescription = null, tint = Color.White)
           Text(stringResource(R.string.close), fontWeight = FontWeight.Bold)
         }"""
     text = text.replace(old_close, new_close, 1)
@@ -1111,6 +1111,26 @@ private fun SettingsSectionHeading(
     if helper_marker not in text:
         raise RuntimeError("Settings section helper insertion point was not found")
     text = text.replace(helper_marker, helper + helper_marker, 1)
+    text = text.replace(
+        "Modifier.fillMaxSize().clickable(",
+        "Modifier.fillMaxSize().padding(10.dp).clickable(",
+        1,
+    )
+    text = text.replace(
+        "shape = RoundedCornerShape(0.dp),",
+        "shape = RoundedCornerShape(28.dp),",
+        1,
+    )
+    text = text.replace(
+        "Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp)",
+        "Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp)",
+        1,
+    )
+    text = text.replace(
+        "Card(modifier = Modifier.fillMaxSize(), shape = RoundedCornerShape(0.dp))",
+        "Card(modifier = Modifier.fillMaxSize().padding(10.dp), shape = RoundedCornerShape(28.dp))",
+        1,
+    )
     write(path, text)
 
 
@@ -1233,9 +1253,14 @@ def unify_brand_palette() -> None:
     appTitleGradientColors = listOf(primaryLight, primaryLight),
     tabHeaderBgColor = primaryLight,
     taskCardBgColor = surfaceContainerLowestLight,
-    taskBgColors = List(4) { surfaceContainerLowLight },
-    taskBgGradientColors = List(4) { listOf(primaryLight, primaryLight) },
-    taskIconColors = List(4) { primaryLight },
+    taskBgColors = listOf(Color(0xFFEAF1FA), Color(0xFFE8F5F2), Color(0xFFFFF4E2), Color(0xFFF0EDF8)),
+    taskBgGradientColors = listOf(
+      listOf(Color(0xFF527CB8), Color(0xFF3D6FA8)),
+      listOf(Color(0xFF258F88), Color(0xFF207D78)),
+      listOf(Color(0xFFB77B2C), Color(0xFF99631F)),
+      listOf(Color(0xFF7664A8), Color(0xFF62528F)),
+    ),
+    taskIconColors = listOf(Color(0xFF527CB8), Color(0xFF258F88), Color(0xFFB77B2C), Color(0xFF7664A8)),
     taskIconShapeBgColor = Color.White,
     homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
     userBubbleBgColor = primaryContainerLight,
@@ -1268,9 +1293,14 @@ def unify_brand_palette() -> None:
     appTitleGradientColors = listOf(primaryDark, primaryDark),
     tabHeaderBgColor = primaryDark,
     taskCardBgColor = surfaceContainerHighDark,
-    taskBgColors = List(4) { surfaceContainerDark },
-    taskBgGradientColors = List(4) { listOf(primaryDark, primaryDark) },
-    taskIconColors = List(4) { primaryDark },
+    taskBgColors = listOf(Color(0xFF1A2A41), Color(0xFF142D2D), Color(0xFF302719), Color(0xFF29233A)),
+    taskBgGradientColors = listOf(
+      listOf(Color(0xFF7097C7), Color(0xFF527CB8)),
+      listOf(Color(0xFF5AB8B0), Color(0xFF258F88)),
+      listOf(Color(0xFFD6AE6C), Color(0xFFB77B2C)),
+      listOf(Color(0xFFAA9ACF), Color(0xFF7664A8)),
+    ),
+    taskIconColors = listOf(Color(0xFF8AB0DF), Color(0xFF6DC8BF), Color(0xFFE5C18C), Color(0xFFB4A5D8)),
     taskIconShapeBgColor = Color(0xFF1B2B42),
     homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
     userBubbleBgColor = primaryContainerDark,
@@ -1582,6 +1612,7 @@ def update_manifest_and_gradle() -> None:
     gradle = read(gradle_path)
     gradle = gradle.replace("alias(libs.plugins.oss.licenses)", "")
     gradle = gradle.replace("implementation(libs.play.services.oss.licenses)", "")
+    gradle = gradle.replace("isMinifyEnabled = false", "isMinifyEnabled = true\\n      isShrinkResources = true", 1)
     gradle = re.sub(r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{NEW_PACKAGE}"', gradle)
     gradle = re.sub(r'versionCode\s*=\s*\d+', f'versionCode = {APP_VERSION_CODE}', gradle)
     gradle = re.sub(r'versionName\s*=\s*"[^"]+"', f'versionName = "{APP_VERSION}"', gradle)
@@ -1793,6 +1824,11 @@ def update_model_allowlist() -> None:
         if any(host in learn_more for host in ("ai.google.dev", "developers.google.com", "github.com/google-ai-edge")):
             model.pop("learnMoreUrl", None)
 
+    for model in data.get("models", []):
+        if model.get("name") == "EmbeddingGemma-2":
+            model["commitHash"] = "86b903a293f96d042bb92e1b7af333d94114458f"
+            model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+
     qwen = {
         "name": "Qwen3-0.6B",
         "modelId": "litert-community/Qwen3-0.6B",
@@ -1869,13 +1905,13 @@ def create_build_notes() -> None:
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.32
+- Version: 1.0.33
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
 - Keep the upstream Apache-2.0 license and copyright notices. Model weights have separate licenses.
 
-Build from Android/src/ with ./gradlew assembleDebug.
+Build from Android/src/ with ./gradlew assembleRelease bundleRelease.
 """
     write(ROOT / "LOCAL_AI_BUILD.md", notes)
 
