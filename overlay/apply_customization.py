@@ -898,7 +898,7 @@ def apply_reviewed_locale_fixes() -> None:
     for key in set(translations["ar"]) | set(translations["fr"]):
         if key in do_not_translate:
             continue
-        match = re.search(r'<string\\s+name="' + re.escape(key) + r'"[^>]*>', base_xml)
+        match = re.search(r'<string\s+name="' + re.escape(key) + r'"[^>]*>', base_xml)
         if match and 'translatable="false"' in match.group(0):
             opening = match.group(0).replace(' translatable="false"', "")
             base_xml = base_xml[:match.start()] + opening + base_xml[match.end():]
