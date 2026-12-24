@@ -571,8 +571,9 @@ def update_settings() -> None:
         raise RuntimeError("Settings insertion point not found")
     text = text.replace(marker, about + marker, 1)
     remove_start = text.find("          // Third party licenses.")
-    remove_end = text.find("\\n        }\\n\\n        // Button row.", remove_start)
-    if remove_start < 0 or remove_end < 0:
+    button_row = text.find("        // Button row.", remove_start)
+    remove_end = text.rfind("        }", remove_start, button_row)
+    if remove_start < 0 or button_row < 0 or remove_end < 0:
         raise RuntimeError("Settings license and terms sections were not found")
     text = text[:remove_start] + text[remove_end:]
     text = re.sub(r"\\n  if \\(showTos\\) \\{\\n    AppTosDialog.*?\\n  \\}\\n", "\\n", text, flags=re.S)
