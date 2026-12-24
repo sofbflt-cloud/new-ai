@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.29"
-APP_VERSION_CODE = 64
+APP_VERSION = "1.0.30"
+APP_VERSION_CODE = 65
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -789,6 +789,318 @@ private fun themeLabelRes
     write(path, text)
 
 
+
+def restyle_settings_ui() -> None:
+    """Polish the full-screen settings UI with themed sections and clear iconography."""
+    path = APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt"
+    text = read(path)
+    text = text.replace(
+        "import androidx.compose.foundation.border\n",
+        "import androidx.compose.foundation.border\nimport androidx.compose.foundation.background\n",
+        1,
+    )
+    text = text.replace(
+        "import androidx.compose.material.icons.rounded.CheckCircle\n",
+        """import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Analytics
+import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Close
+""",
+        1,
+    )
+    text = text.replace(
+        "import androidx.compose.ui.graphics.SolidColor\n",
+        "import androidx.compose.ui.graphics.SolidColor\nimport androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.vector.ImageVector\n",
+        1,
+    )
+
+    # Gradient hero header.
+    start = text.find("        // Dialog title and subtitle.")
+    end = text.find("        Column(\n          modifier = Modifier.verticalScroll", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("Settings header markers were not found")
+    hero = """
+        Box(
+          modifier = Modifier.fillMaxWidth().background(
+            brush = Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)),
+            shape = RoundedCornerShape(26.dp),
+          ).padding(horizontal = 18.dp, vertical = 20.dp),
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(modifier = Modifier.background(Color.White.copy(alpha = 0.18f), CircleShape).padding(13.dp)) {
+              Icon(Icons.Rounded.Tune, contentDescription = null, tint = Color.White)
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+              Text(stringResource(R.string.drawer_settings_label), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
+              Text("Local AI · v" + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.88f))
+            }
+            IconButton(onClick = onDismissed) {
+              Icon(Icons.Rounded.Close, contentDescription = null, tint = Color.White)
+            }
+          }
+        }
+"""
+    text = text[:start] + hero + text[end:]
+
+    # Theme card.
+    start = text.find("          // Theme switcher.")
+    end = text.find("          val selectedAsrEngine by", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("Theme selector markers were not found")
+    block = text[start:end]
+    block = block.replace(
+        "Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {})",
+        """Column(
+            modifier = Modifier.fillMaxWidth()
+              .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
+              .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(22.dp))
+              .padding(16.dp)
+              .semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+          )""",
+        1,
+    )
+    block = block.replace(
+        """Text(
+              stringResource(R.string.theme_title),
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+            )""",
+        """SettingsSectionHeading(
+              title = stringResource(R.string.theme_title),
+              icon = Icons.Rounded.Palette,
+              accent = MaterialTheme.colorScheme.primary,
+              iconBackground = MaterialTheme.colorScheme.primaryContainer,
+            )""",
+        1,
+    )
+    text = text[:start] + block + text[end:]
+
+    # Language card.
+    start = text.find("          // App language selector.")
+    end = text.find("          // Local AI identity and developer information.", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("Language selector markers were not found")
+    language = """
+          // App language selector.
+          Card(
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(22.dp)),
+            shape = RoundedCornerShape(22.dp),
+          ) {
+            Column(
+              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.26f), RoundedCornerShape(22.dp)).padding(16.dp),
+              verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+              SettingsSectionHeading(
+                title = stringResource(R.string.app_language_title),
+                icon = Icons.Rounded.Language,
+                accent = MaterialTheme.colorScheme.secondary,
+                iconBackground = MaterialTheme.colorScheme.secondaryContainer,
+              )
+              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                  "en" to stringResource(R.string.language_english),
+                  "ar" to stringResource(R.string.language_arabic),
+                  "fr" to stringResource(R.string.language_french),
+                ).forEach { (languageTag, label) ->
+                  val chooseLanguage = {
+                    if (selectedLanguage != languageTag) {
+                      AppLanguage.set(context, languageTag)
+                      selectedLanguage = languageTag
+                      (context as? Activity)?.recreate()
+                    }
+                  }
+                  if (selectedLanguage == languageTag) {
+                    Button(onClick = chooseLanguage, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
+                      Text(label, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                  } else {
+                    OutlinedButton(onClick = chooseLanguage, modifier = Modifier.weight(1f), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape = RoundedCornerShape(14.dp)) {
+                      Text(label, fontWeight = FontWeight.Medium, maxLines = 1)
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+"""
+    text = text[:start] + language + text[end:]
+
+    # About card with colored Telegram and legal-document actions.
+    start = text.find("          // Local AI identity and developer information.")
+    end = text.find("          // Speech Recognition Engine switcher.", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("About section markers were not found")
+    about = """
+          // Local AI identity and developer information.
+          Card(
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.24f), RoundedCornerShape(24.dp)),
+            shape = RoundedCornerShape(24.dp),
+          ) {
+            Column(
+              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.22f), RoundedCornerShape(24.dp)).padding(18.dp),
+              verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              SettingsSectionHeading(
+                title = stringResource(R.string.about_local_ai_title),
+                icon = Icons.Rounded.Info,
+                accent = MaterialTheme.colorScheme.tertiary,
+                iconBackground = MaterialTheme.colorScheme.tertiaryContainer,
+              )
+              Text(stringResource(R.string.about_local_ai_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+              Text(stringResource(R.string.developer_label), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+              ClickableLink(
+                url = "https://t.me/mouhamed_ma",
+                linkText = stringResource(R.string.telegram_contact),
+                icon = Icons.Outlined.Send,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
+              )
+              ClickableLink(
+                url = "https://t.me/illctil",
+                linkText = stringResource(R.string.telegram_channel),
+                icon = Icons.Outlined.Send,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
+              )
+              OutlinedButton(
+                onClick = { legalPage = "privacy" },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                shape = RoundedCornerShape(14.dp),
+              ) {
+                Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.privacy_policy_title), fontWeight = FontWeight.SemiBold)
+              }
+              OutlinedButton(
+                onClick = { legalPage = "terms" },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)),
+                shape = RoundedCornerShape(14.dp),
+              ) {
+                Icon(Icons.Rounded.Description, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                Text(stringResource(R.string.terms_of_use_title), fontWeight = FontWeight.SemiBold)
+              }
+            }
+          }
+
+"""
+    text = text[:start] + about + text[end:]
+
+    # Speech/audio panel and analytics panel.
+    start = text.find("          // Speech Recognition Engine switcher.")
+    if start >= 0:
+        block = text[start:]
+        block = block.replace(
+            "modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},\n            verticalArrangement = Arrangement.spacedBy(4.dp),",
+            """modifier = Modifier.fillMaxWidth()
+              .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f), RoundedCornerShape(22.dp))
+              .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), RoundedCornerShape(22.dp))
+              .padding(16.dp)
+              .semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(12.dp),""",
+            1,
+        )
+        block = block.replace(
+            """Text(
+              stringResource(R.string.asr_engine_title),
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+            )""",
+            """SettingsSectionHeading(
+              title = stringResource(R.string.asr_engine_title),
+              icon = Icons.Rounded.GraphicEq,
+              accent = MaterialTheme.colorScheme.primary,
+              iconBackground = MaterialTheme.colorScheme.primaryContainer,
+            )""",
+            1,
+        )
+        analytics_marker = "            Row(\n              modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},"
+        position = block.find(analytics_marker)
+        if position >= 0:
+            analytics = block[position:]
+            analytics = analytics.replace(
+                analytics_marker,
+                """            Row(
+              modifier = Modifier.fillMaxWidth()
+                .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
+                .border(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.20f), RoundedCornerShape(20.dp))
+                .padding(16.dp)
+                .semantics(mergeDescendants = true) {},""",
+                1,
+            )
+            analytics = analytics.replace(
+                "horizontalArrangement = Arrangement.SpaceBetween,\n            ) {",
+                """horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              Box(modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape).padding(10.dp)) {
+                Icon(Icons.Rounded.Analytics, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+              }""",
+                1,
+            )
+            block = block[:position] + analytics
+        text = text[:start] + block
+
+    # Full-width close button.
+    old_close = """        Row(
+          modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+          horizontalArrangement = Arrangement.End,
+        ) {
+          // Close button
+          OutlinedButton(
+            onClick = { onDismissed() },
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            shape = RoundedCornerShape(12.dp),
+          ) { Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold) }
+        }"""
+    new_close = """        Button(
+          onClick = onDismissed,
+          modifier = Modifier.fillMaxWidth().height(52.dp),
+          shape = RoundedCornerShape(16.dp),
+        ) {
+          Icon(Icons.Rounded.Close, contentDescription = null)
+          Text(stringResource(R.string.close), fontWeight = FontWeight.Bold)
+        }"""
+    text = text.replace(old_close, new_close, 1)
+    text = text.replace(
+        "modifier = Modifier.fillMaxSize().padding(20.dp),",
+        "modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),",
+        1,
+    )
+    text = text.replace(
+        "verticalArrangement = Arrangement.spacedBy(16.dp),\n        ) {",
+        "verticalArrangement = Arrangement.spacedBy(14.dp),\n        ) {",
+        1,
+    )
+
+    helper = '''
+@Composable
+private fun SettingsSectionHeading(
+  title: String,
+  icon: ImageVector,
+  accent: Color,
+  iconBackground: Color,
+) {
+  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Box(modifier = Modifier.background(iconBackground, CircleShape).padding(10.dp)) {
+      Icon(imageVector = icon, contentDescription = null, tint = accent)
+    }
+    Text(text = title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+  }
+}
+
+'''
+    helper_marker = "@Composable\nprivate fun LegalDocumentDialog"
+    if helper_marker not in text:
+        raise RuntimeError("Settings section helper insertion point was not found")
+    text = text.replace(helper_marker, helper + helper_marker, 1)
+    write(path, text)
+
 def update_gemma_notice() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/common/tos/GemmaTermsOfUseDialog.kt"
     text = read(path)
@@ -1141,7 +1453,7 @@ def create_build_notes() -> None:
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.29
+- Version: 1.0.30
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
@@ -1159,6 +1471,7 @@ def main() -> None:
     update_language_resources()
     update_home()
     update_settings()
+    restyle_settings_ui()
     update_model_list_links()
     update_typography()
     update_locale_support()
