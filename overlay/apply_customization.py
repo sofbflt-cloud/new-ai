@@ -2330,6 +2330,59 @@ def optimize_startup_and_home() -> None:
 
 
 
+def fix_startup_flow() -> None:
+    """Initialize AndroidX SplashScreen before super and let Android dismiss it normally."""
+    path = APP / "src/main/java/com/mouhamed/localai/MainActivity.kt"
+    activity = read(path)
+    marker = "  override fun onCreate(savedInstanceState: Bundle?) {\n"
+    if marker not in activity:
+        raise RuntimeError("MainActivity onCreate was not found.")
+    if "installSplashScreen()" not in activity:
+        activity = activity.replace(
+            marker,
+            marker + "    // AndroidX requires splash installation before super.onCreate().\n"
+            "    installSplashScreen()\n",
+            1,
+        )
+    elif activity.find("installSplashScreen()") > activity.find("super.onCreate(null)"):
+        activity = activity.replace(
+            "    // We intentionally pass null to discard the saved instance state bundle.\n"
+            "    // This prevents Jetpack Compose from automatically restoring the previous screen\n"
+            "    // and forces the app to start cleanly on the Home Screen after an OS kill.\n"
+            "    super.onCreate(null)",
+            "    // AndroidX SplashScreen must be installed before the Activity is created.\n"
+            "    installSplashScreen()\n"
+            "    // Do not restore stale navigation state after an OS kill.\n"
+            "    super.onCreate(null)",
+            1,
+        )
+    activity = activity.replace(
+        "    modelManagerViewModel.loadModelAllowlist()\n\n"
+        "    // Show splash screen.\n"
+        "    val splashScreen = installSplashScreen()\n\n",
+        "",
+        1,
+    )
+    listener_start = activity.find("    splashScreen.setOnExitAnimationListener {")
+    if listener_start >= 0:
+        listener_end = activity.find("    SystemBars.configureEdgeToEdge(window)", listener_start)
+        if listener_end < 0:
+            raise RuntimeError("Could not locate the end of the splash animation block.")
+        activity = activity[:listener_start] + activity[listener_end:]
+    activity = activity.replace(
+        "    // Prepare Compose immediately behind the system splash screen; no artificial blank wait.\n"
+        "    setContent()\n",
+        "    // Render the first frame immediately; Android handles splash dismissal.\n"
+        "    setContent()\n"
+        "    // Start remote model-list loading only after the first frame is scheduled.\n"
+        "    modelManagerViewModel.loadModelAllowlist()\n",
+        1,
+    )
+    if "splashScreen.setOnExitAnimationListener" in activity:
+        raise RuntimeError("Manual splash callback remains in MainActivity.")
+    write(path, activity)
+
+
 def patch_model_allowlist_fallback() -> None:
     """Load a packaged model catalog when the versioned network catalog is unavailable."""
     path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelManagerViewModel.kt"
