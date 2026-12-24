@@ -43,10 +43,11 @@ def is_untranslatable(opening: str) -> bool:
 def protect(value: str, serial: int) -> tuple[str, dict[str, str]]:
     value = html.unescape(value)
     tokens: dict[str, str] = {}
+    serial_counter = [serial]
 
     def replace(match: re.Match[str]) -> str:
-        token = f"ZXQPH{serial:06d}QXZ"
-        serial += 1
+        token = f"ZXQPH{serial_counter[0]:06d}QXZ"
+        serial_counter[0] += 1
         tokens[token] = match.group(0)
         return token
 
