@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.37"
-APP_VERSION_CODE = 72
+APP_VERSION = "1.0.38"
+APP_VERSION_CODE = 73
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -2421,25 +2421,6 @@ if (!localAiKeyStoreBase64.isNullOrBlank()) {
 }
 """,
     )
-    gradle_properties_path = ROOT / "Android/src/gradle.properties"
-    if not gradle_properties_path.exists():
-        raise RuntimeError("Android/src/gradle.properties file not found")
-    gradle_property_lines = [
-        line for line in read(gradle_properties_path).splitlines()
-        if not line.startswith((
-            "org.gradle.jvmargs=",
-            "org.gradle.parallel=",
-            "org.gradle.workers.max=",
-            "kotlin.compiler.execution.strategy=",
-        ))
-    ]
-    gradle_property_lines.extend([
-        "org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8",
-        "org.gradle.parallel=false",
-        "org.gradle.workers.max=1",
-        "kotlin.compiler.execution.strategy=in-process",
-    ])
-    write(gradle_properties_path, "\n".join(gradle_property_lines) + "\n")
 
 
     config_path = APP / "src/main/java/com/mouhamed/localai/common/ProjectConfig.kt"
@@ -2618,7 +2599,7 @@ def configure_release_build_memory() -> None:
     if not path.exists():
         raise RuntimeError(f"Gradle properties file is missing: {path}")
     content = read(path)
-    heap_args = "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError"
+    heap_args = "org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError"
     heap_pattern = re.compile(r"(?m)^org\.gradle\.jvmargs=.*$")
     if heap_pattern.search(content):
         content = heap_pattern.sub(lambda _: heap_args, content, count=1)
@@ -2751,7 +2732,7 @@ def create_build_notes() -> None:
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.37
+- Version: 1.0.38
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.

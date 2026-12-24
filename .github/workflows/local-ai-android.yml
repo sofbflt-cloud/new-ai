@@ -111,7 +111,7 @@ jobs:
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.37-release
+          name: Local-AI-1.0.38-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -121,8 +121,8 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.37
-          name: Local AI v1.0.37
+          tag_name: local-ai-v1.0.38
+          name: Local AI v1.0.38
           body: |
             Local AI Android build.
 
