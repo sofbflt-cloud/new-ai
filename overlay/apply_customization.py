@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.27"
-APP_VERSION_CODE = 62
+APP_VERSION = "1.0.28"
+APP_VERSION_CODE = 63
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -619,7 +619,7 @@ def update_settings() -> None:
     about = '''
           // App language selector.
           Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Text(
@@ -627,7 +627,7 @@ def update_settings() -> None:
               style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             )
             Row(
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
               horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
               listOf(
@@ -663,7 +663,7 @@ def update_settings() -> None:
 
           // Local AI identity and developer information.
           Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
             shape = RoundedCornerShape(20.dp),
           ) {
             Column(
@@ -688,14 +688,14 @@ def update_settings() -> None:
                 linkText = stringResource(R.string.telegram_contact),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
                 linkText = stringResource(R.string.telegram_channel),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
               )
             }
           }
@@ -749,6 +749,12 @@ def update_manifest_and_gradle() -> None:
     manifest_path = APP / "src/main/AndroidManifest.xml"
     manifest = read(manifest_path)
     manifest = manifest.replace('android:label="Edge Gallery"', 'android:label="@string/app_name"')
+    oss_start = manifest.find("        <!-- Set themes for activities that are used for viewing open source licenses -->")
+    if oss_start >= 0:
+        oss_end = manifest.find("        <provider", oss_start)
+        if oss_end < 0:
+            raise RuntimeError("Open-source license activities could not be removed")
+        manifest = manifest[:oss_start] + manifest[oss_end:]
     manifest = re.sub(
         r"\s*<!--\s*developers\.google\.com.*?</intent-filter>",
         "",
@@ -757,8 +763,29 @@ def update_manifest_and_gradle() -> None:
     )
     write(manifest_path, manifest)
 
+    for theme_path in (
+        APP / "src/main/res/values/themes.xml",
+        APP / "src/main/res/values-night/themes.xml",
+    ):
+        if theme_path.exists():
+            theme = read(theme_path)
+            theme = re.sub(
+                r'  <style name="Theme.Gallery.OssLicenses"[^>]*>.*?</style>\\s*',
+                "",
+                theme,
+                flags=re.S,
+            )
+            theme = re.sub(
+                r'(<item name="windowSplashScreenBackground">)[^<]*(</item>)',
+                r'\\1#FF111827\\2',
+                theme,
+            )
+            write(theme_path, theme)
+
     gradle_path = APP / "build.gradle.kts"
     gradle = read(gradle_path)
+    gradle = gradle.replace("alias(libs.plugins.oss.licenses)", "")
+    gradle = gradle.replace("implementation(libs.play.services.oss.licenses)", "")
     gradle = re.sub(r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{NEW_PACKAGE}"', gradle)
     gradle = re.sub(r'versionCode\s*=\s*\d+', f'versionCode = {APP_VERSION_CODE}', gradle)
     gradle = re.sub(r'versionName\s*=\s*"[^"]+"', f'versionName = "{APP_VERSION}"', gradle)
@@ -907,22 +934,26 @@ def create_brand_assets() -> None:
     icon_target = res / "drawable-nodpi/ic_local_ai_foreground.png"
     icon_target.parent.mkdir(parents=True, exist_ok=True)
     icon_target.write_bytes(base64.b64decode(read(icon_source).strip()))
-    foreground = '''<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-  <path android:fillColor="@android:color/transparent"
-      android:strokeColor="#40D6C6" android:strokeWidth="5"
-      android:strokeLineCap="round" android:pathData="M54,54 L54,27 M54,54 L29,68 M54,54 L79,68 M54,54 L54,88"/>
-  <path android:fillColor="#40D6C6" android:pathData="M54,44 A10,10 0,1 0,54.01 44 Z"/>
-  <path android:fillColor="#40D6C6" android:pathData="M54,20 A7,7 0,1 0,54.01 20 Z"/>
-  <path android:fillColor="#40D6C6" android:pathData="M29,61 A7,7 0,1 0,29.01 61 Z"/>
-  <path android:fillColor="#40D6C6" android:pathData="M79,61 A7,7 0,1 0,79.01 61 Z"/>
-  <path android:fillColor="#40D6C6" android:pathData="M54,81 A7,7 0,1 0,54.01 81 Z"/>
-</vector>
-'''
-    for name in ("icon.xml", "logo.xml"):
-        write(res / "drawable" / name, foreground)
+    drawable_dir = res / "drawable"
+    for old_name in (
+        "ic_local_ai_foreground.xml",
+        "icon.xml",
+        "logo.xml",
+        "splash_screen_animated_icon.xml",
+    ):
+        old_path = drawable_dir / old_name
+        if old_path.exists():
+            old_path.unlink()
+
+    nodpi_dir = res / "drawable-nodpi"
+    nodpi_dir.mkdir(parents=True, exist_ok=True)
+    for icon_name in (
+        "ic_local_ai_foreground.png",
+        "icon.png",
+        "logo.png",
+        "splash_screen_animated_icon.png",
+    ):
+        (nodpi_dir / icon_name).write_bytes(png_bytes)
 
     adaptive = '''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -1017,6 +1048,14 @@ def verify_customization() -> None:
         raise RuntimeError("French translations are missing")
     if not (APP / "src/main/res/drawable-nodpi/ic_local_ai_foreground.png").exists():
         raise RuntimeError("Replacement app icon is missing")
+    if not (APP / "src/main/res/drawable-nodpi/splash_screen_animated_icon.png").exists():
+        raise RuntimeError("Replacement splash icon is missing")
+    if (APP / "src/main/res/drawable/splash_screen_animated_icon.xml").exists():
+        raise RuntimeError("Original splash artwork was not removed")
+    manifest_text = read(APP / "src/main/AndroidManifest.xml")
+    gradle_text = read(APP / "build.gradle.kts")
+    if "OssLicenses" in manifest_text or "play.services.oss.licenses" in gradle_text:
+        raise RuntimeError("Unused Google open-source license viewer remains")
 
     import xml.etree.ElementTree as ET
     for xml_path in APP.rglob("*.xml"):
