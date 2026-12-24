@@ -3437,7 +3437,7 @@ object AppLanguage {
     val saved = context.applicationContext
       .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
       .getString(KEY_LANGUAGE, null)
-    if (saved in supportedLanguages) return saved!!
+    if (!saved.isNullOrBlank() && saved in supportedLanguages) return saved
     return when (Locale.getDefault().language) {
       "ar" -> "ar"
       "fr" -> "fr"
@@ -3541,9 +3541,9 @@ def finalize_settings_design() -> None:
         )
 
     # One accent only: cobalt for icons and controls, theme surfaces for all backgrounds.
-    text = re.sub(r"accent = Color\\(0x[0-9A-Fa-f]{8}\\)", "accent = Color(0xFF245BDD)", text)
+    text = re.sub(r"accent = Color\(0x[0-9A-Fa-f]{8}\)", "accent = Color(0xFF245BDD)", text)
     text = re.sub(
-        r"iconBackground = Color\\(0x[0-9A-Fa-f]{8}\\)",
+        r"iconBackground = Color\(0x[0-9A-Fa-f]{8}\)",
         "iconBackground = MaterialTheme.colorScheme.primaryContainer",
         text,
     )
@@ -3596,9 +3596,9 @@ def polish_chat_bubbles() -> None:
     """Give both sides of the conversation clear, balanced message surfaces."""
     path = APP / "src/main/java/com/mouhamed/localai/ui/common/chat/ChatPanel.kt"
     text = read(path)
-    if "import androidx.compose.foundation.border\\n" not in text:
+    if "import androidx.compose.foundation.border\n" not in text:
         text = text.replace(
-            "import androidx.compose.foundation.background\\n",
+            "import androidx.compose.foundation.background\n",
             "import androidx.compose.foundation.background\\nimport androidx.compose.foundation.border\\n",
             1,
         )
@@ -3659,7 +3659,7 @@ def polish_chat_bubbles() -> None:
         1,
     )
     text = text.replace(
-        "top = 6.dp,\\n                    bottom = 6.dp,",
+        "top = 6.dp,\n                    bottom = 6.dp,",
         "top = 8.dp,\\n                    bottom = 8.dp,",
         1,
     )
@@ -3715,7 +3715,7 @@ def improve_generation_quality() -> None:
         config["temperature"] = 0.30
         if model.get("name") == "Qwen3-0.6B":
             config["maxTokens"] = 2048
-    rendered = json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n"
+    rendered = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
     write(catalog_path, rendered)
     write(APP / "src/main/res/raw/local_ai_model_allowlist.json", rendered)
 
