@@ -10,6 +10,26 @@
   <string name="telegram_contact">Contacter le développeur sur Telegram</string>
   <string name="telegram_channel">Chaîne Telegram du développeur</string>
   <string name="home_intro_text">Téléchargez un modèle d’IA compatible, puis discutez et découvrez ses capacités directement sur votre téléphone. Les modèles compatibles fonctionnent hors ligne après le téléchargement.</string>
+  <string name="privacy_policy_title">Politique de confidentialité</string>
+  <string name="terms_of_use_title">Conditions d’utilisation</string>
+  <string name="privacy_policy_body">Local AI est conçu pour exécuter sur votre appareil les modèles compatibles que vous avez téléchargés. Avec un modèle entièrement local, votre message et la réponse sont traités sur votre téléphone.
+
+Internet sert à parcourir et télécharger les fichiers des modèles et peut être nécessaire pour certains services connectés facultatifs. Les hébergeurs reçoivent les requêtes réseau nécessaires au téléchargement.
+
+Si vous activez les diagnostics d’utilisation dans les paramètres, l’application peut envoyer des signaux anonymes d’utilisation et de diagnostic via son composant d’analyse. Vous pouvez désactiver cette option dans les paramètres.
+
+Lorsque vous connectez des outils tiers, des serveurs MCP ou des compétences, les informations nécessaires peuvent être transmises à leurs opérateurs. Consultez leurs politiques avant de partager des informations personnelles ou confidentielles.
+
+L’application conserve localement les préférences et les fichiers de modèles téléchargés. Les modèles et services tiers peuvent appliquer des pratiques différentes.</string>
+  <string name="terms_of_use_body">Utilisez Local AI de manière légale et responsable. Les réponses de l’IA peuvent être inexactes, incomplètes, biaisées ou inappropriées. Vérifiez les informations importantes et ne considérez pas ces réponses comme un conseil professionnel.
+
+Chaque modèle possède sa propre licence et ses propres restrictions. Consultez sa licence avant de le télécharger ou de l’utiliser. Vous êtes responsable du respect de ces conditions.
+
+Le téléchargement de modèles et l’utilisation de services connectés peuvent nécessiter Internet et être soumis aux conditions, frais et disponibilités des fournisseurs.
+
+N’utilisez pas l’application ou les outils connectés pour enfreindre la loi, violer des droits, diffuser des logiciels malveillants ou accéder à des données sans autorisation.
+
+L’application et les composants tiers sont fournis selon leur disponibilité. Les fonctions et performances varient selon le matériel, la mémoire et les services tiers.</string>
   <string name="drawer_settings_label">Paramètres</string>
   <string name="theme_title">Apparence</string>
   <string name="theme_auto">Automatique</string>

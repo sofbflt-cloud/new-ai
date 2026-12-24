@@ -2337,4 +2337,24 @@
   <string name="telegram_contact">Contact the developer on Telegram</string>
   <string name="telegram_channel">Local AI developer channel on Telegram</string>
   <string name="home_intro_text">Download a compatible AI model once, then chat and explore its capabilities directly on your phone. Supported models can run offline after download.</string>
+  <string name="privacy_policy_title">Privacy policy</string>
+  <string name="terms_of_use_title">Terms of use</string>
+  <string name="privacy_policy_body">Local AI is designed to run compatible downloaded models on your device. When you chat with a fully local model, the prompt and response are processed by that model on your phone.
+
+Internet is used to browse and download model files and may be required for optional connected services. Model hosting providers receive normal network requests needed for downloads.
+
+If you enable Usage diagnostics in Settings, the app may send anonymous usage and diagnostic signals through its analytics component. You can turn this option off in Settings.
+
+When you connect third-party tools, MCP servers, or skills, information required by those services may be sent to their operators. Review their privacy terms before sharing personal or confidential information.
+
+The app stores preferences and downloaded model files locally. Third-party models and services may follow different privacy practices.</string>
+  <string name="terms_of_use_body">Use Local AI lawfully and responsibly. AI output can be inaccurate, incomplete, biased, or inappropriate. Verify important information and do not treat output as professional advice.
+
+Each model has its own license and usage restrictions. Check the model license before downloading or using it. You are responsible for complying with those terms.
+
+Downloading models and using connected services may require internet access and may be subject to provider terms, fees, and availability.
+
+Do not use the app or connected tools to violate laws, infringe rights, distribute malware, or access data without authorization.
+
+The app and third-party components are provided as available. Features and model performance vary by device hardware, memory, and third-party availability.</string>
 </resources>

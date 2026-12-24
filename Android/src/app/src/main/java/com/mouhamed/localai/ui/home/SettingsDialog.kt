@@ -113,6 +113,7 @@ fun SettingsDialog(
 ) {
   val context = LocalContext.current
   var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }
+  var legalPage by remember { mutableStateOf<String?>(null) }
   var selectedTheme by remember { mutableStateOf(curThemeOverride) }
   var selectedFirebaseAnalytics by remember { mutableStateOf(curFirebaseAnalytics) }
   val interactionSource = remember { MutableInteractionSource() }
@@ -218,7 +219,7 @@ fun SettingsDialog(
 
           // App language selector.
           Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Text(
@@ -226,7 +227,7 @@ fun SettingsDialog(
               style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             )
             Row(
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
               horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
               listOf(
@@ -262,7 +263,7 @@ fun SettingsDialog(
 
           // Local AI identity and developer information.
           Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
             shape = RoundedCornerShape(20.dp),
           ) {
             Column(
@@ -287,15 +288,31 @@ fun SettingsDialog(
                 linkText = stringResource(R.string.telegram_contact),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
                 linkText = stringResource(R.string.telegram_channel),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
               )
+              OutlinedButton(
+                onClick = { legalPage = "privacy" },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(12.dp),
+              ) {
+                Text(stringResource(R.string.privacy_policy_title), fontWeight = FontWeight.SemiBold)
+              }
+              OutlinedButton(
+                onClick = { legalPage = "terms" },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(12.dp),
+              ) {
+                Text(stringResource(R.string.terms_of_use_title), fontWeight = FontWeight.SemiBold)
+              }
             }
           }
 
@@ -382,10 +399,37 @@ fun SettingsDialog(
     }
   }
 
+
+  legalPage?.let { page ->
+    val isPrivacy = page == "privacy"
+    LegalDocumentDialog(
+      title = stringResource(if (isPrivacy) R.string.privacy_policy_title else R.string.terms_of_use_title),
+      body = stringResource(if (isPrivacy) R.string.privacy_policy_body else R.string.terms_of_use_body),
+      onDismissed = { legalPage = null },
+    )
+  }
+}
+
+@Composable
+private fun LegalDocumentDialog(title: String, body: String, onDismissed: () -> Unit) {
+  Dialog(onDismissRequest = onDismissed, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Card(modifier = Modifier.fillMaxSize(), shape = RoundedCornerShape(0.dp)) {
+      Column(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+          OutlinedButton(onClick = onDismissed, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), shape = RoundedCornerShape(12.dp)) {
+            Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold)
+          }
+        }
+      }
+    }
+  }
 }
 
 @StringRes
-private fun themeLabelRes(theme: Theme): Int =
+private fun themeLabelRes
+(theme: Theme): Int =
   when (theme) {
     Theme.THEME_AUTO -> R.string.theme_auto
     Theme.THEME_LIGHT -> R.string.theme_light

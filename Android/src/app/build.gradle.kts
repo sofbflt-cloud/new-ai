@@ -26,7 +26,7 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.protobuf)
   alias(libs.plugins.hilt.application)
-  alias(libs.plugins.oss.licenses)
+  
   alias(libs.plugins.ksp)
 }
 
@@ -38,8 +38,8 @@ android {
     applicationId = "com.mouhamed.localai"
     minSdk = 31
     targetSdk = 37
-    versionCode = 62
-    versionName = "1.0.27"
+    versionCode = 64
+    versionName = "1.0.29"
 
     // Needed for HuggingFace auth workflows.
     // Use the scheme of the "Redirect URLs" in HuggingFace app.
@@ -110,7 +110,7 @@ dependencies {
   implementation(libs.protobuf.kotlin.lite)
   implementation(libs.hilt.android)
   implementation(libs.hilt.navigation.compose)
-  implementation(libs.play.services.oss.licenses)
+  
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.analytics)
   implementation(libs.firebase.messaging)
