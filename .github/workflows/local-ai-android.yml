@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: local-ai-android-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -41,7 +41,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python3 -B overlay/apply_customization.py /tmp/local-ai-upstream
-          python3 -B overlay/translate_android_resources.py /tmp/local-ai-upstream/Android/src/main/res
+          python3 -B overlay/translate_android_resources.py /tmp/local-ai-upstream/Android/src/app/src/main/res
           rsync -a --delete \
             --exclude='.git/' \
             --exclude='.github/' \
