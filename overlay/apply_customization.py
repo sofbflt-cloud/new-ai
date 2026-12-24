@@ -1087,7 +1087,7 @@ def validate_locale_resources() -> None:
             "dino_game_latency_ms_format", "decision_lab_question_type_score",
         },
         "fr": {
-            "category_llm", "category_agents", "instructions", "secret", "test",
+            "category_llm", "category_agents", "secret", "test",
             "xrteacher_game_unique_label", "blur_normal_label", "collage",
             "tab_collage", "live_metrics_decode_speed_format", "live_metrics_speed_empty",
             "model_tag_asr", "model_tag_tts", "dino_game_ai_lane_label",
