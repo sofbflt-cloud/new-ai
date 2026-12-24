@@ -625,6 +625,40 @@ def update_manifest_and_gradle() -> None:
         'manifestPlaceholders["appAuthRedirectScheme"] =\n        "REPLACE_WITH_YOUR_REDIRECT_SCHEME_IN_HUGGINGFACE_APP"',
         'manifestPlaceholders["appAuthRedirectScheme"] =\n        "com.mouhamed.localai"',
     )
+    if "LOCAL_AI_KEYSTORE_BASE64" not in gradle:
+        gradle += """
+// Optional persistent signing key supplied through GitHub Actions secrets.
+val localAiKeyStoreBase64 = System.getenv("LOCAL_AI_KEYSTORE_BASE64")
+if (!localAiKeyStoreBase64.isNullOrBlank()) {
+  val localAiStorePassword = System.getenv("LOCAL_AI_KEYSTORE_PASSWORD")
+    ?: error("LOCAL_AI_KEYSTORE_PASSWORD is required")
+  val localAiKeyAlias = System.getenv("LOCAL_AI_KEY_ALIAS")
+    ?: error("LOCAL_AI_KEY_ALIAS is required")
+  val localAiKeyPassword = System.getenv("LOCAL_AI_KEY_PASSWORD")
+    ?: error("LOCAL_AI_KEY_PASSWORD is required")
+  val localAiStoreFile = layout.buildDirectory.file("local-ai-upload.jks").get().asFile
+  localAiStoreFile.parentFile.mkdirs()
+  localAiStoreFile.writeBytes(java.util.Base64.getDecoder().decode(localAiKeyStoreBase64))
+  android {
+    signingConfigs {
+      create("localAiUpload") {
+        storeFile = localAiStoreFile
+        storePassword = localAiStorePassword
+        keyAlias = localAiKeyAlias
+        keyPassword = localAiKeyPassword
+      }
+    }
+    buildTypes {
+      getByName("debug") {
+        signingConfig = signingConfigs.getByName("localAiUpload")
+      }
+      getByName("release") {
+        signingConfig = signingConfigs.getByName("localAiUpload")
+      }
+    }
+  }
+}
+"""
     write(gradle_path, gradle)
 
     config_path = APP / "src/main/java/com/mouhamed/localai/common/ProjectConfig.kt"
