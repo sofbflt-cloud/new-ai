@@ -1180,6 +1180,351 @@ def validate_locale_resources() -> None:
 
 
 
+
+def redesign_settings_navigation() -> None:
+    """Turn Settings into three animated, focused pages while preserving all existing controls."""
+    path = APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt"
+    text = read(path)
+    text = text.replace(
+        "import androidx.compose.foundation.border\n",
+        "import androidx.compose.foundation.border\nimport androidx.compose.animation.AnimatedContent\nimport androidx.compose.ui.graphics.Brush\n",
+        1,
+    )
+    if "var settingsTab by remember" not in text:
+        text = text.replace(
+            '  var legalPage by remember { mutableStateOf<String?>(null) }\n',
+            '  var legalPage by remember { mutableStateOf<String?>(null) }\n'
+            '  var settingsTab by remember { mutableStateOf("general") }\n',
+            1,
+        )
+
+    # A cobalt-to-violet header gives the page a distinct identity without recoloring every card.
+    text = text.replace(
+        """modifier = Modifier.fillMaxWidth().background(
+            color = MaterialTheme.colorScheme.primary,
+            shape = RoundedCornerShape(22.dp),
+          ).padding(horizontal = 18.dp, vertical = 20.dp),""",
+        """modifier = Modifier.fillMaxWidth().background(
+            brush = Brush.linearGradient(listOf(Color(0xFF245BDD), Color(0xFF8756D5))),
+            shape = RoundedCornerShape(22.dp),
+          ).padding(horizontal = 18.dp, vertical = 18.dp),""",
+        1,
+    )
+    scroll_marker = """        Column(
+          modifier = Modifier.verticalScroll(rememberScrollState()).weight(1f, fill = true),
+          verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {"""
+    scroll_start = text.find(scroll_marker)
+    if scroll_start < 0:
+        raise RuntimeError("Settings scrolling container was not found.")
+    theme_start = text.find("          // Theme switcher.", scroll_start)
+    asr_vars_start = text.find("          val selectedAsrEngine by", theme_start)
+    language_start = text.find("          // App language selector.", asr_vars_start)
+    about_start = text.find("          // Local AI identity and developer information.", language_start)
+    voice_start = text.find("          // Speech Recognition Engine switcher.", about_start)
+    analytics_start = text.find(
+        "            Row(\n              modifier = Modifier.fillMaxWidth()\n                .background(MaterialTheme.colorScheme.surfaceContainerHigh",
+        voice_start,
+    )
+    button_start = text.find("        // Button row.", analytics_start)
+    if min(theme_start, asr_vars_start, language_start, about_start, voice_start, analytics_start, button_start) < 0:
+        raise RuntimeError("One or more Settings section markers were not found.")
+    inner_close = text.rfind("\n        }", scroll_start, button_start)
+    if inner_close < 0 or not (theme_start < asr_vars_start < language_start < about_start < voice_start < analytics_start < inner_close):
+        raise RuntimeError("Settings sections are not in the expected order.")
+
+    theme_section = text[theme_start:asr_vars_start].strip("\n")
+    voice_state = text[asr_vars_start:language_start].strip("\n")
+    language_section = text[language_start:about_start].strip("\n")
+    about_section = text[about_start:voice_start].strip("\n")
+    voice_section = text[voice_start:analytics_start].strip("\n")
+    analytics_section = text[analytics_start:inner_close].strip("\n")
+
+    replacement = """
+        Row(
+          modifier = Modifier.fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(16.dp))
+            .padding(5.dp),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          SettingsTabOption(
+            title = stringResource(R.string.settings_tab_general),
+            selected = settingsTab == "general",
+            onClick = { settingsTab = "general" },
+            modifier = Modifier.weight(1f),
+          )
+          SettingsTabOption(
+            title = stringResource(R.string.settings_tab_voice),
+            selected = settingsTab == "voice",
+            onClick = { settingsTab = "voice" },
+            modifier = Modifier.weight(1f),
+          )
+          SettingsTabOption(
+            title = stringResource(R.string.settings_tab_about),
+            selected = settingsTab == "about",
+            onClick = { settingsTab = "about" },
+            modifier = Modifier.weight(1f),
+          )
+        }
+        AnimatedContent(
+          targetState = settingsTab,
+          modifier = Modifier.weight(1f),
+          label = "settings-page-transition",
+        ) { currentTab ->
+          Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+          ) {
+            when (currentTab) {
+              "general" -> {
+""" + theme_section + "\n\n" + language_section + "\n\n" + analytics_section + """
+              }
+              "voice" -> {
+""" + voice_state + "\n\n" + voice_section + """
+              }
+              else -> {
+""" + about_section + """
+              }
+            }
+          }
+        }
+"""
+    text = text[:scroll_start] + replacement + text[inner_close:]
+    helper_marker = "@Composable\nprivate fun SettingsSectionHeading("
+    tab_helper = """@Composable
+private fun SettingsTabOption(
+  title: String,
+  selected: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  if (selected) {
+    Button(
+      onClick = onClick,
+      modifier = modifier.height(44.dp),
+      shape = RoundedCornerShape(12.dp),
+    ) {
+      Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+  } else {
+    OutlinedButton(
+      onClick = onClick,
+      modifier = modifier.height(44.dp),
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+      shape = RoundedCornerShape(12.dp),
+    ) {
+      Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+  }
+}
+
+"""
+    if helper_marker not in text:
+        raise RuntimeError("Settings helper insertion point not found.")
+    text = text.replace(helper_marker, tab_helper + helper_marker, 1)
+
+    # Replace the old muted accents with a crisp cobalt, teal, and violet system.
+    replacements = {
+        "0xFF365B83": "0xFF245BDD",
+        "0xFFEAF1F6": "0xFFEAF0FF",
+        "0xFFD6E0EA": "0xFFD9E3F5",
+        "0xFF4D807A": "0xFF009F96",
+        "0xFFEAF3F1": "0xFFDFF7F3",
+        "0xFFD7E9E5": "0xFFCDEFEA",
+        "0xFF7664A8": "0xFF8756D5",
+        "0xFFF0EDF8": "0xFFF0E9FF",
+    }
+    for old, new in replacements.items():
+        text = text.replace(old, new)
+    write(path, text)
+
+
+
+def patch_global_model_manager() -> None:
+    """Show animated progress and actionable empty states instead of a blank model catalog."""
+    path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/GlobalModelManager.kt"
+    text = read(path)
+    imports = {
+        "import androidx.compose.material3.Button\n":
+            "import androidx.compose.material3.Button\nimport androidx.compose.material3.CircularProgressIndicator\nimport androidx.compose.material3.TextButton\n",
+        "import androidx.compose.runtime.Composable\n":
+            "import androidx.compose.animation.core.RepeatMode\nimport androidx.compose.animation.core.animateFloat\n"
+            "import androidx.compose.animation.core.infiniteRepeatable\nimport androidx.compose.animation.core.rememberInfiniteTransition\n"
+            "import androidx.compose.animation.core.tween\nimport androidx.compose.runtime.Composable\n",
+    }
+    for old, new in imports.items():
+        if new not in text:
+            if old not in text:
+                raise RuntimeError(f"Global model manager import marker missing: {old.strip()}")
+            text = text.replace(old, new, 1)
+
+    lazy_marker = """          val showSupplementaryTab = selectedTab == ModelManagerTab.SUPPLEMENTARY
+          if (showSupplementaryTab && supplementaryUiState != null) {
+            supplementaryModelItems(
+              uiState = supplementaryUiState,
+              modelItemExpandedStates = modelItemExpandedStates,
+              viewModel = viewModel,
+              tosViewModel = tosViewModel,
+              actions = supplementaryActions,
+            )
+          }
+          if (!showSupplementaryTab) {
+            items(mainListItems, key = { it.key }) { item ->"""
+    lazy_replacement = """          val showSupplementaryTab = selectedTab == ModelManagerTab.SUPPLEMENTARY
+          if (showSupplementaryTab && supplementaryUiState != null) {
+            when {
+              loadingModelAllowlist && supplementaryModelCount == 0 -> {
+                item(key = "supplementary_catalog_loading") { ModelCatalogLoadingState() }
+              }
+              supplementaryModelCount == 0 -> {
+                item(key = "supplementary_catalog_empty") {
+                  ModelCatalogEmptyState(onRetry = { viewModel.loadModelAllowlist() })
+                }
+              }
+              else -> supplementaryModelItems(
+                uiState = supplementaryUiState,
+                modelItemExpandedStates = modelItemExpandedStates,
+                viewModel = viewModel,
+                tosViewModel = tosViewModel,
+                actions = supplementaryActions,
+              )
+            }
+          }
+          if (!showSupplementaryTab) {
+            if (mainListItems.isEmpty()) {
+              item(key = "main_catalog_state") {
+                if (loadingModelAllowlist) {
+                  ModelCatalogLoadingState()
+                } else {
+                  ModelCatalogEmptyState(onRetry = { viewModel.loadModelAllowlist() })
+                }
+              }
+            } else {
+              items(mainListItems, key = { it.key }) { item ->"""
+    if lazy_marker not in text:
+        raise RuntimeError("Global model manager LazyColumn marker was not found.")
+    text = text.replace(lazy_marker, lazy_replacement, 1)
+
+    # The additional closing brace belongs to the new 'else { items(...) }' wrapper.
+    end_items = """              }
+            }
+          }
+        }
+      }
+
+      SnackbarHost("""
+    if end_items not in text:
+        raise RuntimeError("Global model manager item-list close marker was not found.")
+    text = text.replace(end_items, """              }
+            }
+            }
+          }
+        }
+      }
+
+      SnackbarHost(""", 1)
+
+    # Surface the retry action even if the user entered the catalog after the home-screen dialog.
+    alert_marker = "  if (showTaskSelectorBottomSheet) {"
+    error_dialog = """  if (uiState.loadingModelAllowlistError.isNotEmpty()) {
+    AlertDialog(
+      icon = { Icon(Icons.Rounded.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+      title = { Text(uiState.loadingModelAllowlistError) },
+      text = { Text(stringResource(R.string.error_internet_connection)) },
+      onDismissRequest = { viewModel.clearLoadModelAllowlistError() },
+      confirmButton = {
+        TextButton(onClick = { viewModel.loadModelAllowlist() }) {
+          Text(stringResource(R.string.retry))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { viewModel.clearLoadModelAllowlistError() }) {
+          Text(stringResource(R.string.cancel))
+        }
+      },
+    )
+  }
+
+"""
+    if alert_marker not in text:
+        raise RuntimeError("Global model manager error-dialog insertion point missing.")
+    text = text.replace(alert_marker, error_dialog + alert_marker, 1)
+
+    helper_marker = "private const val TAG ="
+    helpers = """@Composable
+private fun ModelCatalogLoadingState() {
+  val transition = rememberInfiniteTransition(label = "catalog-loading")
+  val shimmerAlpha by transition.animateFloat(
+    initialValue = 0.35f,
+    targetValue = 0.92f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(durationMillis = 850),
+      repeatMode = RepeatMode.Reverse,
+    ),
+    label = "catalog-skeleton-alpha",
+  )
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 24.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(14.dp),
+  ) {
+    CircularProgressIndicator(
+      modifier = Modifier.size(34.dp),
+      strokeWidth = 3.dp,
+      color = MaterialTheme.colorScheme.primary,
+    )
+    Text(
+      stringResource(R.string.loading_model_list),
+      style = MaterialTheme.typography.titleSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    repeat(3) {
+      Box(
+        modifier = Modifier.fillMaxWidth().height(86.dp)
+          .background(
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = shimmerAlpha),
+            RoundedCornerShape(18.dp),
+          )
+      )
+    }
+  }
+}
+
+@Composable
+private fun ModelCatalogEmptyState(onRetry: () -> Unit) {
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 52.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Icon(
+      Icons.Rounded.Error,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.primary,
+      modifier = Modifier.size(36.dp),
+    )
+    Text(
+      stringResource(R.string.model_catalog_empty_title),
+      style = MaterialTheme.typography.titleMedium,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+    Text(
+      stringResource(R.string.model_catalog_empty_description),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
+    Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+  }
+}
+
+"""
+    if helper_marker not in text:
+        raise RuntimeError("Global model manager helper insertion point missing.")
+    text = text.replace(helper_marker, helpers + helper_marker, 1)
+    write(path, text)
+
+
 def update_model_list_links() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelList.kt"
     text = read(path)
@@ -2773,7 +3118,8 @@ def configure_release_build_memory() -> None:
 
 def update_model_allowlist() -> None:
     allowlists = ROOT / "model_allowlists"
-    source = allowlists / "1_0_25.json"
+    published_catalog = Path.cwd() / "model_allowlists" / f"{APP_VERSION.replace('.', '_')}.json"
+    source = published_catalog if published_catalog.exists() else (allowlists / "1_0_25.json")
     if not source.exists():
         raise RuntimeError("The upstream model allowlist 1_0_25.json was not found in the fetched source.")
     raw_allowlist = read(source)
@@ -2922,6 +3268,8 @@ def main() -> None:
     update_settings()
     restyle_settings_ui()
     polish_settings_screen()
+    redesign_settings_navigation()
+    patch_global_model_manager()
     update_model_list_links()
     unify_brand_palette()
     update_chat_quality_prompt()
