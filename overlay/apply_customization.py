@@ -3442,7 +3442,7 @@ def verify_customization() -> None:
         raise RuntimeError("Settings language selector does not use the reliable locale restart helper")
     if "assistantShape = RoundedCornerShape(20.dp)" not in chat_panel:
         raise RuntimeError("Improved assistant response bubbles are missing")
-    if "Do not insert random English, French, or mixed-script fragments." not in helper_prompt:
+    if "avoid unnecessary English or French words" not in helper_prompt:
         raise RuntimeError("Strict language-coherence system prompt is missing")
     if "topK" not in allowlist.get("models", [{}])[0].get("defaultConfig", {}):
         raise RuntimeError("Sampling defaults are missing from the model catalog")
