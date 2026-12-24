@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""Apply the Local AI white-label build to the upstream Android source tree.
+
+The upstream Apache-2.0 license and required copyright notices are intentionally retained.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+OLD_PACKAGE = "com.google.ai.edge.gallery"
+OLD_APP_ID = "com.google.aiedge.gallery"
+NEW_PACKAGE = "com.mouhamed.localai"
+APP_VERSION = "1.0.26"
+APP_VERSION_CODE = 61
+
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
+
+ROOT = Path(sys.argv[1]).resolve()
+APP = ROOT / "Android/src/app"
+if not (APP / "build.gradle.kts").exists():
+    raise SystemExit(f"Android app source not found under {ROOT}")
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+
+def replace_in_text_tree() -> None:
+    allowed = {".kt", ".java", ".xml", ".kts", ".gradle", ".toml", ".properties", ".json"}
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in allowed:
+            continue
+        if any(part in {".git", "build", ".gradle"} for part in path.parts):
+            continue
+        try:
+            text = read(path)
+        except (UnicodeDecodeError, OSError):
+            continue
+        updated = text.replace(OLD_PACKAGE, NEW_PACKAGE)
+        updated = updated.replace(OLD_APP_ID, NEW_PACKAGE)
+        updated = updated.replace("GalleryApplication", "LocalAiApplication")
+        updated = updated.replace("aiedgegallery", "localai")
+        updated = updated.replace("Google AI Edge Gallery", "Local AI")
+        updated = updated.replace("AI Edge Gallery", "Local AI")
+        if updated != text:
+            write(path, updated)
+
+
+def move_java_package_roots() -> None:
+    for source_root in (
+        APP / "src/main/java",
+        APP / "src/androidTest/java",
+        APP / "src/test/java",
+    ):
+        old = source_root / "com/google/ai/edge/gallery"
+        if not old.exists():
+            continue
+        new = source_root / "com/mouhamed/localai"
+        new.parent.mkdir(parents=True, exist_ok=True)
+        new.mkdir(parents=True, exist_ok=True)
+        for child in list(old.iterdir()):
+            destination = new / child.name
+            if destination.exists():
+                raise RuntimeError(f"Refusing to overwrite {destination}")
+            shutil.move(str(child), str(destination))
+        for parent in (old, old.parent, old.parent.parent, old.parent.parent.parent):
+            try:
+                parent.rmdir()
+            except OSError:
+                break
+
+    for path in ROOT.rglob("GalleryApplication.kt"):
+        path.rename(path.with_name("LocalAiApplication.kt"))
+
+
+def set_xml_string(xml: str, key: str, value: str) -> str:
+    pattern = re.compile(r'(<string\s+name="' + re.escape(key) + r'"[^>]*>)(.*?)(</string>)', re.S)
+    updated, count = pattern.subn(lambda m: m.group(1) + value + m.group(3), xml, count=1)
+    if count == 0:
+        raise RuntimeError(f"Could not find string resource: {key}")
+    return updated
+
+
+def update_strings() -> None:
+    path = APP / "src/main/res/values/strings.xml"
+    xml = read(path)
+    replacements = {
+        "app_name": "Local AI",
+        "app_name_first_part": "Local",
+        "app_name_second_part": "AI",
+        "gallery_news_notification_title": "Local AI updates",
+        "tos_dialog_title_app": "Welcome to Local AI",
+        "tos_dialog_title_gemma": "Model usage notice",
+        "settings_dialog_gemma_prohibited_use_policy": "Model usage notice",
+        "settings_dialog_firebase_analytics_title": "Usage diagnostics",
+        "settings_dialog_firebase_analytics_description": "Share anonymous usage signals to help improve Local AI.",
+        "learn_more_about_mcp": "Learn about connected tools",
+        "mobile_actions_challenge_instruction_1": "1. Open Local AI and choose the Mobile Actions demo to explore supported actions.",
+        "tts_voice_preview_text": "Welcome to Local AI.",
+        "dino_game_bezel_brand": "LOCAL AI",
+        "videomomentfinder_config_adjust_description_v2": "Local AI splits your video into short segments and analyzes them on your device so you can search it. Choose what you plan to search for, or adjust the settings below.",
+        "videomomentfinder_analyzing_description_v2": "Local AI is indexing your video on your device. Once it is done, you can search for moments in plain language.",
+        "videomomentfinder_analyzing_keep_open": "Keep Local AI open until analysis finishes. If you close the app, it starts over next time you open this video.",
+        "disclaimer_dialog_content": "Third-party skills are not created or endorsed by the Local AI developer. The developer is not responsible for their contents, security, or data handling practices.\\n\\nUse care before providing sensitive information such as personal identification, passwords, tokens, or API keys.\\n\\nEach skill may have its own terms and privacy practices.",
+        "mcp_disclaimer_dialog_content": "Third-party tool servers are not created or endorsed by the Local AI developer. The developer is not responsible for their contents, security, or data handling practices.\\n\\nUse care before connecting services or sharing sensitive information.\\n\\nEach server may have its own terms and privacy practices."
+    }
+    for key, value in replacements.items():
+        xml = set_xml_string(xml, key, value)
+
+    def clean_string(match: re.Match[str]) -> str:
+        opening, body, closing = match.group(1), match.group(2), match.group(3)
+        body = body.replace("Google AI Edge Gallery", "Local AI")
+        body = body.replace("AI Edge Gallery", "Local AI")
+        body = body.replace("Google is not responsible", "The Local AI developer is not responsible")
+        body = body.replace("not authored or endorsed by Google", "not created or endorsed by the Local AI developer")
+        body = body.replace("Welcome to AI Edge Gallery", "Welcome to Local AI")
+        body = body.replace("compatible with AI Edge Gallery", "compatible with Local AI")
+        return opening + body + closing
+
+    xml = re.sub(r'(<string\b[^>]*>)(.*?)(</string>)', clean_string, xml, flags=re.S)
+    write(path, xml)
+
+
+def update_home() -> None:
+    path = APP / "src/main/java/com/mouhamed/localai/ui/home/HomeScreen.kt"
+    text = read(path)
+    text = text.replace('val text1 = "Google"', 'val text1 = "Local"')
+    text = text.replace('val text2 = "AI Edge Gallery"', 'val text2 = "AI"')
+
+    start = text.find("@Composable\nprivate fun IntroText(enableAnimation: Boolean)")
+    if start < 0:
+        raise RuntimeError("IntroText function not found")
+    next_composable = text.find("\n@Composable", start + len("@Composable") + 10)
+    if next_composable < 0:
+        raise RuntimeError("Could not find end of IntroText function")
+
+    intro = '''@Composable
+private fun IntroText(enableAnimation: Boolean) {
+  val progress =
+    if (!enableAnimation) {
+      1f
+    } else {
+      rememberDelayedAnimationProgress(
+        initialDelay = TITLE_SECOND_LINE_ANIMATION_START,
+        animationDurationMs = CONTENT_COMPOSABLES_ANIMATION_DURATION,
+        animationLabel = "Local AI intro",
+      )
+    }
+
+  Text(
+    "Download a compatible AI model once, then chat and explore its capabilities directly on your phone. Supported models can run offline after download.",
+    style = MaterialTheme.typography.bodyMedium,
+    modifier =
+      Modifier.graphicsLayer {
+        alpha = progress
+        translationY = (CONTENT_COMPOSABLES_OFFSET_Y.dp * (1 - progress)).toPx()
+      },
+  )
+}
+'''
+    text = text[:start] + intro + text[next_composable:]
+    write(path, text)
+
+
+def update_settings() -> None:
+    path = APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt"
+    text = read(path)
+
+    if "import androidx.compose.ui.window.DialogProperties" not in text:
+        text = text.replace(
+            "import androidx.compose.ui.window.Dialog\n",
+            "import androidx.compose.ui.window.Dialog\nimport androidx.compose.ui.window.DialogProperties\n",
+        )
+    if "import androidx.compose.foundation.layout.fillMaxSize" not in text:
+        text = text.replace(
+            "import androidx.compose.foundation.layout.fillMaxWidth\n",
+            "import androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.fillMaxSize\n",
+        )
+
+    text = text.replace(
+        "Dialog(onDismissRequest = onDismissed) {",
+        "Dialog(\n    onDismissRequest = onDismissed,\n    properties = DialogProperties(usePlatformDefaultWidth = false),\n  ) {",
+    )
+    text = text.replace(
+        "modifier =\n        Modifier.fillMaxWidth().clickable(",
+        "modifier =\n        Modifier.fillMaxSize().clickable(",
+        1,
+    )
+    text = text.replace("shape = RoundedCornerShape(16.dp),", "shape = RoundedCornerShape(0.dp),", 1)
+    text = text.replace(
+        "modifier = Modifier.padding(20.dp),",
+        "modifier = Modifier.fillMaxSize().padding(20.dp),",
+        1,
+    )
+    text = text.replace("weight(1f, fill = false)", "weight(1f, fill = true)", 1)
+
+    text = re.sub(
+        r"\s*// HF Token management\.\s*.*?(?=\s*// Third party licenses\.)",
+        "\n",
+        text,
+        flags=re.S,
+    )
+
+    text = re.sub(
+        r'\s*ClickableLink\(\s*url = "https://ai\.google\.dev/gemma/terms".*?\n\s*\)\s*',
+        "\n",
+        text,
+        flags=re.S,
+    )
+    text = re.sub(
+        r'\s*ClickableLink\(\s*url = "https://ai\.google\.dev/gemma/prohibited_use_policy".*?\n\s*\)\s*',
+        "\n",
+        text,
+        flags=re.S,
+    )
+
+    about = '''
+          // Local AI identity and developer information.
+          Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+          ) {
+            Column(
+              modifier = Modifier.padding(18.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Text(
+                "نبذة عن Local AI",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+              )
+              Text(
+                "Local AI يتيح لك تنزيل نماذج ذكاء اصطناعي متوافقة وتشغيلها مباشرة على هاتفك. بعد تنزيل النموذج، تعمل المحادثات محليًا دون إرسالها إلى خادم محادثة سحابي.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+              Text(
+                "المطور: محمد",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+              )
+              ClickableLink(
+                url = "https://t.me/mouhamed_ma",
+                linkText = "تلغرام: @mouhamed_ma",
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+              )
+              ClickableLink(
+                url = "https://t.me/illctil",
+                linkText = "قناة المطور: t.me/illctil",
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+              )
+            }
+          }
+
+'''
+    marker = "          // Speech Recognition Engine switcher."
+    if marker not in text:
+        raise RuntimeError("Settings insertion point not found")
+    text = text.replace(marker, about + marker, 1)
+    write(path, text)
+
+
+def update_gemma_notice() -> None:
+    path = APP / "src/main/java/com/mouhamed/localai/ui/common/tos/GemmaTermsOfUseDialog.kt"
+    text = read(path)
+    old = '''              append("Gemma models on the Google AI Edge Gallery app are governed by the ")
+              append(
+                buildTrackableUrlAnnotatedString(
+                  url = "https://ai.google.dev/gemma/terms",
+                  linkText = "Gemma Terms of Service",
+                )
+              )
+              append(". Please review these terms and ensure you agree before continuing.")'''
+    new = '''              append(
+                "Some models have separate licenses and usage requirements. Review the license shown on the model page before downloading, and continue only if you are permitted to use the model."
+              )'''
+    if old not in text:
+        raise RuntimeError("Gemma terms link block not found")
+    text = text.replace(old, new)
+    text = text.replace("Gemma Terms of Use dialog", "model usage notice dialog")
+    write(path, text)
+
+
+def update_manifest_and_gradle() -> None:
+    manifest_path = APP / "src/main/AndroidManifest.xml"
+    manifest = read(manifest_path)
+    manifest = manifest.replace('android:label="Edge Gallery"', 'android:label="@string/app_name"')
+    manifest = re.sub(
+        r"\s*<!--\s*developers\.google\.com.*?</intent-filter>",
+        "",
+        manifest,
+        flags=re.S,
+    )
+    write(manifest_path, manifest)
+
+    gradle_path = APP / "build.gradle.kts"
+    gradle = read(gradle_path)
+    gradle = re.sub(r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{NEW_PACKAGE}"', gradle)
+    gradle = re.sub(r'versionCode\s*=\s*\d+', f'versionCode = {APP_VERSION_CODE}', gradle)
+    gradle = re.sub(r'versionName\s*=\s*"[^"]+"', f'versionName = "{APP_VERSION}"', gradle)
+    gradle = gradle.replace(
+        'manifestPlaceholders["appAuthRedirectScheme"] =\n        "REPLACE_WITH_YOUR_REDIRECT_SCHEME_IN_HUGGINGFACE_APP"',
+        'manifestPlaceholders["appAuthRedirectScheme"] =\n        "com.mouhamed.localai"',
+    )
+    write(gradle_path, gradle)
+
+    config_path = APP / "src/main/java/com/mouhamed/localai/common/ProjectConfig.kt"
+    if config_path.exists():
+        config = read(config_path)
+        config = config.replace(
+            'const val redirectUri = "REPLACE_WITH_YOUR_REDIRECT_URI_IN_HUGGINGFACE_APP"',
+            'const val redirectUri = "com.mouhamed.localai:/oauth2redirect"',
+        )
+        write(config_path, config)
+
+    vm_path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelManagerViewModel.kt"
+    if vm_path.exists():
+        vm = read(vm_path)
+        vm = vm.replace(
+            "https://raw.githubusercontent.com/google-ai-edge/gallery/refs/heads/main/model_allowlists",
+            "https://raw.githubusercontent.com/sofbflt-cloud/new-ai/refs/heads/main/model_allowlists",
+        )
+        write(vm_path, vm)
+
+
+def png_chunk(kind: bytes, data: bytes) -> bytes:
+    return (
+        struct.pack(">I", len(data))
+        + kind
+        + data
+        + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+    )
+
+
+def write_png(path: Path, size: int, mode: str) -> None:
+    bg = (17, 24, 39, 255)
+    fg = (64, 214, 198, 255)
+    transparent = (0, 0, 0, 0)
+    pixels = bytearray(bg * (size * size)) if mode in {"combined", "background"} else bytearray(transparent * (size * size))
+
+    def put(x: int, y: int, color) -> None:
+        if 0 <= x < size and 0 <= y < size:
+            offset = (y * size + x) * 4
+            pixels[offset:offset + 4] = bytes(color)
+
+    def draw_line(x0: int, y0: int, x1: int, y1: int, width: int) -> None:
+        dx, dy = abs(x1 - x0), abs(y1 - y0)
+        sx = 1 if x0 < x1 else -1
+        sy = 1 if y0 < y1 else -1
+        err = dx - dy
+        while True:
+            radius = max(1, width // 2)
+            for oy in range(-radius, radius + 1):
+                for ox in range(-radius, radius + 1):
+                    if ox * ox + oy * oy <= radius * radius + 1:
+                        put(x0 + ox, y0 + oy, fg)
+            if x0 == x1 and y0 == y1:
+                break
+            e2 = 2 * err
+            if e2 > -dy:
+                err -= dy
+                x0 += sx
+            if e2 < dx:
+                err += dx
+                y0 += sy
+
+    def draw_circle(cx: int, cy: int, radius: int) -> None:
+        for y in range(cy - radius, cy + radius + 1):
+            for x in range(cx - radius, cx + radius + 1):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2:
+                    put(x, y, fg)
+
+    if mode != "background":
+        c = size // 2
+        scale = size / 108.0
+        line_width = max(2, round(5 * scale))
+        center = (c, c)
+        nodes = [
+            (c, round(27 * scale)),
+            (round(29 * scale), round(68 * scale)),
+            (round(79 * scale), round(68 * scale)),
+            (c, round(88 * scale)),
+        ]
+        for node in nodes:
+            draw_line(center[0], center[1], node[0], node[1], line_width)
+        draw_circle(center[0], center[1], max(4, round(10 * scale)))
+        for x, y in nodes:
+            draw_circle(x, y, max(3, round(7 * scale)))
+
+    raw = b"".join(b"\x00" + bytes(pixels[y * size * 4:(y + 1) * size * 4]) for y in range(size))
+    png = b"\x89PNG\r\n\x1a\n"
+    png += png_chunk(b"IHDR", struct.pack(">2I5B", size, size, 8, 6, 0, 0, 0))
+    png += png_chunk(b"IDAT", zlib.compress(raw, 9))
+    png += png_chunk(b"IEND", b"")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(png)
+
+
+def create_brand_assets() -> None:
+    res = APP / "src/main/res"
+    foreground = '''<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+  <path android:fillColor="@android:color/transparent"
+      android:strokeColor="#40D6C6" android:strokeWidth="5"
+      android:strokeLineCap="round" android:pathData="M54,54 L54,27 M54,54 L29,68 M54,54 L79,68 M54,54 L54,88"/>
+  <path android:fillColor="#40D6C6" android:pathData="M54,44 A10,10 0,1 0,54.01 44 Z"/>
+  <path android:fillColor="#40D6C6" android:pathData="M54,20 A7,7 0,1 0,54.01 20 Z"/>
+  <path android:fillColor="#40D6C6" android:pathData="M29,61 A7,7 0,1 0,29.01 61 Z"/>
+  <path android:fillColor="#40D6C6" android:pathData="M79,61 A7,7 0,1 0,79.01 61 Z"/>
+  <path android:fillColor="#40D6C6" android:pathData="M54,81 A7,7 0,1 0,54.01 81 Z"/>
+</vector>
+'''
+    for name in ("icon.xml", "logo.xml", "ic_local_ai_foreground.xml"):
+        write(res / "drawable" / name, foreground)
+
+    adaptive = '''<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/ic_launcher_background" />
+  <foreground android:drawable="@drawable/ic_local_ai_foreground" />
+  <monochrome android:drawable="@drawable/ic_local_ai_foreground" />
+</adaptive-icon>
+'''
+    write(res / "mipmap-anydpi-v26/ic_launcher.xml", adaptive)
+
+    bg_path = res / "values/ic_launcher_background.xml"
+    if bg_path.exists():
+        bg = read(bg_path)
+        bg = re.sub(r"#[0-9A-Fa-f]{6,8}", "#111827", bg)
+        write(bg_path, bg)
+
+    for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+        folder = res / f"mipmap-{density}"
+        write_png(folder / "ic_launcher.png", size, "combined")
+        write_png(folder / "ic_launcher_background.png", size, "background")
+        write_png(folder / "ic_launcher_foreground.png", size, "foreground")
+        write_png(folder / "ic_launcher_monochrome.png", size, "monochrome")
+
+
+def update_model_allowlist() -> None:
+    allowlists = ROOT / "model_allowlists"
+    source = allowlists / "1_0_25.json"
+    if not source.exists():
+        raise RuntimeError("Upstream model allowlist 1_0_25.json was not found")
+    data = json.loads(read(source))
+
+    for model in data.get("models", []):
+        description = model.get("description", "")
+        description = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", description)
+        description = re.sub(r"https?://(?:ai\.google\.dev|developers\.google\.com|github\.com/google-ai-edge)/[^\s)]+", "", description)
+        model["description"] = description.strip()
+        learn_more = model.get("learnMoreUrl", "")
+        if any(host in learn_more for host in ("ai.google.dev", "developers.google.com", "github.com/google-ai-edge")):
+            model.pop("learnMoreUrl", None)
+
+    qwen = {
+        "name": "Qwen3-0.6B",
+        "modelId": "litert-community/Qwen3-0.6B",
+        "modelFile": "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
+        "description": "Compact Qwen3 0.6B instruction model, quantized to 4-bit for on-device text generation. Suitable for chat and prompt experiments.",
+        "sizeInBytes": 343932928,
+        "minDeviceMemoryInGb": 4,
+        "commitHash": "main",
+        "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm?download=true",
+        "defaultConfig": {
+            "topK": 40,
+            "topP": 0.95,
+            "temperature": 0.7,
+            "maxTokens": 1024,
+            "accelerators": "gpu,cpu"
+        },
+        "taskTypes": ["llm_chat", "llm_prompt_lab"],
+        "bestForTaskTypes": ["llm_chat", "llm_prompt_lab"]
+    }
+    if not any(model.get("name") == qwen["name"] for model in data.get("models", [])):
+        data.setdefault("models", []).insert(0, qwen)
+
+    write(allowlists / "1_0_26.json", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def verify_customization() -> None:
+    manifest = read(APP / "src/main/AndroidManifest.xml")
+    gradle = read(APP / "build.gradle.kts")
+    strings = read(APP / "src/main/res/values/strings.xml")
+    allowlist = json.loads(read(ROOT / "model_allowlists/1_0_26.json"))
+
+    if 'android:label="@string/app_name"' not in manifest:
+        raise RuntimeError("Manifest label was not changed")
+    if NEW_PACKAGE not in gradle or f'versionName = "{APP_VERSION}"' not in gradle:
+        raise RuntimeError("Gradle package or version update failed")
+    if '<string name="app_name" translatable="false">Local AI</string>' not in strings:
+        if "name=\"app_name\"" not in strings or ">Local AI</string>" not in strings:
+            raise RuntimeError("Local AI app name string missing")
+    if not any(model.get("name") == "Qwen3-0.6B" for model in allowlist.get("models", [])):
+        raise RuntimeError("Qwen3-0.6B model entry missing")
+
+    import xml.etree.ElementTree as ET
+    for xml_path in APP.rglob("*.xml"):
+        if "build" in xml_path.parts:
+            continue
+        try:
+            ET.parse(xml_path)
+        except ET.ParseError as exc:
+            raise RuntimeError(f"Invalid XML in {xml_path}: {exc}") from exc
+
+
+def create_build_notes() -> None:
+    notes = """# Local AI build notes
+
+- Application ID: com.mouhamed.localai
+- Display name: Local AI
+- Version: 1.0.26
+- Compatible downloaded models run their inference on the device.
+- Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
+- Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
+- Keep the upstream Apache-2.0 license and copyright notices. Model weights have separate licenses.
+
+Build from Android/src/ with ./gradlew assembleDebug.
+"""
+    write(ROOT / "LOCAL_AI_BUILD.md", notes)
+
+
+def main() -> None:
+    replace_in_text_tree()
+    move_java_package_roots()
+    update_strings()
+    update_home()
+    update_settings()
+    update_gemma_notice()
+    update_manifest_and_gradle()
+    create_brand_assets()
+    update_model_allowlist()
+    create_build_notes()
+    verify_customization()
+    print("Local AI customization applied and static checks passed.")
+
+
+if __name__ == "__main__":
+    main()
