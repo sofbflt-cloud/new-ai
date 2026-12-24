@@ -2656,7 +2656,7 @@ def configure_release_build_memory() -> None:
     for key, value in (
         ("org.gradle.parallel", "false"),
         ("org.gradle.workers.max", "1"),
-        ("kotlin.compiler.execution.strategy", "in-process"),
+        ("kotlin.daemon.jvmargs", "-Xmx1g -XX:MaxMetaspaceSize=512m"),
     ):
         pattern = re.compile(r"(?m)^" + re.escape(key) + r"=.*$")
         line = f"{key}={value}"
