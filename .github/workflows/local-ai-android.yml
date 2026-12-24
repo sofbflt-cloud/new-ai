@@ -62,9 +62,10 @@ jobs:
             echo "sdkmanager was not found in $SDK_ROOT/cmdline-tools"
             exit 1
           fi
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses
-          yes | "$SDKMANAGER" "platform-tools" "platforms;android-37" "platforms;android-37-ext1" "build-tools;37.0.0"
-          yes | "$SDKMANAGER" --licenses
+          yes | "$SDKMANAGER" --install "platform-tools" "platforms;android-37" "platforms;android-37-ext1" "build-tools;37.0.0"
+          set -o pipefail
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
