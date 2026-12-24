@@ -97,7 +97,7 @@ jobs:
           else
             echo "Persistent Local AI signing keystore detected."
           fi
-          ./gradlew --no-daemon --stacktrace --console=plain assembleRelease bundleRelease
+          ./gradlew --no-daemon --max-workers=1 --stacktrace --console=plain assembleRelease bundleRelease
 
       - name: Verify release APK and App Bundle
         working-directory: Android/src
