@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: local-ai-android-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -33,26 +33,23 @@ jobs:
           python-version: "3.12"
 
       - name: Validate customization script syntax
-        run: python3 -m py_compile overlay/apply_customization.py overlay/translate_android_resources.py
-
-      - name: Apply Local AI customization and sync complete source
         run: |
-          python3 -m py_compile overlay/apply_customization.py overlay/translate_android_resources.py
-          python3 overlay/apply_customization.py /tmp/local-ai-upstream
-          python3 overlay/translate_android_resources.py /tmp/local-ai-upstream/Android/src/app/src/main/res
+          python3 -c "import ast, pathlib; [ast.parse(pathlib.Path(p).read_text(encoding='utf-8'), filename=p) for p in ['overlay/apply_customization.py', 'overlay/translate_android_resources.py']]"
+
+      - name: Apply Local AI customization and prepare build workspace
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 -B overlay/apply_customization.py /tmp/local-ai-upstream
+          python3 -B overlay/translate_android_resources.py /tmp/local-ai-upstream/Android/src/main/res
           rsync -a --delete \
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='overlay/' \
             --exclude='README.md' \
+            --exclude='**/__pycache__/' \
+            --exclude='*.pyc' \
             /tmp/local-ai-upstream/ ./
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "Import upstream source and apply Local AI customization"
-            git push origin HEAD:main
-          fi
 
       - name: Set up Java
         uses: actions/setup-java@v4
