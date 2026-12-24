@@ -1,0 +1,91 @@
+name: Local AI Android build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: local-ai-android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out Local AI repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream Android source
+        run: |
+          git clone --depth 1 https://github.com/google-ai-edge/gallery.git /tmp/local-ai-upstream
+
+      - name: Apply Local AI customization and sync complete source
+        run: |
+          python3 overlay/apply_customization.py /tmp/local-ai-upstream
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='overlay/' \
+            --exclude='README.md' \
+            /tmp/local-ai-upstream/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Import upstream source and apply Local AI customization"
+            git push origin HEAD:main
+          fi
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-37" "platforms;android-37-ext1" "build-tools;37.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Local AI APK
+        working-directory: Android/src
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Local-AI-1.0.26-debug
+          path: Android/src/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: local-ai-v1.0.26
+          name: Local AI v1.0.26
+          body: |
+            Local AI Android build.
+
+            The app runs compatible downloaded models locally. Qwen3-0.6B is included in the model catalog.
+            Debug-signed APK for testing; not a production signing build.
+          files: Android/src/app/build/outputs/apk/debug/app-debug.apk
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true
