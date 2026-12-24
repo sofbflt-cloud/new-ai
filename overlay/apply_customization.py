@@ -2653,11 +2653,11 @@ def configure_release_build_memory() -> None:
         "ksp.incremental": "false",
     }
     for key in (*properties.keys(), "kotlin.daemon.jvmargs"):
-        content = re.sub(r"(?m)^" + re.escape(key) + r"=.*(?:\\n|$)", "", content)
+        content = re.sub(r"(?m)^" + re.escape(key) + r"=.*(?:\n|$)", "", content)
     content = content.rstrip()
     for key, value in properties.items():
-        content += f"\\n{key}={value}"
-    write(path, content + "\\n")
+        content += f"\n{key}={value}"
+    write(path, content + "\n")
 
 
 def update_model_allowlist() -> None:
