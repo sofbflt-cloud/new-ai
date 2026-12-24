@@ -36,8 +36,8 @@ android {
     applicationId = "com.mouhamed.localai"
     minSdk = 31
     targetSdk = 37
-    versionCode = 61
-    versionName = "1.0.26"
+    versionCode = 62
+    versionName = "1.0.27"
 
     // Needed for HuggingFace auth workflows.
     // Use the scheme of the "Redirect URLs" in HuggingFace app.
@@ -158,6 +158,38 @@ protobuf {
       task.builtins {
         create("java") { option("lite") }
         create("kotlin") { option("lite") }
+      }
+    }
+  }
+}
+
+// Optional persistent signing key supplied through GitHub Actions secrets.
+val localAiKeyStoreBase64 = System.getenv("LOCAL_AI_KEYSTORE_BASE64")
+if (!localAiKeyStoreBase64.isNullOrBlank()) {
+  val localAiStorePassword = System.getenv("LOCAL_AI_KEYSTORE_PASSWORD")
+    ?: error("LOCAL_AI_KEYSTORE_PASSWORD is required")
+  val localAiKeyAlias = System.getenv("LOCAL_AI_KEY_ALIAS")
+    ?: error("LOCAL_AI_KEY_ALIAS is required")
+  val localAiKeyPassword = System.getenv("LOCAL_AI_KEY_PASSWORD")
+    ?: error("LOCAL_AI_KEY_PASSWORD is required")
+  val localAiStoreFile = layout.buildDirectory.file("local-ai-upload.jks").get().asFile
+  localAiStoreFile.parentFile.mkdirs()
+  localAiStoreFile.writeBytes(java.util.Base64.getDecoder().decode(localAiKeyStoreBase64))
+  android {
+    signingConfigs {
+      create("localAiUpload") {
+        storeFile = localAiStoreFile
+        storePassword = localAiStorePassword
+        keyAlias = localAiKeyAlias
+        keyPassword = localAiKeyPassword
+      }
+    }
+    buildTypes {
+      getByName("debug") {
+        signingConfig = signingConfigs.getByName("localAiUpload")
+      }
+      getByName("release") {
+        signingConfig = signingConfigs.getByName("localAiUpload")
       }
     }
   }

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_language_title">Langue de l’application</string>
+  <string name="language_english">English</string>
+  <string name="language_arabic">العربية</string>
+  <string name="language_french">Français</string>
+  <string name="about_local_ai_title">À propos de Local AI</string>
+  <string name="about_local_ai_description">Téléchargez des modèles d’IA compatibles et exécutez-les directement sur votre téléphone. Une fois téléchargées, les conversations prises en charge peuvent fonctionner localement.</string>
+  <string name="developer_label">Développeur : Muhammad</string>
+  <string name="telegram_contact">Contacter le développeur sur Telegram</string>
+  <string name="telegram_channel">Chaîne Telegram du développeur</string>
+  <string name="home_intro_text">Téléchargez un modèle d’IA compatible, puis discutez et découvrez ses capacités directement sur votre téléphone. Les modèles compatibles fonctionnent hors ligne après le téléchargement.</string>
+  <string name="drawer_settings_label">Paramètres</string>
+  <string name="theme_title">Apparence</string>
+  <string name="theme_auto">Automatique</string>
+  <string name="theme_light">Clair</string>
+  <string name="theme_dark">Sombre</string>
+  <string name="asr_engine_title">Moteur de reconnaissance vocale</string>
+  <string name="asr_engine_system_default">Paramètre système</string>
+  <string name="asr_engine_mlkit_basic">Reconnaissance de base</string>
+  <string name="asr_engine_mlkit_advanced">Reconnaissance avancée</string>
+  <string name="asr_engine_speech_processor">Traitement vocal</string>
+  <string name="model_unavailable_status">Indisponible</string>
+  <string name="settings_dialog_firebase_analytics_title">Diagnostic d’utilisation</string>
+  <string name="settings_dialog_firebase_analytics_description">Partager des données d’utilisation anonymes pour améliorer Local AI.</string>
+  <string name="close">Fermer</string>
+  <string name="cancel">Annuler</string>
+  <string name="download">Télécharger</string>
+  <string name="delete">Supprimer</string>
+  <string name="retry">Réessayer</string>
+  <string name="next">Suivant</string>
+  <string name="model_download_failed_status">Échec du téléchargement</string>
+  <string name="model_download_error_no_internet">Pas de connexion Internet</string>
+  <string name="model_download_error_connection_lost">Connexion perdue</string>
+  <string name="model_download_error_timed_out">Délai de connexion dépassé</string>
+  <string name="model_download_error_not_enough_storage">Espace de stockage insuffisant</string>
+</resources>

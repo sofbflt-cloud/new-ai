@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_language_title">لغة التطبيق</string>
+  <string name="language_english">English</string>
+  <string name="language_arabic">العربية</string>
+  <string name="language_french">Français</string>
+  <string name="about_local_ai_title">حول Local AI</string>
+  <string name="about_local_ai_description">نزّل نماذج ذكاء اصطناعي متوافقة وشغّلها مباشرة على هاتفك. بعد تنزيل النموذج، يمكن تشغيل المحادثات المدعومة محليًا على جهازك.</string>
+  <string name="developer_label">المطوّر: محمد</string>
+  <string name="telegram_contact">التواصل مع المطوّر عبر تيليجرام</string>
+  <string name="telegram_channel">قناة المطوّر على تيليجرام</string>
+  <string name="home_intro_text">نزّل نموذج ذكاء اصطناعي متوافقًا مرة واحدة، ثم تحدث واستكشف إمكاناته مباشرة على هاتفك. تعمل النماذج المدعومة دون اتصال بعد تنزيلها.</string>
+  <string name="drawer_settings_label">الإعدادات</string>
+  <string name="theme_title">المظهر</string>
+  <string name="theme_auto">تلقائي</string>
+  <string name="theme_light">فاتح</string>
+  <string name="theme_dark">داكن</string>
+  <string name="asr_engine_title">محرك التعرّف على الكلام</string>
+  <string name="asr_engine_system_default">إعداد النظام الافتراضي</string>
+  <string name="asr_engine_mlkit_basic">التعرّف الأساسي</string>
+  <string name="asr_engine_mlkit_advanced">التعرّف المتقدم</string>
+  <string name="asr_engine_speech_processor">معالج الكلام</string>
+  <string name="model_unavailable_status">غير متاح</string>
+  <string name="settings_dialog_firebase_analytics_title">تشخيص الاستخدام</string>
+  <string name="settings_dialog_firebase_analytics_description">مشاركة بيانات استخدام مجهولة للمساعدة في تحسين Local AI.</string>
+  <string name="close">إغلاق</string>
+  <string name="cancel">إلغاء</string>
+  <string name="download">تنزيل</string>
+  <string name="delete">حذف</string>
+  <string name="retry">إعادة المحاولة</string>
+  <string name="next">التالي</string>
+  <string name="model_download_failed_status">فشل التنزيل</string>
+  <string name="model_download_error_no_internet">لا يوجد اتصال بالإنترنت</string>
+  <string name="model_download_error_connection_lost">انقطع الاتصال</string>
+  <string name="model_download_error_timed_out">انتهت مهلة الاتصال</string>
+  <string name="model_download_error_not_enough_storage">مساحة التخزين غير كافية</string>
+</resources>

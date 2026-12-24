@@ -578,7 +578,7 @@ private fun IntroText(enableAnimation: Boolean) {
     }
 
   Text(
-    "Download a compatible AI model once, then chat and explore its capabilities directly on your phone. Supported models can run offline after download.",
+    stringResource(R.string.home_intro_text),
     style = MaterialTheme.typography.bodyMedium,
     modifier =
       Modifier.graphicsLayer {

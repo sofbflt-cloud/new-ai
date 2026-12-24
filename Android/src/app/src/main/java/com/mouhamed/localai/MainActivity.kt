@@ -17,6 +17,7 @@
 package com.mouhamed.localai
 
 import android.animation.ObjectAnimator
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -65,6 +66,10 @@ import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
+
+  override fun attachBaseContext(newBase: Context) {
+    super.attachBaseContext(AppLanguage.wrap(newBase))
+  }
 
   private val modelManagerViewModel: ModelManagerViewModel by viewModels()
   private val permissionsResultListeners = CopyOnWriteArraySet<PermissionsResultListener>()

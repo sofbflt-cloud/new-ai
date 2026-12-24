@@ -16,13 +16,13 @@
 
 package com.mouhamed.localai.ui.home
 
-import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
+import android.app.Activity
 import android.app.UiModeManager
 import android.content.Context
-import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +44,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -83,12 +84,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mouhamed.localai.AppLanguage
 import com.mouhamed.localai.BuildConfig
 import com.mouhamed.localai.R
 import com.mouhamed.localai.proto.Theme
 import com.mouhamed.localai.services.asr.AsrEngineType
 import com.mouhamed.localai.ui.common.ClickableLink
-import com.mouhamed.localai.ui.common.tos.AppTosDialog
 import com.mouhamed.localai.ui.modelmanager.ModelManagerViewModel
 import com.mouhamed.localai.ui.modelmanager.checkAsrEngineSupport
 import com.mouhamed.localai.ui.modelmanager.saveAsrEngineType
@@ -110,10 +111,11 @@ fun SettingsDialog(
   modelManagerViewModel: ModelManagerViewModel,
   onDismissed: () -> Unit,
 ) {
+  val context = LocalContext.current
+  var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }
   var selectedTheme by remember { mutableStateOf(curThemeOverride) }
   var selectedFirebaseAnalytics by remember { mutableStateOf(curFirebaseAnalytics) }
   val interactionSource = remember { MutableInteractionSource() }
-  var showTos by remember { mutableStateOf(false) }
 
   LaunchedEffect(Unit) { modelManagerViewModel.checkAsrEngineSupport() }
 
@@ -156,7 +158,6 @@ fun SettingsDialog(
           modifier = Modifier.verticalScroll(rememberScrollState()).weight(1f, fill = true),
           verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-          val context = LocalContext.current
           // Theme switcher.
           Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
             Text(
@@ -215,6 +216,50 @@ fun SettingsDialog(
           val supportedAsrEngines by
             modelManagerViewModel.supportedAsrEngines.collectAsStateWithLifecycle()
 
+          // App language selector.
+          Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              stringResource(R.string.app_language_title),
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            )
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              listOf(
+                "en" to stringResource(R.string.language_english),
+                "ar" to stringResource(R.string.language_arabic),
+                "fr" to stringResource(R.string.language_french),
+              ).forEach { (languageTag, label) ->
+                OutlinedButton(
+                  onClick = {
+                    if (selectedLanguage != languageTag) {
+                      AppLanguage.set(context, languageTag)
+                      selectedLanguage = languageTag
+                      (context as? Activity)?.recreate()
+                    }
+                  },
+                  modifier = Modifier.weight(1f),
+                  border = BorderStroke(
+                    1.dp,
+                    if (selectedLanguage == languageTag) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outline,
+                  ),
+                  shape = RoundedCornerShape(14.dp),
+                ) {
+                  Text(
+                    label,
+                    fontWeight = if (selectedLanguage == languageTag) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                  )
+                }
+              }
+            }
+          }
+
           // Local AI identity and developer information.
           Card(
             modifier = Modifier.fillMaxWidth(),
@@ -225,27 +270,29 @@ fun SettingsDialog(
               verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
               Text(
-                "نبذة عن Local AI",
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                stringResource(R.string.about_local_ai_title),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
               )
               Text(
-                "Local AI يتيح لك تنزيل نماذج ذكاء اصطناعي متوافقة وتشغيلها مباشرة على هاتفك. بعد تنزيل النموذج، تعمل المحادثات محليًا دون إرسالها إلى خادم محادثة سحابي.",
+                stringResource(R.string.about_local_ai_description),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Text(
-                "المطور: محمد",
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                stringResource(R.string.developer_label),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
               )
               ClickableLink(
                 url = "https://t.me/mouhamed_ma",
-                linkText = "تلغرام: @mouhamed_ma",
+                linkText = stringResource(R.string.telegram_contact),
+                icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
-                linkText = "قناة المطور: t.me/illctil",
+                linkText = stringResource(R.string.telegram_channel),
+                icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
               )
@@ -317,34 +364,6 @@ fun SettingsDialog(
             }
 
 
-          // Third party licenses.
-          Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-            Text(
-              stringResource(R.string.third_party_libraries),
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-            )
-            OutlinedButton(
-              onClick = {
-                // Create an Intent to launch a license viewer that displays a list of
-                // third-party library names. Clicking a name will show its license content.
-                val intent = Intent(context, OssLicensesMenuActivity::class.java)
-                context.startActivity(intent)
-              }
-            ) {
-              Text(stringResource(R.string.view_licenses))
-            }
-          }
-
-          // Tos
-          Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-            Text(
-              stringResource(R.string.settings_dialog_tos_title),
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-            )
-            OutlinedButton(onClick = { showTos = true }) {
-              Text(stringResource(R.string.settings_dialog_view_app_terms_of_service))
-            }
-}
         }
 
         // Button row.
@@ -353,15 +372,16 @@ fun SettingsDialog(
           horizontalArrangement = Arrangement.End,
         ) {
           // Close button
-          Button(onClick = { onDismissed() }) { Text(stringResource(R.string.close)) }
+          OutlinedButton(
+            onClick = { onDismissed() },
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            shape = RoundedCornerShape(12.dp),
+          ) { Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold) }
         }
       }
     }
   }
 
-  if (showTos) {
-    AppTosDialog(onTosAccepted = { showTos = false }, viewingMode = true)
-  }
 }
 
 @StringRes
