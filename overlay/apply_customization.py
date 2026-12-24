@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.31"
-APP_VERSION_CODE = 66
+APP_VERSION = "1.0.32"
+APP_VERSION_CODE = 67
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -401,6 +401,18 @@ def update_language_resources() -> None:
                 lines.append(f'  <string name="{key}">{value}</string>')
         lines.append('</resources>')
         write(resource_dir / "strings.xml", "\n".join(lines) + "\n")
+
+
+
+def restore_translation_templates() -> None:
+    """Seed locales with reviewed translations before translating newly-added resources."""
+    template_root = Path(__file__).resolve().parent / "assets" / "locales"
+    for locale in ("ar", "fr"):
+        source = template_root / f"values-{locale}" / "strings.xml"
+        if not source.exists():
+            raise RuntimeError(f"Reviewed {locale} translation template is missing: {source}")
+        target = APP / f"src/main/res/values-{locale}/strings.xml"
+        write(target, read(source))
 
 
 def update_model_list_links() -> None:
@@ -816,7 +828,7 @@ import androidx.compose.material.icons.rounded.Close
     )
     text = text.replace(
         "import androidx.compose.ui.graphics.SolidColor\n",
-        "import androidx.compose.ui.graphics.SolidColor\nimport androidx.compose.ui.graphics.Brush\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.vector.ImageVector\n",
+        "import androidx.compose.ui.graphics.SolidColor\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.vector.ImageVector\n",
         1,
     )
 
@@ -828,8 +840,8 @@ import androidx.compose.material.icons.rounded.Close
     hero = """
         Box(
           modifier = Modifier.fillMaxWidth().background(
-            brush = Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)),
-            shape = RoundedCornerShape(26.dp),
+            color = MaterialTheme.colorScheme.primary,
+            shape = RoundedCornerShape(22.dp),
           ).padding(horizontal = 18.dp, vertical = 20.dp),
         ) {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -858,8 +870,8 @@ import androidx.compose.material.icons.rounded.Close
         "Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {})",
         """Column(
             modifier = Modifier.fillMaxWidth()
-              .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
-              .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(22.dp))
+              .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(22.dp))
+              .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp))
               .padding(16.dp)
               .semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -889,18 +901,18 @@ import androidx.compose.material.icons.rounded.Close
     language = """
           // App language selector.
           Card(
-            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(22.dp)),
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
             shape = RoundedCornerShape(22.dp),
           ) {
             Column(
-              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.26f), RoundedCornerShape(22.dp)).padding(16.dp),
-              verticalArrangement = Arrangement.spacedBy(14.dp),
+              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(22.dp)).padding(16.dp),
+              verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
               SettingsSectionHeading(
                 title = stringResource(R.string.app_language_title),
                 icon = Icons.Rounded.Language,
-                accent = MaterialTheme.colorScheme.secondary,
-                iconBackground = MaterialTheme.colorScheme.secondaryContainer,
+                accent = MaterialTheme.colorScheme.primary,
+                iconBackground = MaterialTheme.colorScheme.surfaceContainerHigh,
               )
               Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
@@ -940,18 +952,18 @@ import androidx.compose.material.icons.rounded.Close
     about = """
           // Local AI identity and developer information.
           Card(
-            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.24f), RoundedCornerShape(24.dp)),
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
             shape = RoundedCornerShape(24.dp),
           ) {
             Column(
-              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.22f), RoundedCornerShape(24.dp)).padding(18.dp),
+              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(18.dp),
               verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
               SettingsSectionHeading(
                 title = stringResource(R.string.about_local_ai_title),
                 icon = Icons.Rounded.Info,
-                accent = MaterialTheme.colorScheme.tertiary,
-                iconBackground = MaterialTheme.colorScheme.tertiaryContainer,
+                accent = MaterialTheme.colorScheme.primary,
+                iconBackground = MaterialTheme.colorScheme.surfaceContainerHigh,
               )
               Text(stringResource(R.string.about_local_ai_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
               Text(stringResource(R.string.developer_label), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
@@ -960,7 +972,7 @@ import androidx.compose.material.icons.rounded.Close
                 linkText = stringResource(R.string.telegram_contact),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
@@ -972,7 +984,7 @@ import androidx.compose.material.icons.rounded.Close
               OutlinedButton(
                 onClick = { legalPage = "privacy" },
                 modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
                 Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -981,7 +993,7 @@ import androidx.compose.material.icons.rounded.Close
               OutlinedButton(
                 onClick = { legalPage = "terms" },
                 modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
                 Icon(Icons.Rounded.Description, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
@@ -1028,8 +1040,8 @@ import androidx.compose.material.icons.rounded.Close
                 analytics_marker,
                 """            Row(
               modifier = Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
-                .border(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.20f), RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(20.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
                 .padding(16.dp)
                 .semantics(mergeDescendants = true) {},""",
                 1,
@@ -1100,6 +1112,410 @@ private fun SettingsSectionHeading(
         raise RuntimeError("Settings section helper insertion point was not found")
     text = text.replace(helper_marker, helper + helper_marker, 1)
     write(path, text)
+
+
+def optimize_startup_and_home() -> None:
+    """Avoid artificial startup waits and expensive decorative rendering on the home screen."""
+    activity_path = APP / "src/main/java/com/mouhamed/localai/MainActivity.kt"
+    activity = read(activity_path)
+    delayed_fallback = """    // Set the content when the system-provided splash screen is not shown.
+    //
+    // This is necessary on some Android versions where the splash screen is optimized away (e.g.,
+    // after a force-quit) to ensure the main content is displayed immediately and correctly.
+    lifecycleScope.launch {
+      delay(1000)
+      if (!splashScreenAboutToExit) {
+        setContent()
+      }
+    }
+"""
+    if delayed_fallback not in activity:
+        raise RuntimeError("The artificial one-second startup delay was not found.")
+    activity = activity.replace(
+        delayed_fallback,
+        "    // Prepare Compose immediately behind the system splash screen; no artificial blank wait.\n    setContent()\n",
+        1,
+    )
+    activity = activity.replace("  private var splashScreenAboutToExit: Boolean = false\n", "", 1)
+    activity = activity.replace("      splashScreenAboutToExit = true\n\n", "", 1)
+    activity = activity.replace("import android.view.WindowManager\n", "", 1)
+    activity = activity.replace(
+        "    // Keep the screen on while the app is running for better demo experience.\n"
+        "    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)\n",
+        "",
+        1,
+    )
+    write(activity_path, activity)
+
+    home_path = APP / "src/main/java/com/mouhamed/localai/ui/home/HomeScreen.kt"
+    home = read(home_path)
+    home_start = home.find("fun HomeScreen(")
+    body_start = home.find("  val uiState by modelManagerViewModel.uiState.collectAsState()", home_start)
+    body_end = home.find("\n}\n\n@Composable\nprivate fun AppTitle", body_start)
+    if home_start < 0 or body_start < 0 or body_end < 0:
+        raise RuntimeError("HomeScreen body markers were not found.")
+    body = home[body_start:body_end]
+    body = body.replace("enableAnimation = enableAnimation", "enableAnimation = false")
+    body = body.replace("if (!enableAnimation)", "if (true)")
+    body = body.replace("if (enableAnimation)", "if (false)")
+    body = body.replace("&& enableAnimation", "&& false")
+    star_start = body.find("              // Background star at top.")
+    star_end = body.find("              Column(modifier = Modifier.fillMaxWidth()) {", star_start)
+    if star_start < 0 or star_end < 0:
+        raise RuntimeError("The blurred home background star block was not found.")
+    body = body[:star_start] + body[star_end:]
+    home = home[:body_start] + body + home[body_end:]
+    task_list_start = home.find("private fun TaskList(")
+    task_list_end = home.find("\n@Composable\nprivate fun TaskCard", task_list_start)
+    if task_list_start >= 0 and task_list_end > task_list_start:
+        task_list = home[task_list_start:task_list_end]
+        animation_block = """  var initialAnimationDone by remember { mutableStateOf(false) }
+  LaunchedEffect(Unit) {
+    // Use 5 iterations to make sure all visible task cards are animated.
+    delay(((TASK_CARD_ANIMATION_DURATION + TASK_CARD_ANIMATION_DELAY_OFFSET) * 5).toLong())
+    initialAnimationDone = true
+  }"""
+        task_list = task_list.replace(animation_block, "  val initialAnimationDone = true", 1)
+        home = home[:task_list_start] + task_list + home[task_list_end:]
+    write(home_path, home)
+
+
+def unify_brand_palette() -> None:
+    """Use the supplied navy/white identity throughout Material and app surfaces."""
+    color_path = APP / "src/main/java/com/mouhamed/localai/ui/theme/Color.kt"
+    color = read(color_path)
+    values = {
+        "primaryLight": "0xFF0C1A31", "onPrimaryLight": "0xFFFFFFFF",
+        "primaryContainerLight": "0xFFE8EDF4", "onPrimaryContainerLight": "0xFF0C1A31",
+        "secondaryLight": "0xFF53627A", "onSecondaryLight": "0xFFFFFFFF",
+        "secondaryContainerLight": "0xFFE8EDF4", "onSecondaryContainerLight": "0xFF26364D",
+        "tertiaryLight": "0xFF53627A", "onTertiaryLight": "0xFFFFFFFF",
+        "tertiaryContainerLight": "0xFFE8EDF4", "onTertiaryContainerLight": "0xFF26364D",
+        "backgroundLight": "0xFFF6F7F9", "onBackgroundLight": "0xFF162238",
+        "surfaceLight": "0xFFFFFFFF", "onSurfaceLight": "0xFF162238",
+        "surfaceVariantLight": "0xFFE9EDF2", "onSurfaceVariantLight": "0xFF53627A",
+        "surfaceContainerLowestLight": "0xFFFFFFFF", "surfaceContainerLowLight": "0xFFF6F7F9",
+        "surfaceContainerLight": "0xFFEFF2F6", "surfaceContainerHighLight": "0xFFE8EDF4",
+        "surfaceContainerHighestLight": "0xFFDDE4EC", "outlineLight": "0xFF7B8797",
+        "outlineVariantLight": "0xFFD5DCE5", "inversePrimaryLight": "0xFFB8C6D8",
+        "surfaceDimLight": "0xFFE2E7EE", "surfaceBrightLight": "0xFFFFFFFF",
+        "primaryDark": "0xFFD8E1ED", "onPrimaryDark": "0xFF0C1A31",
+        "primaryContainerDark": "0xFF263750", "onPrimaryContainerDark": "0xFFE8EDF4",
+        "secondaryDark": "0xFFB5C1D1", "onSecondaryDark": "0xFF162238",
+        "secondaryContainerDark": "0xFF263750", "onSecondaryContainerDark": "0xFFE8EDF4",
+        "tertiaryDark": "0xFFB5C1D1", "onTertiaryDark": "0xFF162238",
+        "tertiaryContainerDark": "0xFF263750", "onTertiaryContainerDark": "0xFFE8EDF4",
+        "backgroundDark": "0xFF091321", "onBackgroundDark": "0xFFF2F5F9",
+        "surfaceDark": "0xFF0E1A2B", "onSurfaceDark": "0xFFF2F5F9",
+        "surfaceVariantDark": "0xFF26364D", "onSurfaceVariantDark": "0xFFC5CFDC",
+        "surfaceContainerLowestDark": "0xFF091321", "surfaceContainerLowDark": "0xFF101F32",
+        "surfaceContainerDark": "0xFF14243A", "surfaceContainerHighDark": "0xFF1B2B42",
+        "surfaceContainerHighestDark": "0xFF24364E", "outlineDark": "0xFF9AA8BA",
+        "outlineVariantDark": "0xFF34465E", "inversePrimaryDark": "0xFF0C1A31",
+        "surfaceDimDark": "0xFF091321", "surfaceBrightDark": "0xFF33445B",
+    }
+    for name, value in values.items():
+        pattern = re.compile(r"(val\s+" + re.escape(name) + r"\s*=\s*Color\()0x[0-9A-Fa-f]{8}(\))")
+        color, count = pattern.subn(lambda match: match.group(1) + value + match.group(2), color, count=1)
+        if count != 1:
+            raise RuntimeError(f"Could not update the brand color: {name}")
+    write(color_path, color)
+
+    theme_path = APP / "src/main/java/com/mouhamed/localai/ui/theme/Theme.kt"
+    theme = read(theme_path)
+    light_start = theme.find("val lightCustomColors =")
+    dark_start = theme.find("val darkCustomColors =", light_start)
+    custom_end = theme.find("val MaterialTheme.customColors", dark_start)
+    if light_start < 0 or dark_start < 0 or custom_end < 0:
+        raise RuntimeError("Custom theme palette sections were not found.")
+    light = """val lightCustomColors =
+  CustomColors(
+    appTitleGradientColors = listOf(primaryLight, primaryLight),
+    tabHeaderBgColor = primaryLight,
+    taskCardBgColor = surfaceContainerLowestLight,
+    taskBgColors = List(4) { surfaceContainerLowLight },
+    taskBgGradientColors = List(4) { listOf(primaryLight, primaryLight) },
+    taskIconColors = List(4) { primaryLight },
+    taskIconShapeBgColor = Color.White,
+    homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
+    userBubbleBgColor = primaryContainerLight,
+    agentBubbleBgColor = surfaceContainerLight,
+    linkColor = primaryLight,
+    successColor = Color(0xFF3D860B),
+    positiveStrokeColor = Color(0xFF3D860B),
+    negativeStrokeColor = errorLight,
+    lassoStrokeColor = primaryLight,
+    recordButtonBgColor = Color(0xFFB94A48),
+    waveFormBgColor = Color(0xFF9AA4B2),
+    modelInfoIconColor = outlineLight,
+    warningContainerColor = Color(0xFFFFF4DE),
+    warningTextColor = Color(0xFF8A5A00),
+    errorContainerColor = errorContainerLight,
+    errorTextColor = errorLight,
+    newFeatureContainerColor = primaryContainerLight,
+    newFeatureTextColor = onPrimaryContainerLight,
+    bgStarColor = Color.Transparent,
+    promoBannerBgBrush = Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
+    promoBannerIconBgBrush = Brush.verticalGradient(listOf(primaryLight.copy(alpha = 0.08f), primaryLight.copy(alpha = 0.08f))),
+    cameraHudGlowColor = primaryLight,
+    onCameraHudGlowColor = onPrimaryLight,
+    vocabGamePalette = lightVocabGamePalette,
+  )
+
+"""
+    dark = """val darkCustomColors =
+  CustomColors(
+    appTitleGradientColors = listOf(primaryDark, primaryDark),
+    tabHeaderBgColor = primaryDark,
+    taskCardBgColor = surfaceContainerHighDark,
+    taskBgColors = List(4) { surfaceContainerDark },
+    taskBgGradientColors = List(4) { listOf(primaryDark, primaryDark) },
+    taskIconColors = List(4) { primaryDark },
+    taskIconShapeBgColor = Color(0xFF1B2B42),
+    homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
+    userBubbleBgColor = primaryContainerDark,
+    agentBubbleBgColor = surfaceContainerHighDark,
+    linkColor = primaryDark,
+    successColor = Color(0xFFA1CE83),
+    positiveStrokeColor = Color(0xFFA1CE83),
+    negativeStrokeColor = errorDark,
+    lassoStrokeColor = primaryDark,
+    recordButtonBgColor = Color(0xFFB94A48),
+    waveFormBgColor = Color(0xFF78869A),
+    modelInfoIconColor = outlineDark,
+    warningContainerColor = Color(0xFF47391F),
+    warningTextColor = Color(0xFFFFD18A),
+    errorContainerColor = errorContainerDark,
+    errorTextColor = errorDark,
+    newFeatureContainerColor = primaryContainerDark,
+    newFeatureTextColor = onPrimaryContainerDark,
+    bgStarColor = Color.Transparent,
+    promoBannerBgBrush = Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
+    promoBannerIconBgBrush = Brush.verticalGradient(listOf(primaryDark.copy(alpha = 0.08f), primaryDark.copy(alpha = 0.08f))),
+    cameraHudGlowColor = primaryDark,
+    onCameraHudGlowColor = onPrimaryDark,
+    vocabGamePalette = darkVocabGamePalette,
+  )
+
+"""
+    theme = theme[:light_start] + light + dark + theme[custom_end:]
+    write(theme_path, theme)
+
+
+def update_chat_quality_prompt() -> None:
+    path = APP / "src/main/java/com/mouhamed/localai/common/SystemPromptHelper.kt"
+    text = read(path)
+    text = text.replace(
+        "import com.mouhamed.localai.data.SystemPromptRepository\n",
+        "import com.mouhamed.localai.data.BuiltInTaskId\nimport com.mouhamed.localai.data.SystemPromptRepository\n",
+        1,
+    )
+    old = """  suspend fun getEffectiveSystemPrompt(repo: SystemPromptRepository?, task: Task): String {
+    if (repo == null) return task.defaultSystemPrompt
+    val customPrompt = repo.getCustomSystemPrompt(task.id).firstOrNull()
+    return customPrompt ?: task.defaultSystemPrompt
+  }"""
+    new = """  suspend fun getEffectiveSystemPrompt(repo: SystemPromptRepository?, task: Task): String {
+    val customPrompt = repo?.getCustomSystemPrompt(task.id)?.firstOrNull()
+    val basePrompt = customPrompt ?: task.defaultSystemPrompt
+    if (task.id != BuiltInTaskId.LLM_CHAT && task.id != BuiltInTaskId.LLM_TEST) {
+      return basePrompt
+    }
+    val responseQualityInstructions = \"""
+      You are Local AI, a careful on-device assistant.
+      Respond in the same language as the user's latest message. If the user writes in Arabic, use clear, natural Arabic with correct spelling and punctuation; if the user writes in French, use correct French; otherwise follow the user's language. Do not mix languages unless asked.
+      Answer the actual question directly. Prefer clear, concise wording and simple structure. Use numbered steps only when they make an explanation easier to follow.
+      Check spelling, grammar, names, units, and logical consistency before answering. Avoid repeated phrases, unfinished sentences, malformed Markdown, and unnecessary filler.
+      Never invent facts, sources, links, tool results, or actions. When information is uncertain or unavailable, say so plainly. Ask one focused question only when essential.
+      For code, provide complete, syntactically valid examples and explain any important assumptions. Preserve user-provided identifiers and requirements.
+    \""".trimIndent()
+    return listOf(basePrompt.trim(), responseQualityInstructions)
+      .filter { it.isNotEmpty() }
+      .joinToString(\"\\n\\n\")
+  }"""
+    if old not in text:
+        raise RuntimeError("Effective system prompt method was not found.")
+    text = text.replace(old, new, 1)
+    write(path, text)
+
+
+def batch_chat_stream_updates() -> None:
+    """Coalesce token-by-token StateFlow updates to avoid excessive Compose recompositions."""
+    path = APP / "src/main/java/com/mouhamed/localai/ui/common/chat/ChatViewModel.kt"
+    text = read(path)
+    if "private data class PendingStreamingUpdate" in text:
+        return
+    text = text.replace(
+        "import kotlinx.coroutines.flow.update\n",
+        "import kotlinx.coroutines.flow.update\nimport kotlinx.coroutines.delay\n",
+        1,
+    )
+    marker = """  private val _uiState = MutableStateFlow(createUiState())
+  val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
+"""
+    fields = """  private val _uiState = MutableStateFlow(createUiState())
+  val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
+
+  private data class PendingStreamingUpdate(
+    val content: StringBuilder = StringBuilder(),
+    var flushJob: Job? = null,
+  )
+
+  private val streamingUpdateLock = Any()
+  private val pendingStreamingUpdates = mutableMapOf<String, PendingStreamingUpdate>()
+
+  private fun streamingUpdateKey(model: Model, type: ChatMessageType): String =
+    "KOTLIN_OPENmodel.name}:KOTLIN_OPENtype.name}"
+
+  private fun enqueueStreamingUpdate(
+    model: Model,
+    type: ChatMessageType,
+    partialContent: String,
+    latencyMs: Float = -1f,
+  ) {
+    val key = streamingUpdateKey(model, type)
+    var immediateContent: String? = null
+    var scheduledJob: Job? = null
+    synchronized(streamingUpdateLock) {
+      val pending = pendingStreamingUpdates.getOrPut(key) { PendingStreamingUpdate() }
+      pending.content.append(partialContent)
+      if (latencyMs >= 0f) {
+        scheduledJob = pending.flushJob
+        immediateContent = pending.content.toString()
+        pendingStreamingUpdates.remove(key)
+      } else if (pending.flushJob?.isActive != true) {
+        pending.flushJob = viewModelScope.launch {
+          delay(45)
+          flushStreamingUpdate(model, type, cancelScheduledJob = false)
+        }
+      }
+    }
+    scheduledJob?.cancel()
+    if (immediateContent != null) {
+      applyStreamingUpdate(model, type, immediateContent!!, latencyMs)
+    }
+  }
+
+  private fun flushStreamingUpdate(
+    model: Model,
+    type: ChatMessageType,
+    cancelScheduledJob: Boolean = true,
+  ) {
+    val key = streamingUpdateKey(model, type)
+    var scheduledJob: Job? = null
+    val content = synchronized(streamingUpdateLock) {
+      val pending = pendingStreamingUpdates.remove(key) ?: return
+      scheduledJob = pending.flushJob
+      pending.content.toString()
+    }
+    if (cancelScheduledJob) scheduledJob?.cancel()
+    if (content.isNotEmpty()) {
+      applyStreamingUpdate(model, type, content, -1f)
+    }
+  }
+
+  fun flushStreamingUpdates(model: Model) {
+    flushStreamingUpdate(model, ChatMessageType.TEXT)
+    flushStreamingUpdate(model, ChatMessageType.THINKING)
+  }
+
+  private fun applyStreamingUpdate(
+    model: Model,
+    type: ChatMessageType,
+    partialContent: String,
+    latencyMs: Float,
+  ) {
+    when (type) {
+      ChatMessageType.THINKING -> updateMessages(model) { currentMessages ->
+        val lastMessage = currentMessages.lastOrNull() as? ChatMessageThinking ?: return@updateMessages null
+        val newContent = processLlmResponse(response = "KOTLIN_OPENlastMessage.content}KOTLIN_OPENpartialContent}")
+        val newLastMessage = ChatMessageThinking(
+          content = newContent,
+          inProgress = lastMessage.inProgress,
+          side = lastMessage.side,
+          hideSenderLabel = lastMessage.hideSenderLabel,
+          accelerator = lastMessage.accelerator,
+        )
+        currentMessages.toMutableList().apply { this[lastIndex] = newLastMessage }
+      }
+      ChatMessageType.TEXT -> updateMessages(model) { currentMessages ->
+        val lastMessage = currentMessages.lastOrNull() as? ChatMessageText ?: return@updateMessages null
+        val newContent = processLlmResponse(response = "KOTLIN_OPENlastMessage.content}KOTLIN_OPENpartialContent}")
+        val newLastMessage = ChatMessageText(
+          content = newContent,
+          side = lastMessage.side,
+          latencyMs = latencyMs,
+          accelerator = lastMessage.accelerator,
+          hideSenderLabel = lastMessage.hideSenderLabel,
+          id = lastMessage.id,
+        )
+        currentMessages.toMutableList().apply { this[lastIndex] = newLastMessage }
+      }
+      else -> Unit
+    }
+  }
+"""
+    fields = fields.replace("KOTLIN_OPEN", "$" + "{")
+    if marker not in text:
+        raise RuntimeError("ChatViewModel state insertion point was not found.")
+    text = text.replace(marker, fields, 1)
+
+    thinking_start = text.find("  fun updateLastThinkingMessageContentIncrementally")
+    text_start = text.find("  fun updateLastTextMessageContentIncrementally", thinking_start)
+    benchmark_start = text.find("  fun updateLastTextMessageLlmBenchmarkResult", text_start)
+    if min(thinking_start, text_start, benchmark_start) < 0:
+        raise RuntimeError("Chat streaming update method boundaries were not found.")
+    replacement = """  fun updateLastThinkingMessageContentIncrementally(model: Model, partialContent: String) {
+    enqueueStreamingUpdate(model, ChatMessageType.THINKING, partialContent)
+  }
+
+  fun updateLastTextMessageContentIncrementally(
+    model: Model,
+    partialContent: String,
+    latencyMs: Float,
+  ) {
+    enqueueStreamingUpdate(model, ChatMessageType.TEXT, partialContent, latencyMs)
+  }
+
+"""
+    text = text[:thinking_start] + replacement + text[benchmark_start:]
+    write(path, text)
+
+    llm_path = APP / "src/main/java/com/mouhamed/localai/ui/llmchat/LlmChatViewModel.kt"
+    llm = read(llm_path)
+    loop_marker = """              is AgentEvent.LoopTerminated -> {
+                if (isCurrentTurn()) {
+                  finalizeActiveProgress"""
+    if loop_marker not in llm:
+        raise RuntimeError("LoopTerminated insertion point was not found.")
+    llm = llm.replace(loop_marker, """              is AgentEvent.LoopTerminated -> {
+                if (isCurrentTurn()) {
+                  flushStreamingUpdates(model)
+                  finalizeActiveProgress""", 1)
+    finish_marker = """  private fun finishTurn(model: Model, terminalStatus: ProgressPanelStatus, turnStopped: Boolean) {
+    val resolvedStatus"""
+    if finish_marker not in llm:
+        raise RuntimeError("finishTurn insertion point was not found.")
+    llm = llm.replace(finish_marker, """  private fun finishTurn(model: Model, terminalStatus: ProgressPanelStatus, turnStopped: Boolean) {
+    flushStreamingUpdates(model)
+    val resolvedStatus""", 1)
+    stop_marker = """  fun stopResponse(model: Model) {
+    Log.d(TAG, "Stopping response for model KOTLIN_OPENmodel.name}...")"""
+    stop_marker = stop_marker.replace("KOTLIN_OPEN", "$" + "{")
+    if stop_marker not in llm:
+        raise RuntimeError("stopResponse insertion point was not found.")
+    llm = llm.replace(
+      stop_marker,
+      stop_marker + "\n    activeTurnStoppedByModel[model.name]?.set(true)\n    flushStreamingUpdates(model)\n",
+      1
+    )
+    llm = llm.replace(
+      "    activeTurnStoppedByModel[model.name]?.set(true)\n    flushStreamingUpdates(model)\n    activeTurnStoppedByModel[model.name]?.set(true)\n",
+      "    activeTurnStoppedByModel[model.name]?.set(true)\n    flushStreamingUpdates(model)\n",
+      1
+    )
+    write(llm_path, llm)
+
 
 def update_gemma_notice() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/common/tos/GemmaTermsOfUseDialog.kt"
@@ -1334,7 +1750,7 @@ def create_brand_assets() -> None:
         fg = foreground.resize((size, size), Image.Resampling.LANCZOS)
         mono = Image.new("RGBA", (size, size), (255, 255, 255, 0))
         mono.putalpha(fg.getchannel("A"))
-        combined = Image.new("RGBA", (size, size), (0, 0, 0, 255))
+        combined = Image.new("RGBA", (size, size), (12, 26, 49, 255))
         combined.alpha_composite(fg)
         combined.save(folder / "ic_launcher.png", format="PNG", optimize=True)
         combined.save(folder / "ic_launcher_round.png", format="PNG", optimize=True)
@@ -1351,7 +1767,7 @@ def create_brand_assets() -> None:
 """
     write(res / "mipmap-anydpi-v26/ic_launcher.xml", adaptive)
     write(res / "mipmap-anydpi-v26/ic_launcher_round.xml", adaptive)
-    write(res / "values/ic_launcher_background.xml", '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#000000</color></resources>\n')
+    write(res / "values/ic_launcher_background.xml", '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#0C1A31</color></resources>\n')
 
     drawable_dir = res / "drawable"
     for old_name in ("ic_local_ai_foreground.xml", "icon.xml", "logo.xml", "splash_screen_animated_icon.xml"):
@@ -1388,8 +1804,8 @@ def update_model_allowlist() -> None:
         "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm?download=true",
         "defaultConfig": {
             "topK": 40,
-            "topP": 0.95,
-            "temperature": 0.7,
+            "topP": 0.90,
+            "temperature": 0.55,
             "maxTokens": 1024,
             "accelerators": "gpu,cpu"
         },
@@ -1453,7 +1869,7 @@ def create_build_notes() -> None:
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.31
+- Version: 1.0.32
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
@@ -1469,10 +1885,15 @@ def main() -> None:
     move_java_package_roots()
     update_strings()
     update_language_resources()
+    restore_translation_templates()
     update_home()
+    optimize_startup_and_home()
     update_settings()
     restyle_settings_ui()
     update_model_list_links()
+    unify_brand_palette()
+    update_chat_quality_prompt()
+    batch_chat_stream_updates()
     update_typography()
     update_locale_support()
     update_gemma_notice()

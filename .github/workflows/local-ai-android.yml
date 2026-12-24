@@ -98,7 +98,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.31-debug
+          name: Local-AI-1.0.32-debug
           path: Android/src/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -106,12 +106,12 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.31
-          name: Local AI v1.0.31
+          tag_name: local-ai-v1.0.32
+          name: Local AI v1.0.32
           body: |
             Local AI Android build.
 
-            Includes the refreshed icon, Arabic/English/French language selector, stronger typography, Telegram contact shortcuts, and removal of the API/example/license/terms links.
+            Includes the supplied Local AI icon, a unified navy/neutral theme, reduced home-screen effects, batched chat streaming updates, improved default chat instructions, and reviewed Arabic/French translations.
             A persistent signing keystore must be configured through repository Actions secrets to support in-place updates. Without it, this is a debug-signed clean-install build.
           files: Android/src/app/build/outputs/apk/debug/app-debug.apk
           draft: false
