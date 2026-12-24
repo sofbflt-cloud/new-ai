@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.47"
-APP_VERSION_CODE = 82
+APP_VERSION = "1.0.48"
+APP_VERSION_CODE = 83
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -3126,7 +3126,7 @@ def write_png(path: Path, size: int, mode: str) -> None:
 def create_brand_assets() -> None:
     """Install the exact icon supplied by the project owner without redrawing or layering it."""
     res = APP / "src/main/res"
-    source = Path(__file__).resolve().parent / "assets" / "local-ai-icon.png"
+    source = Path(__file__).resolve().parent / "assets" / "local-ai-icon-256.webp"
     if not source.exists():
         raise RuntimeError(f"Supplied Local AI icon asset is missing: {source}")
     # Re-encode the supplied image as a standards-compliant RGBA PNG. This keeps
@@ -3315,12 +3315,23 @@ def verify_customization() -> None:
     if not (APP / "src/main/res/values-fr/strings.xml").exists():
         raise RuntimeError("French translations are missing")
     validate_locale_resources()
-    supplied_icon = Path(__file__).resolve().parent / "assets" / "local-ai-icon.png"
+    supplied_icon = Path(__file__).resolve().parent / "assets" / "local-ai-icon-256.webp"
     installed_icon = APP / "src/main/res/drawable-nodpi/local_ai_icon.png"
     if not supplied_icon.exists() or not installed_icon.exists():
         raise RuntimeError("The supplied Local AI icon was not installed")
-    if not installed_icon.exists() or installed_icon.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
-        raise RuntimeError("The installed launcher icon differs from the supplied original")
+    try:
+        from PIL import Image
+        with Image.open(supplied_icon) as expected_image, Image.open(installed_icon) as installed_image:
+            expected_image.load()
+            installed_image.load()
+            if expected_image.size != installed_image.size:
+                raise RuntimeError("Installed launcher icon dimensions differ from supplied artwork")
+            if expected_image.convert("RGBA").tobytes() != installed_image.convert("RGBA").tobytes():
+                raise RuntimeError("Installed launcher icon pixels differ from supplied artwork")
+    except RuntimeError:
+        raise
+    except Exception as exc:
+        raise RuntimeError(f"Could not verify exact supplied launcher icon: {exc}") from exc
     json_utils = read(APP / "src/main/java/com/mouhamed/localai/common/Utils.kt")
     if "connection.connectTimeout = 5_000" not in json_utils or "connection.readTimeout = 10_000" not in json_utils:
         raise RuntimeError("JSON requests are missing finite connect/read timeouts")
