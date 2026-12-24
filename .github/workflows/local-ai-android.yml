@@ -82,7 +82,7 @@ jobs:
       - name: Verify published model catalog and EmbeddingGemma 2 endpoint
         shell: bash
         run: |
-          ALLOWLIST_URL="https://raw.githubusercontent.com/sofbflt-cloud/new-ai/refs/heads/main/model_allowlists/1_0_48.json"
+          ALLOWLIST_URL="https://raw.githubusercontent.com/sofbflt-cloud/new-ai/refs/heads/main/model_allowlists/1_0_49.json"
           curl --fail --location --silent --show-error --max-time 60 "$ALLOWLIST_URL" -o /tmp/local-ai-allowlist.json
           python3 -m json.tool /tmp/local-ai-allowlist.json >/dev/null
           MODEL_URL="https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
@@ -121,7 +121,7 @@ jobs:
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.48-release
+          name: Local-AI-1.0.49-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -131,12 +131,12 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.48
-          name: Local AI v1.0.48
+          tag_name: local-ai-v1.0.49
+          name: Local AI v1.0.49
           body: |
             Local AI Android build.
 
-            Restores the original app splash/entry flow, places a 15-second timeout on model-catalog requests with disk and bundled fallbacks, and uses the exact owner-supplied launcher icon bitmap without redrawing or overlapping components. The existing Local AI branding, translations, settings and model catalog are retained.
+            Improves app-wide language switching by recreating the real Activity with the saved locale; makes Settings a full-screen, single-accent design; refines chat bubbles; strengthens Arabic/English/French response instructions; lowers sampling defaults for more coherent local chat; and scales the exact supplied launcher artwork to 90% without redrawing it. Network catalog loading retains bounded HTTP timeouts and offline fallbacks.
             The release APK and Android App Bundle use R8 and resource shrinking. The build uses a single Gradle heap for Kotlin compilation to avoid the previous Kotlin daemon out-of-memory failure. A persistent upload keystore is required for Play Console publication and reliable signed updates; without it, this is a debug-key-signed build for clean installs only.
           files: |
             Android/src/app/build/outputs/apk/release/app-release.apk
