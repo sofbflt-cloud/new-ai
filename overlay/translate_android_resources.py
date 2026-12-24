@@ -2,7 +2,6 @@
 """Fill Arabic and French Android resources from the complete English resource set."""
 from __future__ import annotations
 
-import html
 import json
 import re
 import sys
@@ -15,8 +14,8 @@ from xml.sax.saxutils import escape
 
 MARKER_RE = re.compile(r"ZXQITEM(\d{6})QXZ", re.IGNORECASE)
 PROTECT_RE = re.compile(
-    r"<!\[CDATA\[[\s\S]*?\]\]>|<[^>]+>|https?://[^\s<>\"]+|"
-    r"www\.[^\s<>\"]+|%(?:\d+\$)?[sdif]|\\[nrt]|"
+    r"<!\[CDATA\[[\s\S]*?\]\]>|&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9A-Fa-f]+);|<[^>]+>|https?://[^\s<>"]+|"
+    r"www\.[^\s<>"]+|%(?:\d+\$)?[sdif]|\\[nrt]|"
     r"\{\{.*?\}\}|\{[A-Za-z0-9_.-]+\}|\x60[^\x60]*\x60|"
     r"@[A-Za-z0-9_]{2,}",
     re.DOTALL,
@@ -41,7 +40,7 @@ def is_untranslatable(opening: str) -> bool:
 
 
 def protect(value: str, serial: int) -> tuple[str, dict[str, str]]:
-    value = html.unescape(value)
+    # Keep Android XML entities encoded; decoding here would turn placeholders into invalid tags.
     tokens: dict[str, str] = {}
     serial_counter = [serial]
 
