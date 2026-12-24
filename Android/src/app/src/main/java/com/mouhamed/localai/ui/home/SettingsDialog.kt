@@ -139,13 +139,13 @@ fun SettingsDialog(
     val focusManager = LocalFocusManager.current
     Card(
       modifier =
-        Modifier.fillMaxSize().padding(10.dp).clickable(
+        Modifier.fillMaxSize().clickable(
           interactionSource = interactionSource,
           indication = null, // Disable the ripple effect
         ) {
           focusManager.clearFocus()
         },
-      shape = RoundedCornerShape(28.dp),
+      shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
     ) {
       Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp),
@@ -187,8 +187,8 @@ fun SettingsDialog(
             SettingsSectionHeading(
               title = stringResource(R.string.theme_title),
               icon = Icons.Rounded.Palette,
-              accent = Color(0xFF527CB8),
-              iconBackground = Color(0xFFEAF1FA),
+              accent = Color(0xFF365B83),
+              iconBackground = Color(0xFFEAF1F6),
             )
             MultiChoiceSegmentedButtonRow {
               THEME_OPTIONS.forEachIndexed { index, theme ->
@@ -255,8 +255,8 @@ fun SettingsDialog(
               SettingsSectionHeading(
                 title = stringResource(R.string.app_language_title),
                 icon = Icons.Rounded.Language,
-                accent = Color(0xFF258F88),
-                iconBackground = Color(0xFFE8F5F2),
+                accent = Color(0xFF4D807A),
+                iconBackground = Color(0xFFEAF3F1),
               )
               Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
@@ -298,8 +298,8 @@ fun SettingsDialog(
               SettingsSectionHeading(
                 title = stringResource(R.string.about_local_ai_title),
                 icon = Icons.Rounded.Info,
-                accent = Color(0xFF7664A8),
-                iconBackground = Color(0xFFF0EDF8),
+                accent = Color(0xFF365B83),
+                iconBackground = Color(0xFFEAF1F6),
               )
               Text(stringResource(R.string.about_local_ai_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
               Text(stringResource(R.string.developer_label), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
@@ -308,14 +308,14 @@ fun SettingsDialog(
                 linkText = stringResource(R.string.telegram_contact),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().background(Color(0xFFEAF1FA), RoundedCornerShape(15.dp)).border(1.dp, Color(0xFFD7E2F1), RoundedCornerShape(15.dp)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFEAF1F6), RoundedCornerShape(15.dp)).border(1.dp, Color(0xFFD6E0EA), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
                 linkText = stringResource(R.string.telegram_channel),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().background(Color(0xFFE8F5F2), RoundedCornerShape(15.dp)).border(1.dp, Color(0xFFD2EAE5), RoundedCornerShape(15.dp)).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFEAF3F1), RoundedCornerShape(15.dp)).border(1.dp, Color(0xFFD7E9E5), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               OutlinedButton(
                 onClick = { legalPage = "privacy" },
@@ -323,7 +323,7 @@ fun SettingsDialog(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
-                Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = Color(0xFF7664A8))
+                Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = Color(0xFF365B83))
                 Text(stringResource(R.string.privacy_policy_title), fontWeight = FontWeight.SemiBold)
               }
               OutlinedButton(
@@ -332,7 +332,7 @@ fun SettingsDialog(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shape = RoundedCornerShape(14.dp),
               ) {
-                Icon(Icons.Rounded.Description, contentDescription = null, tint = Color(0xFF258F88))
+                Icon(Icons.Rounded.Description, contentDescription = null, tint = Color(0xFF4D807A))
                 Text(stringResource(R.string.terms_of_use_title), fontWeight = FontWeight.SemiBold)
               }
             }
@@ -350,8 +350,8 @@ fun SettingsDialog(
             SettingsSectionHeading(
               title = stringResource(R.string.asr_engine_title),
               icon = Icons.Rounded.GraphicEq,
-              accent = Color(0xFF248A9B),
-              iconBackground = Color(0xFFEAF5F7),
+              accent = Color(0xFF4D807A),
+              iconBackground = Color(0xFFEAF3F1),
             )
             Column(
               modifier = Modifier.selectableGroup(),

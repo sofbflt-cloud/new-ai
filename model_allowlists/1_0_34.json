@@ -158,22 +158,11 @@
         "video_moment_finder",
         "decision_lab"
       ],
-      "extraDataFiles": [
-        {
-          "name": "sample images",
-          "url": "https://dl.google.com/google-ai-edge-gallery/android/smart_album/20260911/samples.zip",
-          "downloadFileName": "samples.zip",
-          "sizeInBytes": 15261357,
-          "targetTaskTypes": [
-            "smart_album"
-          ]
-        }
-      ],
       "defaultConfig": {
         "accelerators": "gpu,cpu"
       },
       "variantLabel": "GPU",
-      "url": "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+      "url": "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/86b903a293f96d042bb92e1b7af333d94114458f/embeddinggemma-2-740m.litertlm?download=true"
     },
     {
       "name": "Gemma-3n-E2B-it",
