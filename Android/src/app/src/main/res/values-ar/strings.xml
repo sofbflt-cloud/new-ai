@@ -1542,7 +1542,7 @@
   <string name="photocheck_reason_camera_shake" translatable="true" description="Failure reason shown on a photo requirement card when the frame was rejected due to camera shake between frames. Camera is a generic term (not a product name). [CHAR_LIMIT=42]">اهتزاز الكاميرا \u2014 ثبت الهاتف</string>
   <string name="photocheck_reason_blurry_frame" translatable="true" description="Failure reason shown on a photo requirement card when the frame was rejected due to motion blur or defocus. [CHAR_LIMIT=42]">ضبابي \u2014 ثبت الهاتف</string>
   <string name="dino_game_player_lane_label" translatable="true" description="Track lane badge in AI Dino Run Side-by-Side mode identifying the human player's dinosaur track. [CHAR_LIMIT=16]">أنت</string>
-  <string name="dino_game_score_ai_format" translatable="true" description="Score badge in AI Dino Run showing the AI dinosaur score and hit count, where %1$d is score and %2$d is hit count. [CHAR_LIMIT=24]">AI %1$d</string>
+  <string name="dino_game_score_ai_format" translatable="true" description="Score badge in AI Dino Run showing the AI dinosaur score and hit count, where %1$d is score and %2$d is hit count. [CHAR_LIMIT=24]">الذكاء الاصطناعي %1$d</string>
   <string name="dino_game_score_you_format" translatable="true" description="Score badge in AI Dino Run Side-by-Side mode showing the player score and hit count, where %1$d is score and %2$d is hit count. [CHAR_LIMIT=24]">أنت %1$d</string>
   <string name="dino_game_tap_track_hint" translatable="true" description="Caption on the AI Dino Run track in Tap to Add Obstacles mode telling the user they can tap anywhere on the track or use the buttons below to drop obstacles. [CHAR_LIMIT=95]">اضغط على المسار أو الأزرار أدناه لإسقاط العوائق أمام AI</string>
   <string name="dino_game_spawn_cactus_small" translatable="true" description="Button label in AI Dino Run that spawns a ground cactus obstacle ahead of the dinosaur. [CHAR_LIMIT=20]">+ صبّار</string>
@@ -1644,9 +1644,9 @@
   <string name="decision_lab_add_photo_hint" translatable="true" description="Hint under Not run yet in a Photo Check decision details sheet when no photo is loaded. [CHAR_LIMIT=40]">أضف صورة للتحقق منها</string>
   <string name="model_import_default_display_name" translatable="true" description="Default display name pre-filled in the editable model name field of the import dialog when a model filename cannot be determined from the selected file or URL. [CHAR_LIMIT=40]">النموذج المستورد</string>
   <string name="app_language_title">لغة التطبيق</string>
-  <string name="language_english">English</string>
+  <string name="language_english">الإنجليزية</string>
   <string name="language_arabic">العربية</string>
-  <string name="language_french">Français</string>
+  <string name="language_french">الفرنسية</string>
   <string name="about_local_ai_title">حول Local AI</string>
   <string name="about_local_ai_description">نزّل نماذج ذكاء اصطناعي متوافقة وشغّلها مباشرة على هاتفك. بعد تنزيل النموذج، يمكن تشغيل المحادثات المدعومة محليًا على جهازك.</string>
   <string name="developer_label">المطوّر: محمد</string>

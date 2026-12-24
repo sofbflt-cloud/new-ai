@@ -1550,10 +1550,10 @@
   <string name="dino_game_spawn_bird_low" translatable="true" description="Button label in AI Dino Run that spawns a low-flying drone obstacle at head height ahead of the dinosaur. [CHAR_LIMIT=20]">+ Drone</string>
   <string name="dino_game_control_jump" translatable="true" description="Player control button label in AI Dino Run Side-by-Side mode that makes the player's dinosaur jump; Jump is a verb. [CHAR_LIMIT=16]">SAUT</string>
   <string name="dino_game_control_duck" translatable="true" description="Player control button label in AI Dino Run Side-by-Side mode that makes the player's dinosaur duck under low birds; Duck is a verb. [CHAR_LIMIT=16]">CANARD</string>
-  <string name="dino_game_control_sprint" translatable="true" description="Player control button label in AI Dino Run Side-by-Side mode that makes the player's dinosaur sprint forward; Sprint is a verb. [CHAR_LIMIT=18]">SPRINT</string>
+  <string name="dino_game_control_sprint" translatable="true" description="Player control button label in AI Dino Run Side-by-Side mode that makes the player's dinosaur sprint forward; Sprint is a verb. [CHAR_LIMIT=18]">COURSE</string>
   <string name="dino_game_action_jump" translatable="true" description="Action label for the Jump decision option in AI Dino Run. [CHAR_LIMIT=16]">SAUT</string>
   <string name="dino_game_action_duck" translatable="true" description="Action label for the Duck decision option in AI Dino Run. [CHAR_LIMIT=16]">CANARD</string>
-  <string name="dino_game_action_sprint" translatable="true" description="Action label for the Sprint decision option in AI Dino Run. [CHAR_LIMIT=18]">SPRINT</string>
+  <string name="dino_game_action_sprint" translatable="true" description="Action label for the Sprint decision option in AI Dino Run. [CHAR_LIMIT=18]">SPRINTER</string>
   <string name="dino_game_action_wait" translatable="true" description="Action label for the Wait / keep running decision option in AI Dino Run. [CHAR_LIMIT=16]">ATTENDRE</string>
   <string name="dino_game_ai_decision_header" translatable="true" description="Header title on the live AI decision telemetry card in AI Dino Run. [CHAR_LIMIT=32]">Décision AI en direct</string>
   <string name="dino_game_vision_preview_label" translatable="true" tools:ignore="HardCodedNumber" description="Label next to the miniature 768x192 vision scene preview in AI Dino Run Vision mode explaining the 16x4 ViT patch grid input. [CHAR_LIMIT=70]">768×192 TGA · grille de patches ViT 16×4</string>
@@ -1644,8 +1644,8 @@
   <string name="decision_lab_add_photo_hint" translatable="true" description="Hint under Not run yet in a Photo Check decision details sheet when no photo is loaded. [CHAR_LIMIT=40]">Ajoutez une photo pour la vérifier</string>
   <string name="model_import_default_display_name" translatable="true" description="Default display name pre-filled in the editable model name field of the import dialog when a model filename cannot be determined from the selected file or URL. [CHAR_LIMIT=40]">Modèle importé</string>
   <string name="app_language_title">Langue de l’application</string>
-  <string name="language_english">English</string>
-  <string name="language_arabic">العربية</string>
+  <string name="language_english">Anglais</string>
+  <string name="language_arabic">Arabe</string>
   <string name="language_french">Français</string>
   <string name="about_local_ai_title">À propos de Local AI</string>
   <string name="about_local_ai_description">Téléchargez des modèles d’IA compatibles et exécutez-les directement sur votre téléphone. Une fois téléchargées, les conversations prises en charge peuvent fonctionner localement.</string>
