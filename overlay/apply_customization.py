@@ -3599,7 +3599,7 @@ def polish_chat_bubbles() -> None:
     if "import androidx.compose.foundation.border\n" not in text:
         text = text.replace(
             "import androidx.compose.foundation.background\n",
-            "import androidx.compose.foundation.background\\nimport androidx.compose.foundation.border\\n",
+            "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n",
             1,
         )
 
@@ -3660,7 +3660,7 @@ def polish_chat_bubbles() -> None:
     )
     text = text.replace(
         "top = 6.dp,\n                    bottom = 6.dp,",
-        "top = 8.dp,\\n                    bottom = 8.dp,",
+        "top = 8.dp,\n                    bottom = 8.dp,",
         1,
     )
     write(path, text)
