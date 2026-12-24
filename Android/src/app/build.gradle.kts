@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Base64\n\nimport org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
   alias(libs.plugins.android.application)
@@ -174,7 +174,7 @@ if (!localAiKeyStoreBase64.isNullOrBlank()) {
     ?: error("LOCAL_AI_KEY_PASSWORD is required")
   val localAiStoreFile = layout.buildDirectory.file("local-ai-upload.jks").get().asFile
   localAiStoreFile.parentFile.mkdirs()
-  localAiStoreFile.writeBytes(java.util.Base64.getDecoder().decode(localAiKeyStoreBase64))
+  localAiStoreFile.writeBytes(Base64.getDecoder().decode(localAiKeyStoreBase64))
   android {
     signingConfigs {
       create("localAiUpload") {
