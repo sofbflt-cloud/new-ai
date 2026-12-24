@@ -23,7 +23,7 @@
   <string name="aicore_access_panel_title" translatable="true" description="Informational message indicating that the user does not have access to the model yet. [CHAR_LIMIT=136]">You cannot access this model yet. Please follow the steps and return when complete.</string>
   <string name="aicore_access_panel_button" translatable="true" description="Button label to open a guide on how to get access to AICore. [CHAR_LIMIT=20]">Open guide</string>
   <string name="model_unavailable_status" translatable="true" description="Status label indicating that a model is unavailable on the current device. [CHAR_LIMIT=25]">Unavailable</string>
-  <string name="model_unavailable_speech_services_outdated" translatable="true" description="Message explaining that Speech Services by Google is missing or outdated and must be updated to use the model. [CHAR_LIMIT=140]">Speech Services by Google is missing or outdated. Please update it to use this model.</string>
+  <string name="model_unavailable_speech_services_outdated" translatable="true" description="Message explaining that Speech Services by Google is missing or outdated and must be updated to use the model. [CHAR_LIMIT=140]">Speech services are missing or outdated. Update your speech provider to use this feature.</string>
   <string name="supplementary_notice_aicore_outdated" translatable="true" description="Message in an expanded speech model card in Model Manager when the AICore system app is missing or outdated; AICore is a product name and must not be translated. Shown next to an Update button. [CHAR_LIMIT=140]">AICore is missing or outdated. Please update it to use this model.</string>
   <string name="model_unavailable_generic" translatable="true" description="Generic message explaining that a model is unavailable on the current device. [CHAR_LIMIT=75]">This model is unavailable on this device.</string>
   <string name="model_download_failed_status" translatable="true" description="Status label shown under a model's name when its download failed and no specific error message is available. [CHAR_LIMIT=30]">Download failed</string>
@@ -208,7 +208,7 @@
   <string name="paste_from_clipboard" translatable="true" description="Button label or action text to paste content from the device clipboard. [CHAR_LIMIT=30]">Paste from clipboard</string>
   <string name="pick_from_album" translatable="true" description="Menu option to select an image from the device's photo gallery. [CHAR_LIMIT=24]">Pick from album</string>
   <string name="promo_gemma4_available" translatable="true" description="Promo banner title announcing Gemma 4 availability. [CHAR_LIMIT=30]">Gemma 4: now available</string>
-  <string name="promo_gemma4_description" translatable="true" description="Promotional description text introducing Gemma 4 features and capabilities. [CHAR_LIMIT=160]">Built from the same world-class technology as Gemini 3, Gemma 4 brings frontier intelligence to your mobile and edge devices.</string>
+  <string name="promo_gemma4_description" translatable="true" description="Promotional description text introducing Gemma 4 features and capabilities. [CHAR_LIMIT=160]">Gemma 4 brings capable on-device AI to phones and edge devices.</string>
   <string name="promo_read_more" translatable="true" description="Button label to read more information about a promo banner. [CHAR_LIMIT=12]">Read more</string>
   <string name="preview" translatable="true" description="Label for a preview section, showing how the current edit looks (e.g., brush preview). [CHAR_LIMIT=18]">Preview</string>
   <string name="release_to_send" translatable="true" description="Instruction text telling the user to release the hold button to submit their voice input. [CHAR_LIMIT=28]">Release to send</string>
@@ -253,7 +253,7 @@
   <string name="text_input_placeholder_llm_chat" translatable="true" description="Placeholder hint in the chat message input field (e.g., 'Type prompt...'). [CHAR_LIMIT=30]">Type prompt…</string>
   <string name="tos_dialog_title_app" translatable="true" description="Title of the onboarding Terms of Service dialog. [CHAR_LIMIT=45]">Welcome to Local AI</string>
   <!-- Body text of the Terms of Service dialog. Contains links to Google Terms of Service and Privacy Policy. -->
-  <string name="tos_dialog_body" translatable="true" description="Main legal and privacy text inside the Terms of Service dialog, including links to Google policies. [CHAR_LIMIT=997]">By using this app, you agree to the [Google Terms of Service](https://policies.google.com/terms?hl=en-US).\n\nThis app collects aggregated usage metrics to understand user engagement, such as error messages, app actions, IP inferred approximate location, OS version. This data is processed in accordance with the [Google Privacy Policy](https://policies.google.com/privacy?hl=en-US).\n\nYour use of each model is subject to the applicable model license terms.</string>
+  <string name="tos_dialog_body" translatable="true" description="Main legal and privacy text inside the Terms of Service dialog, including links to Google policies. [CHAR_LIMIT=997]">By using Local AI, you agree to use the app responsibly. Each AI model may have separate license and usage requirements. Optional usage analytics can be managed in Settings.</string>
   <!-- Title of the Gemma Terms of Use dialog. -->
   <string name="tos_dialog_title_gemma" translatable="true" description="Title of the terms dialog specific to using Gemma models. [CHAR_LIMIT=31]">Model usage notice</string>
   <string name="tos_dialog_accept_and_continue_button_label" translatable="true" description="Button label to accept the app terms and proceed. [CHAR_LIMIT=30]">Accept &amp; continue</string>
@@ -1297,9 +1297,9 @@
   <!-- Label indicating statistics on a specific accelerator. %1$s is the accelerator name. -->
   <string name="stats_on_accelerator" translatable="true" description="Label for the section displaying performance statistics on a specific hardware accelerator (e.g., 'Stats on GPU'). [CHAR_LIMIT=22]">Stats on %1$s</string>
   <!-- First part of Gemma 4 introduction text. -->
-  <string name="gemma4_intro_part_1" translatable="true" description="First part of the introductory text on the home screen, preceding a link to the LiteRT community. [CHAR_LIMIT=90]">Discover the power of on-device AI models from the </string>
+  <string name="gemma4_intro_part_1" translatable="true" description="First part of the introductory text on the home screen, preceding a link to the LiteRT community. [CHAR_LIMIT=90]">Discover on-device AI models from the</string>
   <!-- Second part of Gemma 4 introduction text. -->
-  <string name="gemma4_intro_part_2" translatable="true" description="Second part of the introductory text, connecting the LiteRT community link and the Gemma 4 link. [CHAR_LIMIT=40]">, featuring the all-new </string>
+  <string name="gemma4_intro_part_2" translatable="true" description="Second part of the introductory text, connecting the LiteRT community link and the Gemma 4 link. [CHAR_LIMIT=40]">, including</string>
   <string name="gemma4_label" translatable="false">Gemma 4</string>
   <!-- Label for the 'Show 3D spinner during image gen' option in the model configuration dialog. -->
   <string name="config_label_show_3d_spinner" translatable="false">Show 3D spinner during image gen</string>
