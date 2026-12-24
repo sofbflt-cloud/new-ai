@@ -32,6 +32,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate customization script syntax
+        run: python3 -m py_compile overlay/apply_customization.py overlay/translate_android_resources.py
+
       - name: Apply Local AI customization and sync complete source
         run: |
           python3 overlay/apply_customization.py /tmp/local-ai-upstream
@@ -111,7 +114,7 @@ jobs:
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.39-release
+          name: Local-AI-1.0.40-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -121,8 +124,8 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.39
-          name: Local AI v1.0.39
+          tag_name: local-ai-v1.0.40
+          name: Local AI v1.0.40
           body: |
             Local AI Android build.
 

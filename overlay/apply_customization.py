@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.39"
-APP_VERSION_CODE = 74
+APP_VERSION = "1.0.40"
+APP_VERSION_CODE = 75
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -2595,16 +2595,21 @@ def create_brand_assets() -> None:
 
 
 def update_mlkit_ksp_toolchain() -> None:
-    """Use the stable ML Kit schema processor and the current compatible KSP2 release."""
+    """Use the stable ML Kit schema processor and a compatible KSP2 release."""
     path = APP.parent / "gradle" / "libs.versions.toml"
     content = read(path)
-    updates = {
-        r'(?m)^ksp\s*=\s*"2\.3\.6"\s*
+    content = content.replace('ksp = "2.3.6"', 'ksp = "2.3.16"')
+    content = content.replace('mlkitGenaiSchema = "1.0.0-alpha2"', 'mlkitGenaiSchema = "1.0.0"')
+    if 'ksp = "2.3.16"' not in content or 'mlkitGenaiSchema = "1.0.0"' not in content:
+        raise RuntimeError("Stable ML Kit schema/KSP version update failed.")
+    write(path, content)
+
+
+def configure_release_build_memory() -> None:
     """Normalize Gradle properties and remove duplicate heap entries before release builds."""
     path = APP.parent / "gradle.properties"
     if not path.exists():
         raise RuntimeError(f"Gradle properties file is missing: {path}")
-
     properties = {
         "org.gradle.jvmargs": "-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError",
         "org.gradle.parallel": "false",
@@ -2625,11 +2630,11 @@ def update_mlkit_ksp_toolchain() -> None:
                     written.add(key)
                 continue
         output.append(line)
-
     for key, value in properties.items():
         if key not in written:
             output.append(f"{key}={value}")
-    write(path, "\n".join(output).rstrip() + "\n")
+    newline = chr(10)
+    write(path, newline.join(output).rstrip() + newline)
 
 
 
