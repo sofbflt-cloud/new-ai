@@ -2407,6 +2407,32 @@ def fix_startup_flow() -> None:
     write(path, activity)
 
 
+
+def patch_json_fetch_timeout() -> None:
+    """Prevent synchronous HttpURLConnection requests from holding the startup loader forever."""
+    path = APP / "src/main/java/com/mouhamed/localai/common/Utils.kt"
+    text = read(path)
+    old = """    val connection = URL(url).openConnection() as HttpURLConnection
+    connection.requestMethod = "GET"
+    connection.connect()
+"""
+    new = """    val connection = URL(url).openConnection() as HttpURLConnection
+    connection.requestMethod = "GET"
+    // Model-catalog startup must not wait forever on a stalled DNS/TLS/HTTP connection.
+    connection.connectTimeout = 5_000
+    connection.readTimeout = 10_000
+    connection.instanceFollowRedirects = true
+    connection.useCaches = false
+    connection.connect()
+"""
+    if old not in text:
+        if "connection.connectTimeout = 5_000" in text and "connection.readTimeout = 10_000" in text:
+            return
+        raise RuntimeError("Could not locate the shared JSON HTTP connection setup.")
+    text = text.replace(old, new, 1)
+    write(path, text)
+
+
 def patch_model_allowlist_fallback() -> None:
     """Load a packaged model catalog when the versioned network catalog is unavailable."""
     path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelManagerViewModel.kt"
@@ -3283,6 +3309,9 @@ def verify_customization() -> None:
         raise RuntimeError("The supplied Local AI icon was not installed")
     if supplied_icon.read_bytes() != installed_icon.read_bytes():
         raise RuntimeError("The installed launcher icon differs from the supplied original")
+    json_utils = read(APP / "src/main/java/com/mouhamed/localai/common/Utils.kt")
+    if "connection.connectTimeout = 5_000" not in json_utils or "connection.readTimeout = 10_000" not in json_utils:
+        raise RuntimeError("JSON requests are missing finite connect/read timeouts")
     if not (APP / "src/main/res/raw/local_ai_model_allowlist.json").exists():
         raise RuntimeError("Bundled offline model catalog is missing")
     if not (APP / "src/main/res/mipmap-anydpi-v26/ic_launcher.xml").exists():
@@ -3342,6 +3371,7 @@ def main() -> None:
     restore_translation_templates()
     apply_reviewed_locale_fixes()
     brand_home_title()
+    patch_json_fetch_timeout()
     update_settings()
     restyle_settings_ui()
     polish_settings_screen()
