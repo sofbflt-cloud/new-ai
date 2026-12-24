@@ -93,6 +93,10 @@ jobs:
           LOCAL_AI_KEY_PASSWORD: ${{ secrets.LOCAL_AI_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
+          echo 'Runner memory:'
+          free -h
+          echo 'Compiler memory configuration:'
+          grep -E '^(org.gradle.jvmargs|org.gradle.workers.max|kotlin.compiler.execution.strategy|ksp.incremental)=' gradle.properties
           if [ -z "$LOCAL_AI_KEYSTORE_BASE64" ]; then
             echo "::warning::No persistent signing keystore configured. This APK is suitable for a clean install, not a guaranteed in-place update."
           else
@@ -112,7 +116,7 @@ jobs:
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.42-release
+          name: Local-AI-1.0.43-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -122,13 +126,13 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.42
-          name: Local AI v1.0.42
+          tag_name: local-ai-v1.0.43
+          name: Local AI v1.0.43
           body: |
             Local AI Android build.
 
             Includes a new geometric neural-network vector icon, full-screen rounded settings, a calm navy/teal palette, corrected Arabic/French labels with validation, the verified EmbeddingGemma 2 download and model card, and a separate Kotlin daemon with one Gradle worker.
-            The release APK and Android App Bundle use R8 and resource shrinking. A persistent upload keystore is required for Play Console publication and reliable signed updates; without it, the workflow uses the temporary GitHub debug signing key for clean installs only.
+            The release APK and Android App Bundle use R8 and resource shrinking. The build uses a single Gradle heap for Kotlin compilation to avoid the previous Kotlin daemon out-of-memory failure. A persistent upload keystore is required for Play Console publication and reliable signed updates; without it, this is a debug-key-signed build for clean installs only.
           files: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
