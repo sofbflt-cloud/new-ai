@@ -887,6 +887,23 @@ def apply_reviewed_locale_fixes() -> None:
     "decision_lab_question_type_score": "Score"
   }
 }
+    do_not_translate = {
+        "app_name", "app_name_first_part", "app_name_second_part",
+        "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp",
+        "gemma4_label", "videomomentfinder_similarity_score_format", "dino_game_bezel_brand",
+    }
+    base_path = APP / "src/main/res/values/strings.xml"
+    # Upstream currently marks several real UI labels as non-translatable. Remove that
+    # flag for reviewed localized keys so Android actually selects the Arabic/French values.
+    for key in set(translations["ar"]) | set(translations["fr"]):
+        if key in do_not_translate:
+            continue
+        match = re.search(r'<string\\s+name="' + re.escape(key) + r'"[^>]*>', base_xml)
+        if match and 'translatable="false"' in match.group(0):
+            opening = match.group(0).replace(' translatable="false"', "")
+            base_xml = base_xml[:match.start()] + opening + base_xml[match.end():]
+    write(base_path, base_xml)
+
     plural_overrides = {
         "ar": {("model_selection_main_models_selected_short", "one"): "%d رئيسي",
                ("model_selection_main_models_selected_short", "other"): "%d رئيسي"},
