@@ -38,7 +38,7 @@ def write(path: Path, content: str) -> None:
 
 
 def replace_in_text_tree() -> None:
-    allowed = {".kt", ".java", ".xml", ".kts", ".gradle", ".toml", ".properties", ".json"}
+    allowed = {".kt", ".java", ".xml", ".kts", ".gradle", ".toml", ".properties", ".json", ".proto"}
     for path in ROOT.rglob("*"):
         if not path.is_file() or path.suffix.lower() not in allowed:
             continue
@@ -209,6 +209,18 @@ def update_settings() -> None:
     text = re.sub(
         r"\s*// HF Token management\.\s*.*?(?=\s*// Third party licenses\.)",
         "\n",
+        text,
+        flags=re.S,
+    )
+
+    # Remove now-unused local token-entry state; gated downloads still use OAuth when required.
+    text = re.sub(
+        r"  var hfToken by remember \{ mutableStateOf\(modelManagerViewModel\.getTokenStatusAndData\(\)\.data\) \}\n"
+        r"  val dateFormatter = remember \{\n.*?\n  \}\n"
+        r"  var customHfToken by remember \{ mutableStateOf\(\"\"\) \}\n"
+        r"  var isFocused by remember \{ mutableStateOf\(false\) \}\n"
+        r"  val focusRequester = remember \{ FocusRequester\(\) \}\n",
+        "",
         text,
         flags=re.S,
     )
