@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: local-ai-android-build-debug
+  group: local-ai-android-release
   cancel-in-progress: true
 
 jobs:
@@ -79,7 +79,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Local AI APK
+      - name: Build Local AI release APK and App Bundle
         working-directory: Android/src
         env:
           LOCAL_AI_KEYSTORE_BASE64: ${{ secrets.LOCAL_AI_KEYSTORE_BASE64 }}
@@ -93,27 +93,40 @@ jobs:
           else
             echo "Persistent Local AI signing keystore detected."
           fi
-          ./gradlew --no-daemon --stacktrace --console=plain --info assembleDebug
+          ./gradlew --no-daemon --stacktrace --console=plain assembleRelease bundleRelease
 
-      - name: Upload APK artifact
+      - name: Verify release APK and App Bundle
+        working-directory: Android/src
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/37.0.0"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+
+      - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.32-debug
-          path: Android/src/app/build/outputs/apk/debug/app-debug.apk
+          name: Local-AI-1.0.33-release
+          path: |
+            Android/src/app/build/outputs/apk/release/app-release.apk
+            Android/src/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.32
-          name: Local AI v1.0.32
+          tag_name: local-ai-v1.0.33
+          name: Local AI v1.0.33
           body: |
             Local AI Android build.
 
-            Includes the supplied Local AI icon, a unified navy/neutral theme, reduced home-screen effects, batched chat streaming updates, improved default chat instructions, and reviewed Arabic/French translations.
-            A persistent signing keystore must be configured through repository Actions secrets to support in-place updates. Without it, this is a debug-signed clean-install build.
-          files: Android/src/app/build/outputs/apk/debug/app-debug.apk
+            Includes the redesigned Local AI launcher icon, full-screen settings, restrained icon accents, the corrected EmbeddingGemma 2 download URL, and checked Arabic/French resources.
+            The release APK and Android App Bundle use R8 and resource shrinking. A persistent upload keystore is required for Play Console publication and reliable signed updates; without it, the workflow uses the temporary GitHub debug signing key for clean installs only.
+          files: |
+            Android/src/app/build/outputs/apk/release/app-release.apk
+            Android/src/app/build/outputs/bundle/release/app-release.aab
           draft: false
           prerelease: false
           fail_on_unmatched_files: true

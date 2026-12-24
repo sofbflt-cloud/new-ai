@@ -235,6 +235,8 @@ def main() -> None:
         translated, failures = translate_items(pending, target)
         fallback = len(pending) - len(translated)
         print(f"[{target}] translated {len(translated)}/{len(pending)} missing entries; {fallback} retain English fallback.")
+        if failures:
+            raise RuntimeError(f"[{target}] {failures} resources could not be translated; release blocked to prevent English fallbacks.")
 
         output: list[str] = ['<?xml version="1.0" encoding="utf-8"?>', root_open]
         for match in string_matches:
@@ -285,6 +287,8 @@ def main() -> None:
         final_strings, final_plurals, final_arrays = parse_existing(locale_path)
         final_total = len(final_strings) + sum(len(x) for x in final_plurals.values()) + sum(len(x) for x in final_arrays.values())
         print(f"[{target}] locale now contains {final_total} resource entries; base translatable resources: {base_total}.")
+        if final_total < base_total:
+            raise RuntimeError(f"[{target}] locale is incomplete: {final_total}/{base_total} resources.")
 
     print("Arabic and French Android resource generation finished.")
 
