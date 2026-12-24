@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.41"
-APP_VERSION_CODE = 76
+APP_VERSION = "1.0.42"
+APP_VERSION_CODE = 77
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -2622,12 +2622,12 @@ def create_brand_assets() -> None:
 
 
 def update_mlkit_ksp_toolchain() -> None:
-    """Pin compatible ML Kit schema compiler and KSP2 versions."""
+    """Use published ML Kit GenAI schema artifacts with current KSP2."""
     path = APP.parent / "gradle" / "libs.versions.toml"
     content = read(path)
     updates = {
         "ksp": "2.3.16",
-        "mlkitGenaiSchema": "1.0.0",
+        "mlkitGenaiSchema": "1.0.0-alpha2",
     }
     for key, value in updates.items():
         pattern = re.compile(r"(?m)^" + re.escape(key) + r'\s*=\s*"[^"]+"\s*$')
