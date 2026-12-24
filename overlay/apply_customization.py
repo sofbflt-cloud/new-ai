@@ -1755,7 +1755,7 @@ def create_brand_assets() -> None:
         combined.save(folder / "ic_launcher.png", format="PNG", optimize=True)
         combined.save(folder / "ic_launcher_round.png", format="PNG", optimize=True)
         fg.save(folder / "ic_launcher_foreground.png", format="PNG", optimize=True)
-        Image.new("RGBA", (size, size), (0, 0, 0, 255)).save(folder / "ic_launcher_background.png", format="PNG", optimize=True)
+        Image.new("RGBA", (size, size), (12, 26, 49, 255)).save(folder / "ic_launcher_background.png", format="PNG", optimize=True)
         mono.save(folder / "ic_launcher_monochrome.png", format="PNG", optimize=True)
 
     adaptive = """<?xml version="1.0" encoding="utf-8"?>
