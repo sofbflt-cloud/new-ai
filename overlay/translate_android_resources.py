@@ -14,11 +14,11 @@ from xml.sax.saxutils import escape
 
 MARKER_RE = re.compile(r"ZXQITEM(\d{6})QXZ", re.IGNORECASE)
 PROTECT_RE = re.compile(
-    r"<!\[CDATA\[[\s\S]*?\]\]>|&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9A-Fa-f]+);|<[^>]+>|https?://[^\s<>"]+|"
-    r"www\.[^\s<>"]+|%(?:\d+\$)?[sdif]|\\[nrt]|"
-    r"\{\{.*?\}\}|\{[A-Za-z0-9_.-]+\}|\x60[^\x60]*\x60|"
-    r"@[A-Za-z0-9_]{2,}",
+    r'<!\\[CDATA\\[[\\s\\S]*?\\]\\]>|&(?:amp|lt|gt|quot|apos|#\\d+|#x[0-9A-Fa-f]+);|<[^>]+>|https?://[^\\s<>" ]+|',
+    r'www\\.[^\\s<>" ]+|%(?:\\d+\\$)?[sdif]|\\\\[nrt]|',
+    r'\\{\\{.*?\\}\\}|\\{[A-Za-z0-9_.-]+\\}|\\x60[^\\x60]*\\x60|@[A-Za-z0-9_]{2,}',
     re.DOTALL,
+)
 )
 STRING_RE = re.compile(r"(?P<open><string\b[^>]*>)(?P<body>[\s\S]*?)(?P<close></string>)")
 PLURALS_RE = re.compile(r"(?P<open><plurals\b[^>]*>)(?P<body>[\s\S]*?)(?P<close></plurals>)")
