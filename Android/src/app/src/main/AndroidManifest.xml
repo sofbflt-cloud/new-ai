@@ -16,7 +16,7 @@
 -->
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.mouhamed.localai"
+    package="com.google.ai.edge.gallery"
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
@@ -72,7 +72,7 @@
           Instead, just recompose the view.
          -->
         <activity
-            android:name="com.mouhamed.localai.MainActivity"
+            android:name="com.google.ai.edge.gallery.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.Gallery.SplashScreen"
             android:screenOrientation="portrait"
@@ -95,7 +95,18 @@
                 <data android:scheme="com.mouhamed.localai" />
                 <data android:scheme="localai" />
             </intent-filter>
+            
         </activity>
+
+        <!-- Set themes for activities that are used for viewing open source licenses -->
+        <activity
+            android:name="com.google.android.gms.oss.licenses.OssLicensesMenuActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Gallery.OssLicenses" />
+        <activity
+            android:name="com.google.android.gms.oss.licenses.OssLicensesActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Gallery.OssLicenses" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -137,11 +148,11 @@
         </service>
 
         <receiver
-            android:name="com.mouhamed.localai.notifications.NotificationReceiver"
+            android:name="com.google.ai.edge.gallery.notifications.NotificationReceiver"
             android:exported="false" />
 
         <receiver
-            android:name="com.mouhamed.localai.notifications.BootReceiver"
+            android:name="com.google.ai.edge.gallery.notifications.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -154,13 +165,13 @@
         <!-- Activity launched onto the glasses' projected display to receive touchpad gestures for
              XR Language Teacher. -->
         <activity
-            android:name="com.mouhamed.localai.customtasks.xrlanguageteacher.xr.GlassesTapActivity"
+            android:name="com.google.ai.edge.gallery.customtasks.xrlanguageteacher.xr.GlassesTapActivity"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTop"
             android:requiredDisplayCategory="android.hardware.display.category.XR_PROJECTED"
-            android:taskAffinity="com.mouhamed.localai.glasses"
+            android:taskAffinity="com.google.ai.edge.gallery.glasses"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
         <uses-native-library android:name="libvndksupport.so" android:required="false"/>
         <uses-native-library android:name="libOpenCL.so" android:required="false"/>

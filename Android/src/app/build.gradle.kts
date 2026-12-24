@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-import java.util.Base64
-
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -26,26 +24,26 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.protobuf)
   alias(libs.plugins.hilt.application)
-  
+  alias(libs.plugins.oss.licenses)
   alias(libs.plugins.ksp)
 }
 
 android {
-  namespace = "com.mouhamed.localai"
+  namespace = "com.google.ai.edge.gallery"
   compileSdk { this.version = release(37) { minorApiLevel = 1 } }
 
   defaultConfig {
     applicationId = "com.mouhamed.localai"
     minSdk = 31
     targetSdk = 37
-    versionCode = 75
-    versionName = "1.0.40"
+    versionCode = 87
+    versionName = "1.0.52"
 
     // Needed for HuggingFace auth workflows.
     // Use the scheme of the "Redirect URLs" in HuggingFace app.
     manifestPlaceholders["appAuthRedirectScheme"] =
         "com.mouhamed.localai"
-    manifestPlaceholders["applicationName"] = "com.mouhamed.localai.LocalAiApplication"
+    manifestPlaceholders["applicationName"] = "com.google.ai.edge.gallery.GalleryApplication"
     manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
 
     buildConfigField("String", "FEEDBACK_API_KEY", "\"\"")
@@ -55,8 +53,7 @@ android {
 
   buildTypes {
     release {
-      isMinifyEnabled = true
-      isShrinkResources = true
+      isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("debug")
     }
@@ -111,7 +108,7 @@ dependencies {
   implementation(libs.protobuf.kotlin.lite)
   implementation(libs.hilt.android)
   implementation(libs.hilt.navigation.compose)
-  
+  implementation(libs.play.services.oss.licenses)
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.analytics)
   implementation(libs.firebase.messaging)
@@ -161,38 +158,6 @@ protobuf {
       task.builtins {
         create("java") { option("lite") }
         create("kotlin") { option("lite") }
-      }
-    }
-  }
-}
-
-// Optional persistent signing key supplied through GitHub Actions secrets.
-val localAiKeyStoreBase64 = System.getenv("LOCAL_AI_KEYSTORE_BASE64")
-if (!localAiKeyStoreBase64.isNullOrBlank()) {
-  val localAiStorePassword = System.getenv("LOCAL_AI_KEYSTORE_PASSWORD")
-    ?: error("LOCAL_AI_KEYSTORE_PASSWORD is required")
-  val localAiKeyAlias = System.getenv("LOCAL_AI_KEY_ALIAS")
-    ?: error("LOCAL_AI_KEY_ALIAS is required")
-  val localAiKeyPassword = System.getenv("LOCAL_AI_KEY_PASSWORD")
-    ?: error("LOCAL_AI_KEY_PASSWORD is required")
-  val localAiStoreFile = layout.buildDirectory.file("local-ai-upload.jks").get().asFile
-  localAiStoreFile.parentFile.mkdirs()
-  localAiStoreFile.writeBytes(Base64.getDecoder().decode(localAiKeyStoreBase64))
-  android {
-    signingConfigs {
-      create("localAiUpload") {
-        storeFile = localAiStoreFile
-        storePassword = localAiStorePassword
-        keyAlias = localAiKeyAlias
-        keyPassword = localAiKeyPassword
-      }
-    }
-    buildTypes {
-      getByName("debug") {
-        signingConfig = signingConfigs.getByName("localAiUpload")
-      }
-      getByName("release") {
-        signingConfig = signingConfigs.getByName("localAiUpload")
       }
     }
   }

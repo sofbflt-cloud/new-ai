@@ -44,6 +44,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Local AI"
+rootProject.name = "AI Edge Gallery"
 
 include(":app")

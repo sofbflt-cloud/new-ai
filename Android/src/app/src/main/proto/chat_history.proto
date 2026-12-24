@@ -15,11 +15,11 @@
 
 syntax = "proto3";
 
-package com.mouhamed.localai.proto;
+package com.google.ai.edge.gallery.proto;
 
 import "ar_translator.proto";
 
-option java_package = "com.mouhamed.localai.proto";
+option java_package = "com.google.ai.edge.gallery.proto";
 option java_outer_classname = "ChatHistory";
 option java_multiple_files = true;
 

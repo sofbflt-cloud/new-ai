@@ -19,9 +19,11 @@
   <style name="Theme.Gallery" parent="android:Theme.Material.Light.NoActionBar" />
   <style name="Theme.Gallery.SplashScreen" parent="Theme.SplashScreen">
       <!-- Need to match surfaceLight in Colors.kt -->
-      <item name="windowSplashScreenBackground">#FF0C1A31</item>
-      <item name="windowSplashScreenAnimatedIcon">@drawable/ic_local_ai_foreground</item>
+      <item name="windowSplashScreenBackground">#FFFFFFFF</item>
+      <item name="windowSplashScreenAnimatedIcon">@drawable/local_ai_icon</item>
       <item name="postSplashScreenTheme">@style/Theme.Gallery</item>
   </style>
-  
+  <style name="Theme.Gallery.OssLicenses" parent="Theme.AppCompat.Light.DarkActionBar">
+      <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
+  </style>
 </resources>

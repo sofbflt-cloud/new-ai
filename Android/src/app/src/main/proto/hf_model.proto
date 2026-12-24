@@ -15,10 +15,10 @@ limitations under the License.
 
 syntax = "proto3";
 
-package com.mouhamed.localai.proto;
+package com.google.ai.edge.gallery.proto;
 
 option java_multiple_files = true;
-option java_package = "com.mouhamed.localai.proto";
+option java_package = "com.google.ai.edge.gallery.proto";
 
 message HfSiblingProto {
   string rfilename = 1;
