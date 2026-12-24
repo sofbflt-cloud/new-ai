@@ -3042,9 +3042,9 @@ def write_png(path: Path, size: int, mode: str) -> None:
             segment(a, b, width, color)
 
     if mode != "background":
-        polyline([(67, 31), (24, 54), (67, 77)], 8.4, navy)
-        polyline([(41, 31), (84, 54), (41, 77)], 8.4, navy)
-        polyline([(65, 18), (43, 90)], 9.4, blue)
+        polyline([(73, 30), (20, 54), (73, 78)], 8.4, navy)
+        polyline([(35, 30), (88, 54), (35, 78)], 8.4, navy)
+        polyline([(64, 17), (44, 91)], 9.4, blue
 
     out = bytearray()
     for y in range(size):
@@ -3071,9 +3071,9 @@ def create_brand_assets() -> None:
     res = APP / "src/main/res"
     drawable = res / "drawable"
     paths = [
-        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M67,31 L24,54 L67,77" />',
-        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M41,31 L84,54 L41,77" />',
-        '<path android:fillColor="#00000000" android:strokeColor="#0053FF" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M65,18 L43,90" />',
+        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M73,30 L20,54 L73,78" />',
+        '<path android:fillColor="#00000000" android:strokeColor="#051635" android:strokeWidth="8.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M35,30 L88,54 L35,78" />',
+        '<path android:fillColor="#00000000" android:strokeColor="#0053FF" android:strokeWidth="9.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M64,17 L44,91" />',
     ]
     vector_header = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
