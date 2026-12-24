@@ -94,6 +94,229 @@ def set_xml_string(xml: str, key: str, value: str) -> str:
     return updated
 
 
+
+APP_LANGUAGE_SOURCE = """/*
+ * Copyright 2026 Local AI contributors.
+ * Licensed under the Apache License, Version 2.0.
+ */
+package com.mouhamed.localai
+
+import android.content.Context
+import android.content.res.Configuration
+import java.util.Locale
+
+/** Persists app language without changing the device language. */
+object AppLanguage {
+  private const val PREFS = "local_ai_preferences"
+  private const val KEY_LANGUAGE = "app_language"
+
+  fun current(context: Context): String {
+    val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getString(KEY_LANGUAGE, null)
+    if (!saved.isNullOrBlank()) return saved
+    return when (Locale.getDefault().language) {
+      "ar" -> "ar"
+      "fr" -> "fr"
+      else -> "en"
+    }
+  }
+
+  fun set(context: Context, languageTag: String) {
+    require(languageTag in setOf("en", "ar", "fr")) { "Unsupported language: $languageTag" }
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .edit()
+      .putString(KEY_LANGUAGE, languageTag)
+      .apply()
+  }
+
+  fun wrap(context: Context): Context {
+    val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getString(KEY_LANGUAGE, null)
+    if (saved.isNullOrBlank()) return context
+    val locale = Locale.forLanguageTag(saved)
+    Locale.setDefault(locale)
+    val configuration = Configuration(context.resources.configuration)
+    configuration.setLocale(locale)
+    configuration.setLayoutDirection(locale)
+    return context.createConfigurationContext(configuration)
+  }
+}
+"""
+
+
+def update_language_resources() -> None:
+    base_path = APP / "src/main/res/values/strings.xml"
+    base_xml = read(base_path)
+    additions = {
+        "app_language_title": "App language",
+        "language_english": "English",
+        "language_arabic": "العربية",
+        "language_french": "Français",
+        "about_local_ai_title": "About Local AI",
+        "about_local_ai_description": "Download compatible AI models and run them directly on your phone. After a model is downloaded, supported conversations can run locally on your device.",
+        "developer_label": "Developer: Muhammad",
+        "telegram_contact": "Contact the developer on Telegram",
+        "telegram_channel": "Developer's Telegram channel",
+        "home_intro_text": "Download a compatible AI model once, then chat and explore its capabilities directly on your phone. Supported models can run offline after download.",
+    }
+    for key, value in additions.items():
+        if re.search(r'<string\s+name="' + re.escape(key) + r'"', base_xml):
+            base_xml = set_xml_string(base_xml, key, value)
+        else:
+            base_xml = base_xml.replace(
+                "</resources>",
+                f'  <string name="{key}">{value}</string>\n</resources>',
+            )
+    write(base_path, base_xml)
+
+    translations = {
+        "ar": {
+            "app_language_title": "لغة التطبيق",
+            "language_english": "English",
+            "language_arabic": "العربية",
+            "language_french": "Français",
+            "about_local_ai_title": "حول Local AI",
+            "about_local_ai_description": "نزّل نماذج ذكاء اصطناعي متوافقة وشغّلها مباشرة على هاتفك. بعد تنزيل النموذج، يمكن تشغيل المحادثات المدعومة محليًا على جهازك.",
+            "developer_label": "المطوّر: محمد",
+            "telegram_contact": "التواصل مع المطوّر عبر تيليجرام",
+            "telegram_channel": "قناة المطوّر على تيليجرام",
+            "home_intro_text": "نزّل نموذج ذكاء اصطناعي متوافقًا مرة واحدة، ثم تحدث واستكشف إمكاناته مباشرة على هاتفك. تعمل النماذج المدعومة دون اتصال بعد تنزيلها.",
+            "drawer_settings_label": "الإعدادات",
+            "theme_title": "المظهر",
+            "theme_auto": "تلقائي",
+            "theme_light": "فاتح",
+            "theme_dark": "داكن",
+            "asr_engine_title": "محرك التعرّف على الكلام",
+            "asr_engine_system_default": "إعداد النظام الافتراضي",
+            "asr_engine_mlkit_basic": "التعرّف الأساسي",
+            "asr_engine_mlkit_advanced": "التعرّف المتقدم",
+            "asr_engine_speech_processor": "معالج الكلام",
+            "model_unavailable_status": "غير متاح",
+            "settings_dialog_firebase_analytics_title": "تشخيص الاستخدام",
+            "settings_dialog_firebase_analytics_description": "مشاركة بيانات استخدام مجهولة للمساعدة في تحسين Local AI.",
+            "close": "إغلاق",
+            "cancel": "إلغاء",
+            "download": "تنزيل",
+            "delete": "حذف",
+            "search": "بحث",
+            "retry": "إعادة المحاولة",
+            "back": "رجوع",
+            "next": "التالي",
+            "loading": "جارٍ التحميل",
+            "model_download_failed_status": "فشل التنزيل",
+            "model_download_error_no_internet": "لا يوجد اتصال بالإنترنت",
+            "model_download_error_connection_lost": "انقطع الاتصال",
+            "model_download_error_timed_out": "انتهت مهلة الاتصال",
+            "model_download_error_not_enough_storage": "مساحة التخزين غير كافية",
+        },
+        "fr": {
+            "app_language_title": "Langue de l’application",
+            "language_english": "English",
+            "language_arabic": "العربية",
+            "language_french": "Français",
+            "about_local_ai_title": "À propos de Local AI",
+            "about_local_ai_description": "Téléchargez des modèles d’IA compatibles et exécutez-les directement sur votre téléphone. Une fois téléchargées, les conversations prises en charge peuvent fonctionner localement.",
+            "developer_label": "Développeur : Muhammad",
+            "telegram_contact": "Contacter le développeur sur Telegram",
+            "telegram_channel": "Chaîne Telegram du développeur",
+            "home_intro_text": "Téléchargez un modèle d’IA compatible, puis discutez et découvrez ses capacités directement sur votre téléphone. Les modèles compatibles fonctionnent hors ligne après le téléchargement.",
+            "drawer_settings_label": "Paramètres",
+            "theme_title": "Apparence",
+            "theme_auto": "Automatique",
+            "theme_light": "Clair",
+            "theme_dark": "Sombre",
+            "asr_engine_title": "Moteur de reconnaissance vocale",
+            "asr_engine_system_default": "Paramètre système",
+            "asr_engine_mlkit_basic": "Reconnaissance de base",
+            "asr_engine_mlkit_advanced": "Reconnaissance avancée",
+            "asr_engine_speech_processor": "Traitement vocal",
+            "model_unavailable_status": "Indisponible",
+            "settings_dialog_firebase_analytics_title": "Diagnostic d’utilisation",
+            "settings_dialog_firebase_analytics_description": "Partager des données d’utilisation anonymes pour améliorer Local AI.",
+            "close": "Fermer",
+            "cancel": "Annuler",
+            "download": "Télécharger",
+            "delete": "Supprimer",
+            "search": "Rechercher",
+            "retry": "Réessayer",
+            "back": "Retour",
+            "next": "Suivant",
+            "loading": "Chargement",
+            "model_download_failed_status": "Échec du téléchargement",
+            "model_download_error_no_internet": "Pas de connexion Internet",
+            "model_download_error_connection_lost": "Connexion perdue",
+            "model_download_error_timed_out": "Délai de connexion dépassé",
+            "model_download_error_not_enough_storage": "Espace de stockage insuffisant",
+        },
+    }
+    existing_keys = set(re.findall(r'<string\s+name="([^"]+)"', base_xml))
+    for locale, entries in translations.items():
+        resource_dir = APP / f"src/main/res/values-{locale}"
+        resource_dir.mkdir(parents=True, exist_ok=True)
+        lines = ['<?xml version="1.0" encoding="utf-8"?>', '<resources>']
+        for key, value in entries.items():
+            if key in existing_keys:
+                lines.append(f'  <string name="{key}">{value}</string>')
+        lines.append('</resources>')
+        write(resource_dir / "strings.xml", "\n".join(lines) + "\n")
+
+
+def update_model_list_links() -> None:
+    path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelList.kt"
+    text = read(path)
+    start = text.find("      // Urls.")
+    end = text.find("      // Models available.", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("Model documentation/example link section was not found")
+    text = text[:start] + text[end:]
+    write(path, text)
+
+
+def update_typography() -> None:
+    path = APP / "src/main/java/com/mouhamed/localai/ui/theme/Type.kt"
+    text = read(path)
+    start = text.find("val AppTypography =")
+    end = text.find("\nval titleMediumNarrow =", start)
+    if start < 0 or end < 0:
+        raise RuntimeError("AppTypography block was not found")
+    block = text[start:end]
+    block = re.sub(
+        r"copy\(fontFamily = appFontFamily\)",
+        "copy(fontFamily = appFontFamily, fontWeight = FontWeight.SemiBold)",
+        block,
+    )
+    block = block.replace("fontWeight = FontWeight.Medium,", "fontWeight = FontWeight.Bold,")
+    text = text[:start] + block + text[end:]
+    text = text.replace(
+        "baseline.bodyMedium.copy(fontFamily = appFontFamily, fontWeight = FontWeight.Medium)",
+        "baseline.bodyMedium.copy(fontFamily = appFontFamily, fontWeight = FontWeight.SemiBold)",
+    )
+    write(path, text)
+
+
+def update_locale_support() -> None:
+    write(APP / "src/main/java/com/mouhamed/localai/AppLanguage.kt", APP_LANGUAGE_SOURCE)
+    path = APP / "src/main/java/com/mouhamed/localai/MainActivity.kt"
+    text = read(path)
+    if "import android.content.Context\n" not in text:
+        text = text.replace(
+            "import android.animation.ObjectAnimator\n",
+            "import android.animation.ObjectAnimator\nimport android.content.Context\n",
+        )
+    marker = "class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {\n"
+    if marker not in text:
+        raise RuntimeError("MainActivity declaration was not found")
+    if "AppLanguage.wrap(newBase)" not in text:
+        text = text.replace(
+            marker,
+            marker + "\n  override fun attachBaseContext(newBase: Context) {\n"
+            "    super.attachBaseContext(AppLanguage.wrap(newBase))\n"
+            "  }\n",
+        )
+    write(path, text)
+
+
+
 def update_strings() -> None:
     path = APP / "src/main/res/values/strings.xml"
     xml = read(path)
@@ -623,8 +846,12 @@ def main() -> None:
     replace_in_text_tree()
     move_java_package_roots()
     update_strings()
+    update_language_resources()
     update_home()
     update_settings()
+    update_model_list_links()
+    update_typography()
+    update_locale_support()
     update_gemma_notice()
     update_manifest_and_gradle()
     create_brand_assets()
