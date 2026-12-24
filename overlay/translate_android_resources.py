@@ -210,7 +210,7 @@ def main() -> None:
         pending: list[dict] = []
         for match in string_matches:
             key = extract_name(match.group("open"))
-            if key and not is_untranslatable(match.group("open")) and key not in old_strings:
+            if key and not is_untranslatable(match.group("open")) and (key not in old_strings or old_strings[key] == match.group("body")):
                 pending.append({"id": f"s:{key}", "body": match.group("body")})
         for match in plural_matches:
             key = extract_name(match.group("open"))
@@ -220,7 +220,7 @@ def main() -> None:
             for index, item in enumerate(ITEM_RE.finditer(match.group("body"))):
                 quantity = QUANTITY_RE.search(item.group("open"))
                 q = quantity.group(1) if quantity else str(index)
-                if q not in known:
+                if q not in known or known[q] == item.group("body"):
                     pending.append({"id": f"p:{key}:{q}", "body": item.group("body")})
         for match in array_matches:
             key = extract_name(match.group("open"))
@@ -228,7 +228,7 @@ def main() -> None:
                 continue
             known = old_arrays.get(key, [])
             for index, item in enumerate(ITEM_RE.finditer(match.group("body"))):
-                if index >= len(known):
+                if index >= len(known) or known[index] == item.group("body"):
                     pending.append({"id": f"a:{key}:{index}", "body": item.group("body")})
 
         print(f"[{target}] {len(old_strings)} existing strings retained; {len(pending)} resources need translation.")
@@ -243,7 +243,7 @@ def main() -> None:
             if is_untranslatable(opening):
                 continue
             value = old_strings.get(key)
-            if value is None:
+            if value is None or value == body:
                 value = translated.get(f"s:{key}", body)
             value = escape_android_apostrophes(value)
             output.append(f"  {opening}{value}{match.group('close')}")
@@ -258,7 +258,7 @@ def main() -> None:
                 quantity = QUANTITY_RE.search(item.group("open"))
                 q = quantity.group(1) if quantity else str(index)
                 value = known.get(q)
-                if value is None:
+                if value is None or value == item.group("body"):
                     value = translated.get(f"p:{key}:{q}", item.group("body"))
                 value = escape_android_apostrophes(value)
                 output.append(f"    {item.group('open')}{value}{item.group('close')}")
@@ -271,7 +271,9 @@ def main() -> None:
             output.append(f"  {opening}")
             known = old_arrays.get(key, [])
             for index, item in enumerate(ITEM_RE.finditer(body)):
-                value = known[index] if index < len(known) else translated.get(f"a:{key}:{index}", item.group("body"))
+                value = known[index] if index < len(known) else None
+                if value is None or value == item.group("body"):
+                    value = translated.get(f"a:{key}:{index}", item.group("body"))
                 value = escape_android_apostrophes(value)
                 output.append(f"    {item.group('open')}{value}{item.group('close')}")
             output.append(match.group("close"))

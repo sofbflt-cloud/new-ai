@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.30"
-APP_VERSION_CODE = 65
+APP_VERSION = "1.0.31"
+APP_VERSION_CODE = 66
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -1453,7 +1453,7 @@ def create_build_notes() -> None:
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.30
+- Version: 1.0.31
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
