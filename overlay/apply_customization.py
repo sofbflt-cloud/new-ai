@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.35"
-APP_VERSION_CODE = 70
+APP_VERSION = "1.0.36"
+APP_VERSION_CODE = 71
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -996,6 +996,27 @@ def apply_reviewed_locale_fixes() -> None:
         "dino_game_input_vision_short": "Visuel",
         "decision_lab_question_options_label": "Choix",
     })
+    translations["ar"].update({
+        "resume_download": "استئناف التنزيل",
+        "cd_resume_download": "استئناف تنزيل النموذج",
+        "mobile_actions_challenge_instructions_title": "تعليمات التحدي",
+        "live_metrics_ram": "الذاكرة",
+        "smartalbum_pause": "إيقاف مؤقت",
+        "tts_pause": "إيقاف مؤقت",
+    })
+    translations["fr"].update({
+        "resume_download": "Reprendre",
+        "cd_resume_download": "Reprendre le téléchargement",
+        "mobile_actions_challenge_instructions_title": "Instructions du défi",
+        "category_llm": "Modèles de langage",
+        "description_required": "Description requise",
+        "secret": "Clé secrète",
+        "test": "Tester",
+        "smartalbum_pause": "Mettre en pause",
+        "smartalbum_pause_camera": "Suspendre la caméra",
+        "tts_pause": "Mettre en pause",
+        "live_metrics_ram": "Mémoire RAM",
+    })
     do_not_translate = {
         "app_name", "app_name_first_part", "app_name_second_part",
         "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp",
@@ -1103,6 +1124,12 @@ def validate_locale_resources() -> None:
                 raise RuntimeError(f"{locale}: placeholder mismatch in string {key}: {expected} != {actual}")
             if not translated_text.strip():
                 raise RuntimeError(f"{locale}: empty translation for {key}")
+        suspicious_values = {":", "CV"}
+        for key, node in strings.items():
+            value = "".join(node.itertext()).strip()
+            if value in suspicious_values:
+                raise RuntimeError(f"{locale}: suspicious translation in {key}: {value!r}")
+
         for key, base_node in base_plurals.items():
             originals = {item.attrib.get("quantity"): item for item in base_node.findall("item")}
             localized = {item.attrib.get("quantity"): item for item in plurals[key].findall("item")}
@@ -1847,18 +1874,18 @@ def polish_settings_screen() -> None:
         raise RuntimeError("Full-screen settings container marker was not found.")
     text = text.replace(outer, "Modifier.fillMaxSize().padding(8.dp).clickable(", 1)
     # Keep all four corners rounded for a balanced full-window settings page.
-    text = text.replace("Color(0xFF527CB8)", "Color(0xFF365B83)")
-    text = text.replace("Color(0xFFEAF1FA)", "Color(0xFFEAF1F6)")
-    text = text.replace("Color(0xFFD7E2F1)", "Color(0xFFD6E0EA)")
-    text = text.replace("Color(0xFF7664A8)", "Color(0xFF365B83)")
+    text = text.replace("Color(0xFF527CB8)", "Color(0xFF0C1A31)")
+    text = text.replace("Color(0xFFEAF1FA)", "MaterialTheme.colorScheme.primaryContainer")
+    text = text.replace("Color(0xFFD7E2F1)", "MaterialTheme.colorScheme.outlineVariant")
+    text = text.replace("Color(0xFF7664A8)", "Color(0xFF0C1A31)")
     text = text.replace(
-        "icon = Icons.Rounded.Info,\n                accent = Color(0xFF365B83),\n                iconBackground = Color(0xFFEAF1F6),",
-        "icon = Icons.Rounded.Info,\n                accent = Color(0xFFAD8135),\n                iconBackground = Color(0xFFF6F0E4),",
+        "icon = Icons.Rounded.Info,\n                accent = Color(0xFF0C1A31),\n                iconBackground = MaterialTheme.colorScheme.primaryContainer,",
+        "icon = Icons.Rounded.Info,\n                accent = Color(0xFF4D807A),\n                iconBackground = MaterialTheme.colorScheme.primaryContainer,",
         1,
     )
     text = text.replace(
         "Box(modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape).padding(10.dp))",
-        "Box(modifier = Modifier.background(Color(0xFFEAF3F1), CircleShape).padding(10.dp))",
+        "Box(modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, CircleShape).padding(10.dp))",
         1,
     )
     text = text.replace(
@@ -1866,12 +1893,12 @@ def polish_settings_screen() -> None:
         "Icon(Icons.Rounded.Analytics, contentDescription = null, tint = Color(0xFF4D807A))",
         1,
     )
-    text = text.replace("Color(0xFFF0EDF8)", "Color(0xFFEAF1F6)")
+    text = text.replace("Color(0xFFF0EDF8)", "MaterialTheme.colorScheme.primaryContainer")
     text = text.replace("Color(0xFF258F88)", "Color(0xFF4D807A)")
     text = text.replace("Color(0xFF248A9B)", "Color(0xFF4D807A)")
-    text = text.replace("Color(0xFFE8F5F2)", "Color(0xFFEAF3F1)")
-    text = text.replace("Color(0xFFEAF5F7)", "Color(0xFFEAF3F1)")
-    text = text.replace("Color(0xFFD2EAE5)", "Color(0xFFD7E9E5)")
+    text = text.replace("Color(0xFFE8F5F2)", "MaterialTheme.colorScheme.primaryContainer")
+    text = text.replace("Color(0xFFEAF5F7)", "MaterialTheme.colorScheme.primaryContainer")
+    text = text.replace("Color(0xFFD2EAE5)", "MaterialTheme.colorScheme.outlineVariant")
     write(path, text)
 
 
@@ -1994,14 +2021,9 @@ def unify_brand_palette() -> None:
     appTitleGradientColors = listOf(primaryLight, primaryLight),
     tabHeaderBgColor = primaryLight,
     taskCardBgColor = surfaceContainerLowestLight,
-    taskBgColors = listOf(Color(0xFFEAF1FA), Color(0xFFE8F5F2), Color(0xFFFFF4E2), Color(0xFFF0EDF8)),
-    taskBgGradientColors = listOf(
-      listOf(Color(0xFF527CB8), Color(0xFF3D6FA8)),
-      listOf(Color(0xFF258F88), Color(0xFF207D78)),
-      listOf(Color(0xFFB77B2C), Color(0xFF99631F)),
-      listOf(Color(0xFF7664A8), Color(0xFF62528F)),
-    ),
-    taskIconColors = listOf(Color(0xFF527CB8), Color(0xFF258F88), Color(0xFFB77B2C), Color(0xFF7664A8)),
+    taskBgColors = List(4) { surfaceContainerLowLight },
+    taskBgGradientColors = List(4) { listOf(primaryLight, primaryLight) },
+    taskIconColors = List(4) { Color(0xFF4D807A) },
     taskIconShapeBgColor = Color.White,
     homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
     userBubbleBgColor = primaryContainerLight,
@@ -2034,14 +2056,9 @@ def unify_brand_palette() -> None:
     appTitleGradientColors = listOf(primaryDark, primaryDark),
     tabHeaderBgColor = primaryDark,
     taskCardBgColor = surfaceContainerHighDark,
-    taskBgColors = listOf(Color(0xFF1A2A41), Color(0xFF142D2D), Color(0xFF302719), Color(0xFF29233A)),
-    taskBgGradientColors = listOf(
-      listOf(Color(0xFF7097C7), Color(0xFF527CB8)),
-      listOf(Color(0xFF5AB8B0), Color(0xFF258F88)),
-      listOf(Color(0xFFD6AE6C), Color(0xFFB77B2C)),
-      listOf(Color(0xFFAA9ACF), Color(0xFF7664A8)),
-    ),
-    taskIconColors = listOf(Color(0xFF8AB0DF), Color(0xFF6DC8BF), Color(0xFFE5C18C), Color(0xFFB4A5D8)),
+    taskBgColors = List(4) { surfaceContainerDark },
+    taskBgGradientColors = List(4) { listOf(primaryDark, primaryDark) },
+    taskIconColors = List(4) { Color(0xFF7FB9B0) },
     taskIconShapeBgColor = Color(0xFF1B2B42),
     homeBottomGradient = listOf(Color.Transparent, Color.Transparent),
     userBubbleBgColor = primaryContainerDark,
@@ -2726,7 +2743,7 @@ def create_build_notes() -> None:
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.35
+- Version: 1.0.36
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
