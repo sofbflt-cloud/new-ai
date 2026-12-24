@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.33"
-APP_VERSION_CODE = 68
+APP_VERSION = "1.0.34"
+APP_VERSION_CODE = 69
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -887,6 +887,32 @@ def apply_reviewed_locale_fixes() -> None:
     "decision_lab_question_type_score": "Score"
   }
 }
+    translations["ar"].update({
+        "cd_task_card": "مهمة %1$s تضم %2$d نموذجًا",
+        "videomomentfinder_config_seconds_value": "%1$d ث",
+        "tts_speed_value": "%1$s×",
+        "live_metrics_decode_speed_format": "%1$.1f رمز/ث",
+        "live_metrics_speed_empty": "-- رمز/ث",
+        "dino_game_obstacle_badge_cactus": "صبار",
+        "dino_game_obstacle_badge_cluster": "مجموعة",
+        "dino_game_obstacle_badge_drone": "مسيّرة",
+        "dino_game_control_jump": "قفز",
+        "dino_game_control_duck": "انحناء",
+        "dino_game_control_sprint": "اندفاع",
+        "dino_game_action_jump": "اقفز",
+        "dino_game_action_duck": "انحنِ",
+        "dino_game_action_sprint": "انطلق",
+    })
+    translations["fr"].update({
+        "config_dialog_title": "Paramètres",
+        "mobile_actions_challenge_title": "Défi de réglage fin %s",
+        "live_metrics_tokens_gen_format": "%1$d générés",
+        "live_metrics_tokens_total_format": "%1$d au total",
+        "live_metrics_ram_percent_format": "%1$.0f%% de RAM",
+        "dino_game_hits_cd": "%1$d coups",
+        "dino_game_spawn_bird_low": "+ Drone",
+        "dino_game_spawn_cactus_small": "+ Cactus",
+    })
     do_not_translate = {
         "app_name", "app_name_first_part", "app_name_second_part",
         "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp",
@@ -925,7 +951,17 @@ def validate_locale_resources() -> None:
     """Fail a release if locales omit resources or change Android formatting placeholders."""
     import xml.etree.ElementTree as ET
     base_root = ET.parse(APP / "src/main/res/values/strings.xml").getroot()
-    base_strings = {node.attrib.get("name"): node for node in base_root.findall("string")}
+    intentionally_unlocalized = {
+        "app_name", "app_name_first_part", "app_name_second_part",
+        "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp",
+        "gemma4_label", "videomomentfinder_similarity_score_format", "dino_game_bezel_brand",
+    }
+    base_strings = {
+        node.attrib.get("name"): node
+        for node in base_root.findall("string")
+        if node.attrib.get("translatable", "true") != "false"
+        and node.attrib.get("name") not in intentionally_unlocalized
+    }
     base_plurals = {node.attrib.get("name"): node for node in base_root.findall("plurals")}
     base_arrays = {node.attrib.get("name"): node for node in base_root.findall("string-array")}
     placeholder_re = re.compile(r"%(?:[0-9]+\$)?[sdif]")
@@ -1686,6 +1722,32 @@ private fun SettingsSectionHeading(
     write(path, text)
 
 
+def polish_settings_screen() -> None:
+    """Make settings a full-window page with a restrained navy/teal icon system."""
+    path = APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt"
+    text = read(path)
+    outer = "Modifier.fillMaxSize().padding(10.dp).clickable("
+    if outer not in text:
+        raise RuntimeError("Full-screen settings container marker was not found.")
+    text = text.replace(outer, "Modifier.fillMaxSize().clickable(", 1)
+    text = text.replace(
+        "shape = RoundedCornerShape(28.dp),",
+        "shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp),",
+        1,
+    )
+    text = text.replace("Color(0xFF527CB8)", "Color(0xFF365B83)")
+    text = text.replace("Color(0xFFEAF1FA)", "Color(0xFFEAF1F6)")
+    text = text.replace("Color(0xFFD7E2F1)", "Color(0xFFD6E0EA)")
+    text = text.replace("Color(0xFF7664A8)", "Color(0xFF365B83)")
+    text = text.replace("Color(0xFFF0EDF8)", "Color(0xFFEAF1F6)")
+    text = text.replace("Color(0xFF258F88)", "Color(0xFF4D807A)")
+    text = text.replace("Color(0xFF248A9B)", "Color(0xFF4D807A)")
+    text = text.replace("Color(0xFFE8F5F2)", "Color(0xFFEAF3F1)")
+    text = text.replace("Color(0xFFEAF5F7)", "Color(0xFFEAF3F1)")
+    text = text.replace("Color(0xFFD2EAE5)", "Color(0xFFD7E9E5)")
+    write(path, text)
+
+
 def optimize_startup_and_home() -> None:
     """Avoid artificial startup waits and expensive decorative rendering on the home screen."""
     activity_path = APP / "src/main/java/com/mouhamed/localai/MainActivity.kt"
@@ -2155,7 +2217,7 @@ def update_manifest_and_gradle() -> None:
                 if splash_end >= 0:
                     theme = (
                         theme[:splash_start]
-                        + '<item name="windowSplashScreenBackground">#FF111827</item>'
+                        + '<item name="windowSplashScreenBackground">#FF0C1A31</item>'
                         + theme[splash_end + len("</item>"):]
                     )
             write(theme_path, theme)
@@ -2212,6 +2274,17 @@ if (!localAiKeyStoreBase64.isNullOrBlank()) {
             "import java.util.Base64" + chr(10) + chr(10) + "import org.jetbrains.kotlin.gradle.dsl.JvmTarget",
         )
     write(gradle_path, gradle)
+
+    proguard_path = APP / "proguard-rules.pro"
+    write(
+        proguard_path,
+        """# Local AI release rules. Libraries contribute their own consumer rules.
+-keepattributes Signature,*Annotation*,EnclosingMethod,InnerClasses
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
+""",
+    )
 
     config_path = APP / "src/main/java/com/mouhamed/localai/common/ProjectConfig.kt"
     if config_path.exists():
@@ -2379,7 +2452,10 @@ def update_model_allowlist() -> None:
     for model in data.get("models", []):
         if model.get("name") == "EmbeddingGemma-2":
             model["commitHash"] = "86b903a293f96d042bb92e1b7af333d94114458f"
-            model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+            model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/86b903a293f96d042bb92e1b7af333d94114458f/embeddinggemma-2-740m.litertlm?download=true"
+            # The optional sample archive endpoint is stale and returns HTTP 404.
+            # Samples are not required to run the embedding model, so keep its download independent.
+            model.pop("extraDataFiles", None)
 
     qwen = {
         "name": "Qwen3-0.6B",
@@ -2480,6 +2556,7 @@ def main() -> None:
     optimize_startup_and_home()
     update_settings()
     restyle_settings_ui()
+    polish_settings_screen()
     update_model_list_links()
     unify_brand_palette()
     update_chat_quality_prompt()
