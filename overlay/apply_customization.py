@@ -2642,30 +2642,30 @@ def create_brand_assets() -> None:
 
 
 def configure_release_build_memory() -> None:
-    """Give release lint and R8 more heap and prevent parallel JVM memory spikes."""
+    """Give release lint and R8 more heap without forcing KSP into the Gradle process."""
     path = APP.parent / "gradle.properties"
     if not path.exists():
         raise RuntimeError(f"Gradle properties file is missing: {path}")
     content = read(path)
-    heap_args = "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError"
-    heap_pattern = re.compile(r"(?m)^org\.gradle\.jvmargs=.*$")
-    if heap_pattern.search(content):
-        content = heap_pattern.sub(lambda _: heap_args, content, count=1)
-    else:
-        content = content.rstrip() + "\n" + heap_args + "\n"
-    content = re.sub(r"(?m)^kotlin\\.compiler\\.execution\\.strategy=.*(?:\\n|$)", "", content)
-    for key, value in (
-        ("org.gradle.parallel", "false"),
-        ("org.gradle.workers.max", "1"),
-        ("kotlin.daemon.jvmargs", "-Xmx1g -XX:MaxMetaspaceSize=512m"),
+    settings = {
+        "org.gradle.jvmargs": "-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError",
+        "org.gradle.parallel": "false",
+        "org.gradle.workers.max": "1",
+        "kotlin.daemon.jvmargs": "-Xmx1g -XX:MaxMetaspaceSize=512m",
+    }
+    # Remove all previous values, including any stale in-process KSP strategy.
+    for key in (
+        "org.gradle.jvmargs",
+        "org.gradle.parallel",
+        "org.gradle.workers.max",
+        "kotlin.daemon.jvmargs",
+        "kotlin.compiler.execution.strategy",
     ):
-        pattern = re.compile(r"(?m)^" + re.escape(key) + r"=.*$")
-        line = f"{key}={value}"
-        if pattern.search(content):
-            content = pattern.sub(lambda _: line, content, count=1)
-        else:
-            content = content.rstrip() + "\n" + line + "\n"
-    write(path, content)
+        content = re.sub(r"(?m)^" + re.escape(key) + r"=.*(?:\n|$)", "", content)
+    content = content.rstrip()
+    for key, value in settings.items():
+        content += f"\n{key}={value}"
+    write(path, content + "\n")
 
 
 def update_model_allowlist() -> None:
@@ -2690,6 +2690,7 @@ def update_model_allowlist() -> None:
         if model.get("name") == "EmbeddingGemma-2":
             model["commitHash"] = "main"
             model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+            model["learnMoreUrl"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm"
             # The optional sample archive endpoint is stale and returns HTTP 404.
             # Samples are not required to run the embedding model, so keep its download independent.
             model.pop("extraDataFiles", None)
@@ -2761,6 +2762,8 @@ def verify_customization() -> None:
         raise RuntimeError("EmbeddingGemma-2 download metadata is not release-ready")
     if model.get("commitHash") != "main":
         raise RuntimeError("EmbeddingGemma-2 revision metadata must match its canonical URL")
+    if model.get("learnMoreUrl") != "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm":
+        raise RuntimeError("EmbeddingGemma-2 model card link is missing")
     manifest_text = read(APP / "src/main/AndroidManifest.xml")
     gradle_text = read(APP / "build.gradle.kts")
     if "OssLicenses" in manifest_text or "play.services.oss.licenses" in gradle_text:
