@@ -250,6 +250,8 @@ def main() -> None:
                     pending.append({"id": f"a:{key}:{index}", "body": item.group("body")})
 
         print(f"[{target}] {len(old_strings)} existing strings retained; {len(pending)} resources need translation.")
+        if pending:
+            print(f"[{target}] pending resource IDs: " + ", ".join(item["id"] for item in pending))
         translated, failures = translate_items(pending, target)
         fallback = len(pending) - len(translated)
         print(f"[{target}] translated {len(translated)}/{len(pending)} missing entries; {fallback} retain English fallback.")
