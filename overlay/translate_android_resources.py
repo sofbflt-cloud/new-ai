@@ -35,6 +35,19 @@ IDENTICAL_ALLOWED = {
 
 
 
+IDENTICAL_PLURAL_ALLOWED = {
+    "ar": {
+        "model_selection_asr_models_selected_short",
+        "model_selection_tts_models_selected_short",
+    },
+    "fr": {
+        "model_selection_asr_models_selected_short",
+        "model_selection_tts_models_selected_short",
+        "smartalbum_photos_format",
+    },
+}
+
+
 def extract_name(opening: str) -> str:
     match = NAME_RE.search(opening)
     return match.group(1) if match else ""
@@ -225,7 +238,7 @@ def main() -> None:
             for index, item in enumerate(ITEM_RE.finditer(match.group("body"))):
                 quantity = QUANTITY_RE.search(item.group("open"))
                 q = quantity.group(1) if quantity else str(index)
-                if q not in known or known[q].strip() == item.group("body").strip():
+                if (q not in known or known[q].strip() == item.group("body").strip()) and key not in IDENTICAL_PLURAL_ALLOWED[target]:
                     pending.append({"id": f"p:{key}:{q}", "body": item.group("body")})
         for match in array_matches:
             key = extract_name(match.group("open"))
