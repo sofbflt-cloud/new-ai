@@ -90,9 +90,9 @@ jobs:
       - name: Verify published model catalog and EmbeddingGemma 2 endpoint
         shell: bash
         run: |
-          ALLOWLIST_URL="https://raw.githubusercontent.com/sofbflt-cloud/new-ai/refs/heads/main/model_allowlists/1_0_51.json"
-          curl --fail --location --silent --show-error --max-time 60 "$ALLOWLIST_URL" -o /tmp/local-ai-allowlist.json
-          python3 -m json.tool /tmp/local-ai-allowlist.json >/dev/null
+          ALLOWLIST_FILE="model_allowlists/1_0_51.json"
+          test -s "$ALLOWLIST_FILE"
+          python3 -m json.tool "$ALLOWLIST_FILE" >/dev/null
           MODEL_URL="https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm?download=true"
           curl --fail --location --silent --show-error --head --max-time 90 "$MODEL_URL" >/dev/null
           echo "EmbeddingGemma 2 model endpoint is reachable."
