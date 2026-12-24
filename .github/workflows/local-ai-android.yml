@@ -59,6 +59,14 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      # Keep the same local signing identity between releases. The old 1.0.50
+      # APK used a one-off runner debug key and cannot be updated in place.
+      - name: Restore persistent sideload signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: local-ai-debug-signing-key-v1
+
       - name: Configure Android SDK
         shell: bash
         run: |
@@ -82,7 +90,7 @@ jobs:
       - name: Verify published model catalog and EmbeddingGemma 2 endpoint
         shell: bash
         run: |
-          ALLOWLIST_URL="https://raw.githubusercontent.com/sofbflt-cloud/new-ai/refs/heads/main/model_allowlists/1_0_50.json"
+          ALLOWLIST_URL="https://raw.githubusercontent.com/sofbflt-cloud/new-ai/refs/heads/main/model_allowlists/1_0_51.json"
           curl --fail --location --silent --show-error --max-time 60 "$ALLOWLIST_URL" -o /tmp/local-ai-allowlist.json
           python3 -m json.tool /tmp/local-ai-allowlist.json >/dev/null
           MODEL_URL="https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm?download=true"
@@ -117,11 +125,31 @@ jobs:
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+          unzip -tqq "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "package: name='com.mouhamed.localai' versionCode='86' versionName='1.0.51'"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "sdkVersion:'31'"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "targetSdkVersion:'37'"
+
+      - name: Install APK on Android 14 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            APK="Android/src/app/build/outputs/apk/release/app-release.apk"
+            test -s "$APK"
+            adb install "$APK"
+            adb shell pm path com.mouhamed.localai
+            adb shell dumpsys package com.mouhamed.localai | grep -E 'versionCode=86|versionName=1.0.51'
 
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.50-release
+          name: Local-AI-1.0.51-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -131,13 +159,12 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.50
-          name: Local AI v1.0.50
+          tag_name: local-ai-v1.0.51
+          name: Local AI v1.0.51
           body: |
-            Local AI Android build.
+            Local AI Android build v1.0.51.
 
-            Improves app-wide language switching by recreating the real Activity with the saved locale; makes Settings a full-screen, single-accent design; refines chat bubbles; strengthens Arabic/English/French response instructions; lowers sampling defaults for more coherent local chat; and scales the supplied launcher artwork to 80% without redrawing it. Model downloads now follow Hugging Face/Xet redirects explicitly, retain Range headers for resume, and never forward an access token to a different host. The translation generator rechecks existing English fallbacks and blocks the release when unexplained English UI strings remain. A local HTTP regression test suite covers redirect, range resume headers, cross-origin token stripping, a final HTTP 400, and missing redirect locations.
-            The release APK and Android App Bundle use R8 and resource shrinking. The build uses a single Gradle heap for Kotlin compilation to avoid the previous Kotlin daemon out-of-memory failure. A persistent upload keystore is required for Play Console publication and reliable signed updates; without it, this is a debug-key-signed build for clean installs only.
+            This repair release keeps the Android application ID and raises versionCode to 86. It persists the sideload signing identity across GitHub Actions builds, validates the APK archive, package ID, SDK requirements and signature, then installs the APK on a clean Android 14 emulator before publishing. This prevents future releases from changing signing identity between builds.
           files: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
