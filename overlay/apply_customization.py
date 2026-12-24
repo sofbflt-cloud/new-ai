@@ -415,6 +415,541 @@ def restore_translation_templates() -> None:
         write(target, read(source))
 
 
+
+def set_or_add_xml_string(xml: str, base_xml: str, key: str, value: str) -> str:
+    if "<![CDATA[" in value:
+        encoded = value
+    else:
+        encoded = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        encoded = re.sub(r"(?<!\\\\)'", r"\\\\'", encoded)
+    if re.search(r'<string\\s+name="' + re.escape(key) + r'"', xml):
+        return set_xml_string(xml, key, encoded)
+    base_match = re.search(r'<string\\s+name="' + re.escape(key) + r'"([^>]*)>', base_xml)
+    if not base_match:
+        raise RuntimeError(f"Reviewed translation key is absent from English resources: {key}")
+    attrs = ' translatable="false"' if 'translatable="false"' in base_match.group(1) else ""
+    insertion = f'  <string name="{key}"{attrs}>{encoded}</string>\\n</resources>'
+    if "</resources>" not in xml:
+        raise RuntimeError("Malformed locale resources: missing </resources>")
+    return xml.replace("</resources>", insertion, 1)
+
+
+def set_xml_plural_item(xml: str, key: str, quantity: str, value: str) -> str:
+    encoded = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    outer = re.compile(r'(<plurals\\s+name="' + re.escape(key) + r'"[^>]*>)([\\s\\S]*?)(</plurals>)', re.S)
+    item = re.compile(r'(<item\\s+quantity="' + re.escape(quantity) + r'"[^>]*>)(.*?)(</item>)', re.S)
+    match = outer.search(xml)
+    if not match:
+        raise RuntimeError(f"Plural resource not found: {key}")
+    body, count = item.subn(lambda m: m.group(1) + encoded + m.group(3), match.group(2), count=1)
+    if not count:
+        raise RuntimeError(f"Plural quantity not found: {key}/{quantity}")
+    return xml[:match.start()] + match.group(1) + body + match.group(3) + xml[match.end():]
+
+
+def apply_reviewed_locale_fixes() -> None:
+    """Apply checked Arabic/French strings and fill all gaps without machine-translation fallbacks."""
+    base_xml = read(APP / "src/main/res/values/strings.xml")
+    translations = {
+  "ar": {
+    "app_name": "Local AI",
+    "app_name_first_part": "Local",
+    "app_name_second_part": "AI",
+    "askimage_emptystate_title": "اسأل عن صورة",
+    "askaudio_emptystate_title": "تفريغ الصوت",
+    "benchmark": "اختبار الأداء",
+    "config_dialog_title": "إعدادات التكوين",
+    "mobile_actions_title": "الإجراءات على الهاتف",
+    "mobile_actions_tab_model_response": "رد النموذج",
+    "mobile_actions_tab_function_called": "الدوال المستدعاة",
+    "xrteacher_engine_mlkit_asr": "التعرّف على الكلام (ML Kit)",
+    "xrteacher_engine_parakeet_asr": "التعرّف على الكلام (Parakeet)",
+    "xrteacher_engine_mlkit_tts": "تحويل النص إلى كلام (ML Kit)",
+    "xrteacher_engine_kokoro_tts": "تحويل النص إلى كلام (Kokoro)",
+    "xrteacher_engine_pocket_tts": "تحويل النص إلى كلام (PocketTTS)",
+    "aichat_emptystate_title": "محادثة AI",
+    "agent_skills": "مهارات الوكيل",
+    "enter_hugging_face_url_example_link": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm",
+    "config_label_max_tokens": "الحد الأقصى للرموز",
+    "config_label_max_output_tokens": "الحد الأقصى لرموز الإخراج",
+    "config_label_topk": "TopK",
+    "config_label_topp": "TopP",
+    "config_label_temperature": "درجة الحرارة",
+    "config_label_default_max_tokens": "الحد الافتراضي للرموز",
+    "config_label_default_topk": "TopK الافتراضي",
+    "config_label_default_topp": "TopP الافتراضي",
+    "config_label_default_temperature": "درجة الحرارة الافتراضية",
+    "config_label_support_image": "دعم الصور",
+    "config_label_support_audio": "دعم الصوت",
+    "config_label_support_tiny_garden": "دعم Tiny Garden",
+    "config_label_support_mobile_actions": "دعم إجراءات الهاتف",
+    "config_label_support_thinking": "دعم التفكير",
+    "config_label_support_speculative_decoding": "دعم فك الترميز التكهني",
+    "config_label_enable_thinking": "تفعيل التفكير",
+    "config_label_enable_speculative_decoding": "تفعيل فك الترميز التكهني",
+    "config_label_max_result_count": "الحد الأقصى لعدد النتائج",
+    "config_label_use_gpu": "استخدام GPU",
+    "config_label_accelerator": "المسرّع",
+    "config_label_vision_accelerator": "مسرّع الرؤية",
+    "config_label_visual_token_budget": "ميزانية رموز الرؤية",
+    "config_label_compatible_accelerators": "المسرّعات المتوافقة",
+    "config_label_warm_up_iterations": "مرات التهيئة",
+    "config_label_benchmark_iterations": "مرات اختبار الأداء",
+    "config_label_iterations": "عدد التكرارات",
+    "config_label_model_type": "نوع النموذج",
+    "config_label_model": "النموذج",
+    "config_label_reset_conversation_turn_count": "عدد الأدوار قبل إعادة ضبط المحادثة",
+    "config_label_prefill_tokens": "رموز الإدخال المسبق",
+    "config_label_decode_tokens": "رموز فك الترميز",
+    "config_label_number_of_runs": "عدد مرات التشغيل",
+    "gemma4_label": "Gemma 4",
+    "config_label_show_3d_spinner": "إظهار مؤشر ثلاثي الأبعاد أثناء إنشاء الصور",
+    "config_label_font_size": "حجم الخط",
+    "config_label_max_char_count": "الحد الأقصى لعدد الأحرف",
+    "task_label_ai_chat": "محادثة AI",
+    "task_label_prompt_lab": "مختبر المطالبات",
+    "task_label_ask_image": "اسأل عن صورة",
+    "task_label_audio_scribe": "تفريغ الصوت",
+    "task_label_tiny_garden": "الحديقة الصغيرة",
+    "task_label_agent_skills": "مهارات الوكيل",
+    "task_label_smart_album": "بحث فوري في الوسائط",
+    "videomomentfinder_feature_name": "العثور على لحظات الفيديو",
+    "videomomentfinder_similarity_score_format": "%.2f",
+    "dino_game_bezel_brand": "LOCAL AI",
+    "baseline": "خط الأساس",
+    "category_llm": "النماذج اللغوية",
+    "config_dialog_tab_model_configs": "إعدادات النموذج",
+    "config_dialog_tab_system_prompt": "تعليمات النظام",
+    "instructions": "التعليمات",
+    "supplementary_models": "نماذج إضافية",
+    "xrteacher_xr_task_title": "معلّم اللغات بالواقع الممتد (XR)",
+    "xrteacher_persona_wizard_name": "الساحر",
+    "xrteacher_vocab_popper_title": "فرقعة المفردات",
+    "xrteacher_vocab_popper_pop_banner": "+%1$d %2$s",
+    "xrteacher_vocab_runner_title": "عدّاء المفردات",
+    "xrteacher_open_vocab_runner": "فتح عدّاء المفردات",
+    "xrteacher_game_setting_mode": "الوضع",
+    "xrteacher_vocab_popper_points_pop_banner": "+%1$d %2$s",
+    "xrteacher_vocab_runner_points_passed": "+%1$d %2$s",
+    "xrteacher_vocab_popper_multiplied_points_pop_banner": "+%1$d (%2$d×) %3$s",
+    "xrteacher_vocab_runner_multiplied_points_passed": "+%1$d (%2$d×) %3$s",
+    "rows": "الصفوف",
+    "tab_collage": "الكولاج",
+    "mcp_tool_schema": "مخطط الأداة",
+    "mcp_server_auth_oauth_wip": "OAuth (قيد التطوير)",
+    "incompatible_device_warning": "قد لا يتوافق مع عتاد الجهاز",
+    "import_selected_model": "استيراد النموذج المحدد",
+    "copy_url": "نسخ الرابط",
+    "url_copied": "تم نسخ الرابط إلى الحافظة",
+    "compatible_files_header": "الملفات المتوافقة (%1$d):",
+    "compatible_files_subheader": "ملفات LiteRT-LM المتوافقة مع Local AI.",
+    "other_files_header": "ملفات أخرى (%1$d):",
+    "other_files_subheader": "ملفات قد لا تكون متوافقة مع Local AI.",
+    "incompatible_file_selection_prompt": "قد لا يكون هذا الملف متوافقًا. يمكنك نسخ رابط الملف لاستيراده مباشرة.",
+    "hf_no_model_files_in_card": "لم يتم العثور على ملفات نموذج LiteRT (.litertlm) في بطاقة النموذج هذه.",
+    "hf_last_updated": "آخر تحديث: %1$s",
+    "could_not_fetch_model_details": "تعذر تحميل تفاصيل النموذج %1$s. تحقق من الرابط وحاول مجددًا.",
+    "test_chat": "اختبار المحادثة",
+    "task_desc_test": "جرّب محادثة نموذج أُضيف من ملف خارجي.",
+    "test_it": "جرّبه",
+    "test_chat_limited_functionality_note": "ملاحظة: إمكانات المحادثة في النماذج المضافة خارجيًا محدودة.",
+    "dont_show_again": "لا تعرض هذا مجددًا",
+    "hf_explore_title": "استكشاف Hugging Face",
+    "hf_explore_search_placeholder": "ابحث عن نماذج LiteRT-LM…",
+    "hf_explore_sort_trending": "الرائجة",
+    "hf_explore_sort_downloads": "التنزيلات",
+    "hf_explore_sort_likes": "الإعجابات",
+    "hf_explore_sort_recent": "الأحدث",
+    "hf_explore_recommended_badge": "موصى به",
+    "hf_explore_compatible_badge": "متوافق",
+    "hf_explore_incompatible_badge": "قد لا يكون متوافقًا",
+    "hf_explore_empty_results": "لم يتم العثور على نماذج LiteRT-LM مطابقة.",
+    "hf_explore_error_loading": "تعذر تحميل النماذج من Hugging Face.",
+    "hf_explore_retry": "إعادة المحاولة",
+    "cd_hf_import_from_url_button": "استيراد من رابط Hugging Face",
+    "cd_clear_search_button": "مسح البحث",
+    "cd_add_icon": "إضافة",
+    "cd_import_model_button": "استيراد النموذج",
+    "cd_error": "خطأ",
+    "cd_import_model_from_local_file_button": "استيراد نموذج من ملف محلي",
+    "cd_navigate_back_icon": "رجوع",
+    "cd_app_settings_icon": "الإعدادات",
+    "cd_done_icon": "تم",
+    "cd_collapse_icon": "طيّ",
+    "cd_expand_icon": "توسيع",
+    "cd_stop_icon": "إيقاف",
+    "cd_delete_icon": "حذف",
+    "cd_close_icon": "إغلاق",
+    "cd_selected_icon": "محدد",
+    "cd_model_settings_icon": "إعدادات النموذج",
+    "cd_reset_session_icon": "إعادة تعيين الجلسة",
+    "cd_change_model": "النموذج الحالي هو %1$s. اضغط لتغييره.",
+    "cd_close_image_viewer_icon": "إغلاق عارض الصور",
+    "cd_copy_to_clipboard_icon": "نسخ إلى الحافظة",
+    "cd_prompt_input_text_field": "حقل إدخال المطالبة",
+    "cd_slash_skill_suggestions": "المهارات المطابقة",
+    "cd_send_prompt_icon": "إرسال المطالبة",
+    "cd_model_response_text": "نص رد النموذج",
+    "cd_clear_input_history_icon": "مسح سجل الإدخال",
+    "cd_delete_input_history_entry_icon": "حذف عنصر من سجل الإدخال",
+    "cd_content_input_field": "حقل إدخال المحتوى",
+    "cd_add_example_prompt_icon": "إضافة مطالبة مثال",
+    "smartalbum_onboarding_title_3": "ميزانية رموز الرؤية",
+    "smartalbum_onboarding_budget_card_title": "ميزانية مشفّر الرؤية",
+    "model_tag_asr": "ASR",
+    "model_tag_tts": "TTS",
+    "live_metrics_speed_empty": "-- tok/s",
+    "live_metrics_context_usage_empty_format": "-- / %1$d",
+    "model_selection_header_count_separator": "\" • \"",
+    "speech_engine_error_update": "تحديث",
+    "camera_access_denied_title": "تم رفض الوصول إلى الكاميرا",
+    "model_selection_section_count_format": "(%1$d)",
+    "task_name_decision_lab": "مختبر القرارات",
+    "photocheck_live_badge": "مباشر",
+    "photocheck_live_short_button": "مباشر",
+    "photocheck_take_short_button": "التقاط",
+    "decision_lab_tab_dino_run": "سباق الديناصور AI",
+    "dino_game_mode_side_by_side": "مواجهة الذكاء الاصطناعي",
+    "dino_game_state_text": "حالة نصية",
+    "dino_game_state_vision": "الرؤية (768×192)",
+    "dino_game_ai_lane_label": "AI · EmbeddingGemma-2",
+    "dino_game_ai_lane_latency_format": "⚡ MP Decision API · %1$d ms",
+    "dino_game_ai_lane_latency_format_aicore": "⚡ ML Kit Decision API · %1$d ms",
+    "dino_game_score_ai_format": "AI %1$d",
+    "dino_game_spawn_cactus_small": "+ صبّار",
+    "dino_game_vision_preview_label": "768×192 TGA · شبكة ViT مقاس 16×4",
+    "decision_lab_decisions_header": "القرارات",
+    "decision_lab_question_prompt_label": "السؤال",
+    "photocheck_status_borderline": "على الحد",
+    "photocheck_status_pass": "اجتياز",
+    "decision_lab_question_options_label": "الخيارات",
+    "dino_game_vision_size_suffix": "768×192"
+  },
+  "fr": {
+    "app_name": "Local AI",
+    "app_name_first_part": "Local",
+    "app_name_second_part": "AI",
+    "askimage_emptystate_title": "Interroger une image",
+    "askaudio_emptystate_title": "Transcription audio",
+    "benchmark": "Test de performance",
+    "config_dialog_title": "Configurations",
+    "mobile_actions_title": "Actions sur mobile",
+    "mobile_actions_tab_model_response": "Réponse du modèle",
+    "mobile_actions_tab_function_called": "Fonction(s) appelée(s)",
+    "xrteacher_engine_mlkit_asr": "Reconnaissance vocale ML Kit",
+    "xrteacher_engine_parakeet_asr": "Reconnaissance vocale Parakeet",
+    "xrteacher_engine_mlkit_tts": "Synthèse vocale ML Kit",
+    "xrteacher_engine_kokoro_tts": "Synthèse vocale Kokoro",
+    "xrteacher_engine_pocket_tts": "Synthèse vocale PocketTTS",
+    "aichat_emptystate_title": "Chat IA",
+    "agent_skills": "Compétences de l’agent",
+    "enter_hugging_face_url_example_link": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm",
+    "config_label_max_tokens": "Nombre maximal de jetons",
+    "config_label_max_output_tokens": "Nombre maximal de jetons de sortie",
+    "config_label_topk": "TopK",
+    "config_label_topp": "TopP",
+    "config_label_temperature": "Température",
+    "config_label_default_max_tokens": "Nombre maximal de jetons par défaut",
+    "config_label_default_topk": "TopK par défaut",
+    "config_label_default_topp": "TopP par défaut",
+    "config_label_default_temperature": "Température par défaut",
+    "config_label_support_image": "Prise en charge des images",
+    "config_label_support_audio": "Prise en charge de l’audio",
+    "config_label_support_tiny_garden": "Prise en charge de Tiny Garden",
+    "config_label_support_mobile_actions": "Prise en charge des actions mobiles",
+    "config_label_support_thinking": "Prise en charge du raisonnement",
+    "config_label_support_speculative_decoding": "Prise en charge du décodage spéculatif",
+    "config_label_enable_thinking": "Activer le raisonnement",
+    "config_label_enable_speculative_decoding": "Activer le décodage spéculatif",
+    "config_label_max_result_count": "Nombre maximal de résultats",
+    "config_label_use_gpu": "Utiliser le GPU",
+    "config_label_accelerator": "Accélérateur",
+    "config_label_vision_accelerator": "Accélérateur visuel",
+    "config_label_visual_token_budget": "Budget de jetons visuels",
+    "config_label_compatible_accelerators": "Accélérateurs compatibles",
+    "config_label_warm_up_iterations": "Itérations de préchauffage",
+    "config_label_benchmark_iterations": "Itérations du test de performance",
+    "config_label_iterations": "Itérations",
+    "config_label_model_type": "Type de modèle",
+    "config_label_model": "Modèle",
+    "config_label_reset_conversation_turn_count": "Nombre de tours avant la réinitialisation de la conversation",
+    "config_label_prefill_tokens": "Jetons de préremplissage",
+    "config_label_decode_tokens": "Jetons de décodage",
+    "config_label_number_of_runs": "Nombre d’exécutions",
+    "gemma4_label": "Gemma 4",
+    "config_label_show_3d_spinner": "Afficher l’indicateur 3D pendant la génération d’images",
+    "config_label_font_size": "Taille de police",
+    "config_label_max_char_count": "Nombre maximal de caractères",
+    "task_label_ai_chat": "Chat IA",
+    "task_label_prompt_lab": "Laboratoire de prompts",
+    "task_label_ask_image": "Interroger une image",
+    "task_label_audio_scribe": "Transcription audio",
+    "task_label_tiny_garden": "Petit jardin",
+    "task_label_agent_skills": "Compétences de l’agent",
+    "task_label_smart_album": "Recherche multimédia instantanée",
+    "videomomentfinder_feature_name": "Recherche de moments vidéo",
+    "videomomentfinder_similarity_score_format": "%.2f",
+    "dino_game_bezel_brand": "LOCAL AI",
+    "baseline": "Référence",
+    "category_llm": "LLM",
+    "config_dialog_tab_model_configs": "Configs du modèle",
+    "config_dialog_tab_system_prompt": "Prompt système",
+    "instructions": "Instructions",
+    "supplementary_models": "Modèles supplémentaires",
+    "xrteacher_xr_task_title": "Professeur de langues XR",
+    "xrteacher_persona_wizard_name": "Sorcier",
+    "xrteacher_vocab_popper_title": "Vocabulaire éclaté",
+    "xrteacher_vocab_popper_pop_banner": "+%1$d %2$s",
+    "xrteacher_vocab_runner_title": "Course de vocabulaire",
+    "xrteacher_open_vocab_runner": "Ouvrir la course de vocabulaire",
+    "xrteacher_game_setting_mode": "Mode",
+    "xrteacher_vocab_popper_points_pop_banner": "+%1$d %2$s",
+    "xrteacher_vocab_runner_points_passed": "+%1$d %2$s",
+    "xrteacher_vocab_popper_multiplied_points_pop_banner": "+%1$d (%2$d×) %3$s",
+    "xrteacher_vocab_runner_multiplied_points_passed": "+%1$d (%2$d×) %3$s",
+    "rows": "Lignes",
+    "tab_collage": "Collage",
+    "mcp_tool_schema": "Schéma",
+    "mcp_server_auth_oauth_wip": "OAuth (en cours)",
+    "incompatible_device_warning": "Probablement incompatible avec le matériel de l’appareil",
+    "import_selected_model": "Importer le modèle sélectionné",
+    "copy_url": "Copier l’URL",
+    "url_copied": "URL copiée dans le presse-papiers",
+    "compatible_files_header": "Fichiers compatibles (%1$d) :",
+    "compatible_files_subheader": "Fichiers LiteRT-LM compatibles avec Local AI.",
+    "other_files_header": "Autres fichiers (%1$d) :",
+    "other_files_subheader": "Fichiers pouvant ne pas être compatibles avec Local AI.",
+    "incompatible_file_selection_prompt": "Ce fichier n’est peut-être pas compatible. Vous pouvez copier son URL pour l’importer directement.",
+    "hf_no_model_files_in_card": "Aucun fichier LiteRT (.litertlm) trouvé dans cette fiche de modèle.",
+    "hf_last_updated": "Mis à jour : %1$s",
+    "could_not_fetch_model_details": "Impossible de charger les détails du modèle %1$s. Vérifiez l’URL et réessayez.",
+    "test_chat": "Tester le chat",
+    "task_desc_test": "Essayez de discuter avec un modèle chargé depuis un fichier externe.",
+    "test_it": "Essayer",
+    "test_chat_limited_functionality_note": "Remarque : les modèles importés manuellement ont des fonctions de chat limitées.",
+    "dont_show_again": "Ne plus afficher",
+    "hf_explore_title": "Explorer Hugging Face",
+    "hf_explore_search_placeholder": "Rechercher des modèles LiteRT-LM…",
+    "hf_explore_sort_trending": "Tendances",
+    "hf_explore_sort_downloads": "Téléchargements",
+    "hf_explore_sort_likes": "Mentions J’aime",
+    "hf_explore_sort_recent": "Récents",
+    "hf_explore_recommended_badge": "Recommandé",
+    "hf_explore_compatible_badge": "Compatible",
+    "hf_explore_incompatible_badge": "Peut être incompatible",
+    "hf_explore_empty_results": "Aucun modèle LiteRT-LM correspondant trouvé.",
+    "hf_explore_error_loading": "Échec du chargement des modèles depuis Hugging Face.",
+    "hf_explore_retry": "Réessayer",
+    "cd_hf_import_from_url_button": "Importer depuis une URL Hugging Face",
+    "cd_clear_search_button": "Effacer la recherche",
+    "cd_add_icon": "Ajouter",
+    "cd_import_model_button": "Importer le modèle",
+    "cd_error": "Erreur",
+    "cd_import_model_from_local_file_button": "Importer un modèle depuis un fichier local",
+    "cd_navigate_back_icon": "Retour",
+    "cd_app_settings_icon": "Paramètres",
+    "cd_done_icon": "Terminé",
+    "cd_collapse_icon": "Réduire",
+    "cd_expand_icon": "Développer",
+    "cd_stop_icon": "Arrêter",
+    "cd_delete_icon": "Supprimer",
+    "cd_close_icon": "Fermer",
+    "cd_selected_icon": "Sélectionné",
+    "cd_model_settings_icon": "Paramètres du modèle",
+    "cd_reset_session_icon": "Réinitialiser la session",
+    "cd_change_model": "Le modèle actuel est %1$s. Appuyez pour le modifier.",
+    "cd_close_image_viewer_icon": "Fermer la visionneuse d’images",
+    "cd_copy_to_clipboard_icon": "Copier dans le presse-papiers",
+    "cd_prompt_input_text_field": "Saisie du prompt",
+    "cd_slash_skill_suggestions": "Compétences correspondantes",
+    "cd_send_prompt_icon": "Envoyer le prompt",
+    "cd_model_response_text": "Texte de la réponse du modèle",
+    "cd_clear_input_history_icon": "Effacer l’historique de saisie",
+    "cd_delete_input_history_entry_icon": "Supprimer cet élément de l’historique",
+    "cd_content_input_field": "Saisie du contenu",
+    "cd_add_example_prompt_icon": "Ajouter un exemple de prompt",
+    "smartalbum_onboarding_title_3": "Budget de jetons visuels",
+    "smartalbum_onboarding_budget_card_title": "Budget de l’encodeur visuel",
+    "model_tag_asr": "ASR",
+    "model_tag_tts": "TTS",
+    "live_metrics_speed_empty": "-- tok/s",
+    "live_metrics_context_usage_empty_format": "-- / %1$d",
+    "model_selection_header_count_separator": "\" • \"",
+    "speech_engine_error_update": "Mettre à jour",
+    "camera_access_denied_title": "Accès à l’appareil photo refusé",
+    "model_selection_section_count_format": "(%1$d)",
+    "task_name_decision_lab": "Laboratoire de décision",
+    "photocheck_live_badge": "EN DIRECT",
+    "photocheck_live_short_button": "Direct",
+    "photocheck_take_short_button": "Capturer",
+    "decision_lab_tab_dino_run": "Course du dinosaure IA",
+    "dino_game_mode_side_by_side": "Face-à-face contre l’IA",
+    "dino_game_state_text": "État textuel",
+    "dino_game_state_vision": "Vision (768×192)",
+    "dino_game_ai_lane_label": "IA · EmbeddingGemma-2",
+    "dino_game_ai_lane_latency_format": "⚡ MP Decision API · %1$d ms",
+    "dino_game_ai_lane_latency_format_aicore": "⚡ ML Kit Decision API · %1$d ms",
+    "dino_game_score_ai_format": "IA %1$d",
+    "dino_game_spawn_cactus_small": "+ Cactus",
+    "dino_game_vision_preview_label": "768×192 TGA · grille de patches ViT 16×4",
+    "decision_lab_decisions_header": "Décisions",
+    "decision_lab_question_prompt_label": "Question",
+    "photocheck_status_borderline": "Limite",
+    "photocheck_status_pass": "Réussi",
+    "decision_lab_question_options_label": "Options",
+    "dino_game_vision_size_suffix": "768×192",
+    "add_audio": "+ Audio",
+    "category_agents": "Agents",
+    "error": "Erreur",
+    "config_dialog_tab_audio": "Audio",
+    "description_required": "Description*",
+    "drawer_notifications_label": "Notifications",
+    "notifications_title": "Notifications",
+    "secret": "Secret",
+    "test": "Test",
+    "mobile_actions_challenge_instruction_1": "1. Ouvrez Local AI et choisissez la démo Actions mobiles pour découvrir les actions prises en charge.",
+    "mobile_actions_challenge_instruction_2": "2. Suivez les instructions pour ajuster le modèle et le convertir au format .litertlm.",
+    "mobile_actions_challenge_instruction_3": "3. Transférez le fichier sur ce téléphone.",
+    "mobile_actions_challenge_instruction_4": "4. Appuyez sur <![CDATA[<b>Charger le modèle</b>]]> ci-dessous pour déverrouiller la démo.",
+    "mobile_actions_challenge_email_colab": "M’envoyer le guide par e-mail",
+    "mobile_actions_challenge_load_model": "Charger le modèle",
+    "xrteacher_engine_warming": "%1$s (Préchauffage…)",
+    "xrteacher_engine_error": "%1$s (Erreur)",
+    "xrteacher_engine_asr_native": "ASR (intégré)",
+    "xrteacher_engine_tts_native": "TTS (intégré)",
+    "xrteacher_asr_engine_status": "Moteur de reconnaissance vocale : %1$s",
+    "xrteacher_tts_engine_status": "Moteur de synthèse vocale : %1$s",
+    "xrteacher_task_title": "Professeur de langues XR",
+    "xrteacher_task_description": "Professeur de langues XR interactif avec dictée vocale et personnages.",
+    "xrteacher_task_short_description": "Apprenez des langues avec votre caméra",
+    "xrteacher_xr_task_description": "Professeur de langues XR interactif avec dictée vocale et personnages.",
+    "xrteacher_switch_to_xr": "Passer aux lunettes connectées",
+    "xrteacher_switch_to_phone": "Revenir au téléphone",
+    "xrteacher_xr_not_connected": "Lunettes non connectées",
+    "xrteacher_xr_running_title": "Cette caméra fonctionne actuellement sur vos lunettes connectées",
+    "xrteacher_xr_running_subtitle": "Appuyez sur le bouton ci-dessous pour revenir à cet appareil.",
+    "xrteacher_xr_listening_title": "Écoute sur les lunettes…",
+    "xrteacher_xr_follow_up_listening_title": "Poser une question complémentaire",
+    "xrteacher_xr_listening_subtitle": "Touchez à nouveau le pavé des lunettes lorsque vous avez terminé.",
+    "xrteacher_xr_speaking_title": "L’enseignant parle…",
+    "xrteacher_xr_speaking_subtitle": "Touchez le pavé pour un nouvel objet ou balayez vers l’avant pour une question complémentaire.",
+    "xrteacher_xr_tap_to_speak": "Touchez le pavé pour scanner un objet ou balayez vers l’avant pour continuer.",
+    "xrteacher_xr_no_glasses": "Aucune lunette connectée. Associez-les dans les paramètres Bluetooth pour utiliser ce mode.",
+    "xrteacher_xr_permission_required": "L’autorisation de la caméra des lunettes est nécessaire pour activer ce mode.",
+    "xrteacher_xr_disconnected": "Lunettes déconnectées. Retour à la caméra du téléphone.",
+    "xrteacher_quoted_text": "« %1$s »",
+    "xrteacher_xr_mic_unavailable": "Microphone des lunettes indisponible.",
+    "xrteacher_xr_camera_streaming": "Flux vidéo des lunettes",
+    "xrteacher_xr_screen_off_hint": "Fonctionne même lorsque l’écran du téléphone est éteint",
+    "xrteacher_xr_connected": "Lunettes connectées",
+    "xrteacher_xr_status_ready": "Prêt",
+    "xrteacher_xr_status_listening": "Écoute…",
+    "xrteacher_xr_status_thinking": "Réflexion…",
+    "xrteacher_xr_status_speaking": "Parle",
+    "xrteacher_xr_status_asr_failed": "Impossible de vous entendre. Touchez pour réessayer.",
+    "xrteacher_tab_camera": "Caméra",
+    "xrteacher_tab_vocabulary": "Vocabulaire",
+    "xrteacher_tab_study": "Étude",
+    "xrteacher_initializing_model": "Initialisation du modèle de l’enseignant…",
+    "xrteacher_init_step_teacher_model": "Modèle de l’enseignant",
+    "xrteacher_init_step_speech_recognition": "Reconnaissance vocale",
+    "xrteacher_input_mode_image": "Image",
+    "xrteacher_input_mode_audio": "Audio",
+    "xrteacher_open_vocab_popper": "Ouvrir Vocabulaire éclaté",
+    "xrteacher_game_score_label": "Score",
+    "xrteacher_game_unique_label": "Unique",
+    "xrteacher_game_streak_label": "Série",
+    "blur_normal_label": "Normal",
+    "collage": "Collage",
+    "columns": "Colonnes",
+    "horizontal": "Horizontal",
+    "vertical": "Vertical",
+    "mcp_tool_description": "Description",
+    "sensitive_data_skill_script_label": "Script",
+    "sensitive_data_action_parameters_label": "Paramètres",
+    "cd_menu": "Menu",
+    "prompt_lab_label_style": "Style",
+    "smartalbum_pause": "Pause",
+    "smartalbum_pause_camera": "Pause",
+    "videomomentfinder_cd_pause": "Pause",
+    "videomomentfinder_config_preset_action": "Action",
+    "tts_pause": "Pause",
+    "live_metrics_tokens": "Jetons",
+    "photocheck_auto_snap_toggle": "Capture automatique",
+    "photocheck_snap_now_button": "Capturer maintenant",
+    "photocheck_auto_snapped_badge": "Capture automatique",
+    "dino_game_pause": "Pause",
+    "dino_game_spawn_cactus_group": "+ Groupe",
+    "dino_game_spawn_bird_low": "+ Drone",
+    "dino_game_input_vision_short": "Vision",
+    "photocheck_photo_short_button": "Photo",
+    "photocheck_status_pct_pass": "Réussi · %1$d%%",
+    "decision_lab_question_type_score": "Score"
+  }
+}
+    plural_overrides = {
+        "ar": {("model_selection_main_models_selected_short", "one"): "%d رئيسي",
+               ("model_selection_main_models_selected_short", "other"): "%d رئيسي"},
+        "fr": {("parameter", "other"): "Paramètres",
+               ("model_selection_main_models_selected_short", "one"): "%d principal",
+               ("model_selection_main_models_selected_short", "other"): "%d principaux"},
+    }
+    for locale, entries in translations.items():
+        path = APP / f"src/main/res/values-{locale}/strings.xml"
+        xml = read(path)
+        for key, value in entries.items():
+            xml = set_or_add_xml_string(xml, base_xml, key, value)
+        for (key, quantity), value in plural_overrides.get(locale, {}).items():
+            xml = set_xml_plural_item(xml, key, quantity, value)
+        write(path, xml)
+
+
+def validate_locale_resources() -> None:
+    """Fail a release if locales omit resources or change Android formatting placeholders."""
+    import xml.etree.ElementTree as ET
+    base_root = ET.parse(APP / "src/main/res/values/strings.xml").getroot()
+    base_strings = {node.attrib.get("name"): node for node in base_root.findall("string")}
+    base_plurals = {node.attrib.get("name"): node for node in base_root.findall("plurals")}
+    base_arrays = {node.attrib.get("name"): node for node in base_root.findall("string-array")}
+    placeholder_re = re.compile(r"%(?:[0-9]+\\$)?[sdif]")
+    for locale in ("ar", "fr"):
+        root = ET.parse(APP / f"src/main/res/values-{locale}/strings.xml").getroot()
+        strings = {node.attrib.get("name"): node for node in root.findall("string")}
+        plurals = {node.attrib.get("name"): node for node in root.findall("plurals")}
+        arrays = {node.attrib.get("name"): node for node in root.findall("string-array")}
+        missing = sorted(set(base_strings) - set(strings))
+        if missing:
+            raise RuntimeError(f"{locale}: missing {len(missing)} string resources: {', '.join(missing[:20])}")
+        missing_plurals = sorted(set(base_plurals) - set(plurals))
+        if missing_plurals:
+            raise RuntimeError(f"{locale}: missing plural resources: {', '.join(missing_plurals)}")
+        missing_arrays = sorted(set(base_arrays) - set(arrays))
+        if missing_arrays:
+            raise RuntimeError(f"{locale}: missing string arrays: {', '.join(missing_arrays)}")
+        for key, base_node in base_strings.items():
+            translated_text = "".join(strings[key].itertext())
+            expected = sorted(placeholder_re.findall("".join(base_node.itertext())))
+            actual = sorted(placeholder_re.findall(translated_text))
+            if expected != actual:
+                raise RuntimeError(f"{locale}: placeholder mismatch in string {key}: {expected} != {actual}")
+            if not translated_text.strip():
+                raise RuntimeError(f"{locale}: empty translation for {key}")
+        for key, base_node in base_plurals.items():
+            originals = {item.attrib.get("quantity"): item for item in base_node.findall("item")}
+            localized = {item.attrib.get("quantity"): item for item in plurals[key].findall("item")}
+            if set(originals) != set(localized):
+                raise RuntimeError(f"{locale}: plural quantities mismatch for {key}")
+            for quantity, base_item in originals.items():
+                expected = sorted(placeholder_re.findall("".join(base_item.itertext())))
+                actual = sorted(placeholder_re.findall("".join(localized[quantity].itertext())))
+                if expected != actual:
+                    raise RuntimeError(f"{locale}: plural placeholder mismatch for {key}/{quantity}")
+        for key, base_node in base_arrays.items():
+            if len(base_node.findall("item")) != len(arrays[key].findall("item")):
+                raise RuntimeError(f"{locale}: array size mismatch for {key}")
+
+
+
 def update_model_list_links() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelList.kt"
     text = read(path)
@@ -1879,6 +2414,7 @@ def verify_customization() -> None:
         raise RuntimeError("Arabic translations are missing")
     if not (APP / "src/main/res/values-fr/strings.xml").exists():
         raise RuntimeError("French translations are missing")
+    validate_locale_resources()
     if not (APP / "src/main/res/drawable-nodpi/ic_local_ai_foreground.png").exists():
         raise RuntimeError("Replacement app icon is missing")
     if not (APP / "src/main/res/drawable-nodpi/splash_screen_animated_icon.png").exists():
@@ -1922,6 +2458,7 @@ def main() -> None:
     update_strings()
     update_language_resources()
     restore_translation_templates()
+    apply_reviewed_locale_fixes()
     update_home()
     optimize_startup_and_home()
     update_settings()
