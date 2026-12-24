@@ -12,8 +12,8 @@ if not source.is_file():
     raise SystemExit(f"Launcher source image not found: {source}")
 
 logo = Image.open(source).convert("RGBA")
-if logo.size != (256, 256):
-    raise SystemExit(f"Expected a 256x256 icon source, got {logo.size}")
+if logo.size != (128, 128):
+    raise SystemExit(f"Expected a 128x128 icon source, got {logo.size}")
 
 drawable = res / "drawable-nodpi"
 drawable.mkdir(parents=True, exist_ok=True)
