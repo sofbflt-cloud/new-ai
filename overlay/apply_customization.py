@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.38"
-APP_VERSION_CODE = 73
+APP_VERSION = "1.0.39"
+APP_VERSION_CODE = 74
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -2593,30 +2593,433 @@ def create_brand_assets() -> None:
 
 
 
-def configure_release_build_memory() -> None:
-    """Give release lint and R8 more heap and prevent parallel JVM memory spikes."""
+
+def update_mlkit_ksp_toolchain() -> None:
+    """Use the stable ML Kit schema processor and the current compatible KSP2 release."""
+    path = APP.parent / "gradle" / "libs.versions.toml"
+    content = read(path)
+    updates = {
+        r'(?m)^ksp\s*=\s*"2\.3\.6"\s*
+    """Normalize Gradle properties and remove duplicate heap entries before release builds."""
     path = APP.parent / "gradle.properties"
     if not path.exists():
         raise RuntimeError(f"Gradle properties file is missing: {path}")
-    content = read(path)
-    heap_args = "org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError"
-    heap_pattern = re.compile(r"(?m)^org\.gradle\.jvmargs=.*$")
-    if heap_pattern.search(content):
-        content = heap_pattern.sub(lambda _: heap_args, content, count=1)
-    else:
-        content = content.rstrip() + "\n" + heap_args + "\n"
-    for key, value in (
-        ("org.gradle.parallel", "false"),
-        ("org.gradle.workers.max", "1"),
-        ("kotlin.compiler.execution.strategy", "in-process"),
-    ):
-        pattern = re.compile(r"(?m)^" + re.escape(key) + r"=.*$")
-        line = f"{key}={value}"
-        if pattern.search(content):
-            content = pattern.sub(lambda _: line, content, count=1)
-        else:
-            content = content.rstrip() + "\n" + line + "\n"
+
+    properties = {
+        "org.gradle.jvmargs": "-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError",
+        "org.gradle.parallel": "false",
+        "org.gradle.workers.max": "1",
+        "kotlin.compiler.execution.strategy": "in-process",
+        "ksp.incremental": "false",
+    }
+    existing = read(path).splitlines()
+    output = []
+    written = set()
+    for line in existing:
+        stripped = line.strip()
+        if stripped and not stripped.startswith("#") and "=" in stripped:
+            key = stripped.split("=", 1)[0].strip()
+            if key in properties:
+                if key not in written:
+                    output.append(f"{key}={properties[key]}")
+                    written.add(key)
+                continue
+        output.append(line)
+
+    for key, value in properties.items():
+        if key not in written:
+            output.append(f"{key}={value}")
+    write(path, "\n".join(output).rstrip() + "\n")
+
+
+
+def update_model_allowlist() -> None:
+    allowlists = ROOT / "model_allowlists"
+    source = allowlists / "1_0_25.json"
+    if not source.exists():
+        raise RuntimeError("The upstream model allowlist 1_0_25.json was not found in the fetched source.")
+    raw_allowlist = read(source)
+    raw_allowlist = re.sub(r",\s*([}\]])", r"\1", raw_allowlist)
+    data = json.loads(raw_allowlist)
+
+    for model in data.get("models", []):
+        description = model.get("description", "")
+        description = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", description)
+        description = re.sub(r"https?://(?:ai\.google\.dev|developers\.google\.com|github\.com/google-ai-edge)/[^\s)]+", "", description)
+        model["description"] = description.strip()
+        learn_more = model.get("learnMoreUrl", "")
+        if any(host in learn_more for host in ("ai.google.dev", "developers.google.com", "github.com/google-ai-edge")):
+            model.pop("learnMoreUrl", None)
+
+    for model in data.get("models", []):
+        if model.get("name") == "EmbeddingGemma-2":
+            model["commitHash"] = "main"
+            model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+            # The optional sample archive endpoint is stale and returns HTTP 404.
+            # Samples are not required to run the embedding model, so keep its download independent.
+            model.pop("extraDataFiles", None)
+
+    qwen = {
+        "name": "Qwen3-0.6B",
+        "modelId": "litert-community/Qwen3-0.6B",
+        "modelFile": "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
+        "description": "Compact Qwen3 0.6B instruction model, quantized to 4-bit for on-device text generation. Suitable for chat and prompt experiments.",
+        "sizeInBytes": 343932928,
+        "minDeviceMemoryInGb": 4,
+        "commitHash": "main",
+        "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm?download=true",
+        "defaultConfig": {
+            "topK": 40,
+            "topP": 0.90,
+            "temperature": 0.55,
+            "maxTokens": 1024,
+            "accelerators": "gpu,cpu"
+        },
+        "taskTypes": ["llm_chat", "llm_prompt_lab"],
+        "bestForTaskTypes": ["llm_chat", "llm_prompt_lab"]
+    }
+    if not any(model.get("name") == qwen["name"] for model in data.get("models", [])):
+        data.setdefault("models", []).insert(0, qwen)
+
+    write(allowlists / f"{APP_VERSION.replace('.', '_')}.json", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def verify_customization() -> None:
+    manifest = read(APP / "src/main/AndroidManifest.xml")
+    gradle = read(APP / "build.gradle.kts")
+    strings = read(APP / "src/main/res/values/strings.xml")
+    allowlist = json.loads(read(ROOT / f"model_allowlists/{APP_VERSION.replace('.', '_')}.json"))
+
+    if 'android:label="@string/app_name"' not in manifest:
+        raise RuntimeError("Manifest label was not changed")
+    if NEW_PACKAGE not in gradle or f'versionName = "{APP_VERSION}"' not in gradle:
+        raise RuntimeError("Gradle package or version update failed")
+    if '<string name="app_name" translatable="false">Local AI</string>' not in strings:
+        if "name=\"app_name\"" not in strings or ">Local AI</string>" not in strings:
+            raise RuntimeError("Local AI app name string missing")
+    if not any(model.get("name") == "Qwen3-0.6B" for model in allowlist.get("models", [])):
+        raise RuntimeError("Qwen3-0.6B model entry missing")
+    settings_text = read(APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt")
+    model_list_text = read(APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelList.kt")
+    if "Third party licenses." in settings_text or "Terms of service" in settings_text:
+        raise RuntimeError("Removed settings sections are still visible")
+    if "api_doc" in model_list_text or "example_code" in model_list_text:
+        raise RuntimeError("Documentation/example links remain in model cards")
+    if not (APP / "src/main/res/values-ar/strings.xml").exists():
+        raise RuntimeError("Arabic translations are missing")
+    if not (APP / "src/main/res/values-fr/strings.xml").exists():
+        raise RuntimeError("French translations are missing")
+    validate_locale_resources()
+    if not (APP / "src/main/res/drawable/ic_local_ai_foreground.xml").exists():
+        raise RuntimeError("Native Local AI vector icon is missing")
+    if not (APP / "src/main/res/drawable/ic_local_ai_monochrome.xml").exists():
+        raise RuntimeError("Monochrome Local AI vector icon is missing")
+    if not (APP / "src/main/res/mipmap-anydpi-v26/ic_launcher.xml").exists():
+        raise RuntimeError("Adaptive launcher icon resource is missing")
+    if not (APP / "proguard-rules.pro").exists():
+        raise RuntimeError("Release ProGuard rules are missing")
+    model = next((item for item in allowlist.get("models", []) if item.get("name") == "EmbeddingGemma-2"), None)
+    if model is None:
+        raise RuntimeError("EmbeddingGemma-2 model entry missing")
+    expected_model_url = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+    if model.get("url") != expected_model_url or model.get("extraDataFiles"):
+        raise RuntimeError("EmbeddingGemma-2 download metadata is not release-ready")
+    if model.get("commitHash") != "main":
+        raise RuntimeError("EmbeddingGemma-2 revision metadata must match its canonical URL")
+    manifest_text = read(APP / "src/main/AndroidManifest.xml")
+    gradle_text = read(APP / "build.gradle.kts")
+    if "OssLicenses" in manifest_text or "play.services.oss.licenses" in gradle_text:
+        raise RuntimeError("Unused Google open-source license viewer remains")
+
+    import xml.etree.ElementTree as ET
+    for xml_path in APP.rglob("*.xml"):
+        if "build" in xml_path.parts:
+            continue
+        try:
+            ET.parse(xml_path)
+        except ET.ParseError as exc:
+            raise RuntimeError(f"Invalid XML in {xml_path}: {exc}") from exc
+
+
+def create_build_notes() -> None:
+    notes = """# Local AI build notes
+
+- Application ID: com.mouhamed.localai
+- Display name: Local AI
+- Version: 1.0.38
+- Compatible downloaded models run their inference on the device.
+- Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
+- Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
+- Keep the upstream Apache-2.0 license and copyright notices. Model weights have separate licenses.
+
+Build from Android/src/ with ./gradlew assembleRelease bundleRelease.
+"""
+    write(ROOT / "LOCAL_AI_BUILD.md", notes)
+
+
+def main() -> None:
+    replace_in_text_tree()
+    move_java_package_roots()
+    update_strings()
+    update_language_resources()
+    restore_translation_templates()
+    apply_reviewed_locale_fixes()
+    update_home()
+    optimize_startup_and_home()
+    update_settings()
+    restyle_settings_ui()
+    polish_settings_screen()
+    update_model_list_links()
+    unify_brand_palette()
+    update_chat_quality_prompt()
+    batch_chat_stream_updates()
+    update_typography()
+    update_locale_support()
+    update_gemma_notice()
+    update_manifest_and_gradle()
+    update_mlkit_ksp_toolchain()
+    configure_release_build_memory()
+    create_brand_assets()
+    update_model_allowlist()
+    create_build_notes()
+    verify_customization()
+    print("Local AI customization applied and static checks passed.")
+
+
+if __name__ == "__main__":
+    main()
+: 'ksp = "2.3.16"',
+        r'(?m)^mlkitGenaiSchema\s*=\s*"1\.0\.0-alpha2"\s*
+    """Normalize Gradle properties and remove duplicate heap entries before release builds."""
+    path = APP.parent / "gradle.properties"
+    if not path.exists():
+        raise RuntimeError(f"Gradle properties file is missing: {path}")
+
+    properties = {
+        "org.gradle.jvmargs": "-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError",
+        "org.gradle.parallel": "false",
+        "org.gradle.workers.max": "1",
+        "kotlin.compiler.execution.strategy": "in-process",
+        "ksp.incremental": "false",
+    }
+    existing = read(path).splitlines()
+    output = []
+    written = set()
+    for line in existing:
+        stripped = line.strip()
+        if stripped and not stripped.startswith("#") and "=" in stripped:
+            key = stripped.split("=", 1)[0].strip()
+            if key in properties:
+                if key not in written:
+                    output.append(f"{key}={properties[key]}")
+                    written.add(key)
+                continue
+        output.append(line)
+
+    for key, value in properties.items():
+        if key not in written:
+            output.append(f"{key}={value}")
+    write(path, "\n".join(output).rstrip() + "\n")
+
+
+
+def update_model_allowlist() -> None:
+    allowlists = ROOT / "model_allowlists"
+    source = allowlists / "1_0_25.json"
+    if not source.exists():
+        raise RuntimeError("The upstream model allowlist 1_0_25.json was not found in the fetched source.")
+    raw_allowlist = read(source)
+    raw_allowlist = re.sub(r",\s*([}\]])", r"\1", raw_allowlist)
+    data = json.loads(raw_allowlist)
+
+    for model in data.get("models", []):
+        description = model.get("description", "")
+        description = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", description)
+        description = re.sub(r"https?://(?:ai\.google\.dev|developers\.google\.com|github\.com/google-ai-edge)/[^\s)]+", "", description)
+        model["description"] = description.strip()
+        learn_more = model.get("learnMoreUrl", "")
+        if any(host in learn_more for host in ("ai.google.dev", "developers.google.com", "github.com/google-ai-edge")):
+            model.pop("learnMoreUrl", None)
+
+    for model in data.get("models", []):
+        if model.get("name") == "EmbeddingGemma-2":
+            model["commitHash"] = "main"
+            model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+            # The optional sample archive endpoint is stale and returns HTTP 404.
+            # Samples are not required to run the embedding model, so keep its download independent.
+            model.pop("extraDataFiles", None)
+
+    qwen = {
+        "name": "Qwen3-0.6B",
+        "modelId": "litert-community/Qwen3-0.6B",
+        "modelFile": "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
+        "description": "Compact Qwen3 0.6B instruction model, quantized to 4-bit for on-device text generation. Suitable for chat and prompt experiments.",
+        "sizeInBytes": 343932928,
+        "minDeviceMemoryInGb": 4,
+        "commitHash": "main",
+        "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm?download=true",
+        "defaultConfig": {
+            "topK": 40,
+            "topP": 0.90,
+            "temperature": 0.55,
+            "maxTokens": 1024,
+            "accelerators": "gpu,cpu"
+        },
+        "taskTypes": ["llm_chat", "llm_prompt_lab"],
+        "bestForTaskTypes": ["llm_chat", "llm_prompt_lab"]
+    }
+    if not any(model.get("name") == qwen["name"] for model in data.get("models", [])):
+        data.setdefault("models", []).insert(0, qwen)
+
+    write(allowlists / f"{APP_VERSION.replace('.', '_')}.json", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def verify_customization() -> None:
+    manifest = read(APP / "src/main/AndroidManifest.xml")
+    gradle = read(APP / "build.gradle.kts")
+    strings = read(APP / "src/main/res/values/strings.xml")
+    allowlist = json.loads(read(ROOT / f"model_allowlists/{APP_VERSION.replace('.', '_')}.json"))
+
+    if 'android:label="@string/app_name"' not in manifest:
+        raise RuntimeError("Manifest label was not changed")
+    if NEW_PACKAGE not in gradle or f'versionName = "{APP_VERSION}"' not in gradle:
+        raise RuntimeError("Gradle package or version update failed")
+    if '<string name="app_name" translatable="false">Local AI</string>' not in strings:
+        if "name=\"app_name\"" not in strings or ">Local AI</string>" not in strings:
+            raise RuntimeError("Local AI app name string missing")
+    if not any(model.get("name") == "Qwen3-0.6B" for model in allowlist.get("models", [])):
+        raise RuntimeError("Qwen3-0.6B model entry missing")
+    settings_text = read(APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt")
+    model_list_text = read(APP / "src/main/java/com/mouhamed/localai/ui/modelmanager/ModelList.kt")
+    if "Third party licenses." in settings_text or "Terms of service" in settings_text:
+        raise RuntimeError("Removed settings sections are still visible")
+    if "api_doc" in model_list_text or "example_code" in model_list_text:
+        raise RuntimeError("Documentation/example links remain in model cards")
+    if not (APP / "src/main/res/values-ar/strings.xml").exists():
+        raise RuntimeError("Arabic translations are missing")
+    if not (APP / "src/main/res/values-fr/strings.xml").exists():
+        raise RuntimeError("French translations are missing")
+    validate_locale_resources()
+    if not (APP / "src/main/res/drawable/ic_local_ai_foreground.xml").exists():
+        raise RuntimeError("Native Local AI vector icon is missing")
+    if not (APP / "src/main/res/drawable/ic_local_ai_monochrome.xml").exists():
+        raise RuntimeError("Monochrome Local AI vector icon is missing")
+    if not (APP / "src/main/res/mipmap-anydpi-v26/ic_launcher.xml").exists():
+        raise RuntimeError("Adaptive launcher icon resource is missing")
+    if not (APP / "proguard-rules.pro").exists():
+        raise RuntimeError("Release ProGuard rules are missing")
+    model = next((item for item in allowlist.get("models", []) if item.get("name") == "EmbeddingGemma-2"), None)
+    if model is None:
+        raise RuntimeError("EmbeddingGemma-2 model entry missing")
+    expected_model_url = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+    if model.get("url") != expected_model_url or model.get("extraDataFiles"):
+        raise RuntimeError("EmbeddingGemma-2 download metadata is not release-ready")
+    if model.get("commitHash") != "main":
+        raise RuntimeError("EmbeddingGemma-2 revision metadata must match its canonical URL")
+    manifest_text = read(APP / "src/main/AndroidManifest.xml")
+    gradle_text = read(APP / "build.gradle.kts")
+    if "OssLicenses" in manifest_text or "play.services.oss.licenses" in gradle_text:
+        raise RuntimeError("Unused Google open-source license viewer remains")
+
+    import xml.etree.ElementTree as ET
+    for xml_path in APP.rglob("*.xml"):
+        if "build" in xml_path.parts:
+            continue
+        try:
+            ET.parse(xml_path)
+        except ET.ParseError as exc:
+            raise RuntimeError(f"Invalid XML in {xml_path}: {exc}") from exc
+
+
+def create_build_notes() -> None:
+    notes = """# Local AI build notes
+
+- Application ID: com.mouhamed.localai
+- Display name: Local AI
+- Version: 1.0.38
+- Compatible downloaded models run their inference on the device.
+- Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
+- Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
+- Keep the upstream Apache-2.0 license and copyright notices. Model weights have separate licenses.
+
+Build from Android/src/ with ./gradlew assembleRelease bundleRelease.
+"""
+    write(ROOT / "LOCAL_AI_BUILD.md", notes)
+
+
+def main() -> None:
+    replace_in_text_tree()
+    move_java_package_roots()
+    update_strings()
+    update_language_resources()
+    restore_translation_templates()
+    apply_reviewed_locale_fixes()
+    update_home()
+    optimize_startup_and_home()
+    update_settings()
+    restyle_settings_ui()
+    polish_settings_screen()
+    update_model_list_links()
+    unify_brand_palette()
+    update_chat_quality_prompt()
+    batch_chat_stream_updates()
+    update_typography()
+    update_locale_support()
+    update_gemma_notice()
+    update_manifest_and_gradle()
+    configure_release_build_memory()
+    create_brand_assets()
+    update_model_allowlist()
+    create_build_notes()
+    verify_customization()
+    print("Local AI customization applied and static checks passed.")
+
+
+if __name__ == "__main__":
+    main()
+: 'mlkitGenaiSchema = "1.0.0"',
+    }
+    for pattern, replacement in updates.items():
+        content, count = re.subn(pattern, replacement, content, count=1)
+        if count != 1 and replacement not in content:
+            raise RuntimeError(f"Could not update ML Kit/KSP version catalog entry: {replacement}")
+    if 'ksp = "2.3.16"' not in content or 'mlkitGenaiSchema = "1.0.0"' not in content:
+        raise RuntimeError("The stable ML Kit schema/KSP toolchain was not applied.")
     write(path, content)
+
+
+def configure_release_build_memory() -> None:
+    """Normalize Gradle properties and remove duplicate heap entries before release builds."""
+    path = APP.parent / "gradle.properties"
+    if not path.exists():
+        raise RuntimeError(f"Gradle properties file is missing: {path}")
+
+    properties = {
+        "org.gradle.jvmargs": "-Xmx8g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError",
+        "org.gradle.parallel": "false",
+        "org.gradle.workers.max": "1",
+        "kotlin.compiler.execution.strategy": "in-process",
+        "ksp.incremental": "false",
+    }
+    existing = read(path).splitlines()
+    output = []
+    written = set()
+    for line in existing:
+        stripped = line.strip()
+        if stripped and not stripped.startswith("#") and "=" in stripped:
+            key = stripped.split("=", 1)[0].strip()
+            if key in properties:
+                if key not in written:
+                    output.append(f"{key}={properties[key]}")
+                    written.add(key)
+                continue
+        output.append(line)
+
+    for key, value in properties.items():
+        if key not in written:
+            output.append(f"{key}={value}")
+    write(path, "\n".join(output).rstrip() + "\n")
+
 
 
 def update_model_allowlist() -> None:
