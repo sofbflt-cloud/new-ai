@@ -156,7 +156,7 @@ def update_language_resources() -> None:
         "about_local_ai_description": "Download compatible AI models and run them directly on your phone. After a model is downloaded, supported conversations can run locally on your device.",
         "developer_label": "Developer: Muhammad",
         "telegram_contact": "Contact the developer on Telegram",
-        "telegram_channel": "Developer's Telegram channel",
+        "telegram_channel": "Local AI developer channel on Telegram",
         "home_intro_text": "Download a compatible AI model once, then chat and explore its capabilities directly on your phone. Supported models can run offline after download.",
     }
     for key, value in additions.items():
@@ -459,6 +459,10 @@ def update_strings() -> None:
         "tos_dialog_body": "By using Local AI, you agree to use the app responsibly. Each AI model may have separate license and usage requirements. Optional usage analytics can be managed in Settings.",
         "model_unavailable_speech_services_outdated": "Speech services are missing or outdated. Update your speech provider to use this feature.",
         "model_selection_system_asr_info": "Uses Android built-in on-device speech recognition.",
+        "aicore_agent_chat_only_intro": "Chat directly with the on-device AI model.",
+        "supported_languages_info_tooltip": "Language downloads are managed by the speech service on your device. Open its app settings to manage installed languages.",
+        "speech_engine_error_outdated_message": "This model needs a newer version of your device speech service. Update it from your app store, then try again.",
+        "dino_game_ai_lane_label_aicore": "AI · On-device model",
         "promo_gemma4_description": "Gemma 4 brings capable on-device AI to phones and edge devices.",
         "gemma4_intro_part_1": "Discover on-device AI models from the",
         "gemma4_intro_part_2": ", including",
