@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.42"
-APP_VERSION_CODE = 77
+APP_VERSION = "1.0.43"
+APP_VERSION_CODE = 78
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -2638,24 +2638,26 @@ def update_mlkit_ksp_toolchain() -> None:
 
 
 def configure_release_build_memory() -> None:
-    """Normalize Gradle memory while keeping KSP on its own Kotlin daemon."""
+    """Give the Kotlin compiler one bounded heap instead of starving its separate daemon."""
     path = APP.parent / "gradle.properties"
     if not path.exists():
         raise RuntimeError(f"Gradle properties file is missing: {path}")
     content = read(path)
     properties = {
-        "org.gradle.jvmargs": "-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError",
+        # GitHub-hosted Ubuntu runners have a finite memory budget. In-process
+        # compilation lets Kotlin use the Gradle heap instead of a separate 1 GB daemon.
+        "org.gradle.jvmargs": "-Xmx5g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError",
         "org.gradle.parallel": "false",
         "org.gradle.workers.max": "1",
-        "kotlin.daemon.jvmargs": "-Xmx1g -XX:MaxMetaspaceSize=512m",
+        "kotlin.compiler.execution.strategy": "in-process",
         "ksp.incremental": "false",
     }
-    for key in (*properties.keys(), "kotlin.compiler.execution.strategy"):
-        content = re.sub(r"(?m)^" + re.escape(key) + r"=.*(?:\n|$)", "", content)
+    for key in (*properties.keys(), "kotlin.daemon.jvmargs"):
+        content = re.sub(r"(?m)^" + re.escape(key) + r"=.*(?:\\n|$)", "", content)
     content = content.rstrip()
     for key, value in properties.items():
-        content += f"\n{key}={value}"
-    write(path, content + "\n")
+        content += f"\\n{key}={value}"
+    write(path, content + "\\n")
 
 
 def update_model_allowlist() -> None:
