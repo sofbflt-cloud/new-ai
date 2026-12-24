@@ -76,6 +76,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Verify EmbeddingGemma 2 download endpoint
+        shell: bash
+        run: |
+          MODEL_URL="https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+          curl --fail --location --silent --show-error --head --max-time 90 "$MODEL_URL" >/dev/null
+          echo "EmbeddingGemma 2 model endpoint is reachable."
+
       - name: Build Local AI release APK and App Bundle
         working-directory: Android/src
         env:
@@ -104,7 +111,7 @@ jobs:
       - name: Verify and upload release outputs
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.34-release
+          name: Local-AI-1.0.35-release
           path: |
             Android/src/app/build/outputs/apk/release/app-release.apk
             Android/src/app/build/outputs/bundle/release/app-release.aab
@@ -114,12 +121,12 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.34
-          name: Local AI v1.0.34
+          tag_name: local-ai-v1.0.35
+          name: Local AI v1.0.35
           body: |
             Local AI Android build.
 
-            Includes a native vector launcher icon, a full-window settings screen, a restrained navy/teal icon system, a pinned EmbeddingGemma 2 URL without the stale optional sample archive, checked Arabic/French resources, and the R8 configuration fix.
+            Includes a redesigned native vector launcher icon, a rounded full-window settings page, coordinated muted icon accents, a verified current EmbeddingGemma 2 download endpoint, reviewed Arabic/French UI labels, and increased Gradle memory for release lint/R8.
             The release APK and Android App Bundle use R8 and resource shrinking. A persistent upload keystore is required for Play Console publication and reliable signed updates; without it, the workflow uses the temporary GitHub debug signing key for clean installs only.
           files: |
             Android/src/app/build/outputs/apk/release/app-release.apk

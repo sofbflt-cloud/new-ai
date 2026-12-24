@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.34"
-APP_VERSION_CODE = 69
+APP_VERSION = "1.0.35"
+APP_VERSION_CODE = 70
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -925,6 +925,77 @@ def apply_reviewed_locale_fixes() -> None:
         "dino_game_control_sprint": "COURSE",
         "dino_game_action_sprint": "SPRINTER",
     })
+    translations["ar"].update({
+        "category_agents": "الوكلاء",
+        "secret": "المفتاح السري",
+        "test": "اختبار",
+        "blur_normal_label": "عادي",
+        "collage": "تجميعة صور",
+        "tab_collage": "تجميعة الصور",
+        "horizontal": "أفقي",
+        "vertical": "عمودي",
+        "mcp_tool_description": "وصف الأداة",
+        "sensitive_data_skill_script_label": "النص البرمجي",
+        "cd_menu": "القائمة",
+        "prompt_lab_label_style": "النمط",
+        "smartalbum_pause": "إيقاف مؤقت",
+        "smartalbum_pause_camera": "إيقاف الكاميرا مؤقتًا",
+        "videomomentfinder_cd_pause": "إيقاف مؤقت",
+        "videomomentfinder_config_preset_action": "الإجراء",
+        "tts_pause": "إيقاف مؤقت",
+        "live_metrics_tokens": "الرموز",
+        "live_metrics_ram": "ذاكرة RAM",
+        "live_metrics_decode_speed_format": "%1$.1f رمز/ث",
+        "live_metrics_speed_empty": "-- رمز/ث",
+        "live_metrics_power_w_format": "%1$.2f واط",
+        "live_metrics_power_mw_format": "%1$.0f ملي واط",
+        "live_metrics_context_usage_empty_format": "-- / %1$d",
+        "model_tag_asr": "التعرّف على الكلام",
+        "model_tag_tts": "تحويل النص إلى كلام",
+        "dino_game_ai_lane_label": "الذكاء الاصطناعي · EmbeddingGemma-2",
+        "dino_game_ai_lane_latency_format": "⚡ محرك قرار MediaPipe · %1$d مللي ثانية",
+        "dino_game_ai_lane_latency_format_aicore": "⚡ محرك قرار ML Kit · %1$d مللي ثانية",
+        "dino_game_latency_ms_format": "%1$d مللي ثانية",
+        "dino_game_input_vision_short": "الرؤية",
+        "dino_game_spawn_bird_low": "+ مسيّرة",
+        "photocheck_photo_short_button": "صورة",
+        "decision_lab_question_prompt_label": "السؤال",
+        "decision_lab_question_options_label": "الخيارات",
+        "decision_lab_question_type_score": "النتيجة",
+    })
+    translations["fr"].update({
+        "category_llm": "Modèles de langage",
+        "category_agents": "Agents IA",
+        "description_required": "Description obligatoire*",
+        "drawer_notifications_label": "Alertes",
+        "notifications_title": "Alertes",
+        "instructions": "Consignes",
+        "secret": "Clé secrète",
+        "test": "Tester",
+        "xrteacher_game_unique_label": "Mot unique",
+        "blur_normal_label": "Standard",
+        "collage": "Mosaïque",
+        "tab_collage": "Mosaïque",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical",
+        "mcp_tool_description": "Description de l’outil",
+        "cd_menu": "Menu principal",
+        "prompt_lab_label_style": "Style de réponse",
+        "live_metrics_tokens": "Jetons",
+        "live_metrics_decode_speed_format": "%1$.1f jetons/s",
+        "live_metrics_speed_empty": "-- jetons/s",
+        "live_metrics_ram": "Mémoire RAM",
+        "live_metrics_power_w_format": "%1$.2f W",
+        "model_tag_asr": "Reconnaissance vocale",
+        "model_tag_tts": "Synthèse vocale",
+        "dino_game_ai_lane_label": "IA · EmbeddingGemma-2",
+        "dino_game_ai_lane_latency_format": "⚡ Moteur de décision MediaPipe · %1$d ms",
+        "dino_game_ai_lane_latency_format_aicore": "⚡ Moteur de décision ML Kit · %1$d ms",
+        "dino_game_latency_ms_format": "%1$d ms",
+        "dino_game_obstacle_badge_cluster": "GROUPE",
+        "dino_game_input_vision_short": "Visuel",
+        "decision_lab_question_options_label": "Choix",
+    })
     do_not_translate = {
         "app_name", "app_name_first_part", "app_name_second_part",
         "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp",
@@ -976,6 +1047,39 @@ def validate_locale_resources() -> None:
     }
     base_plurals = {node.attrib.get("name"): node for node in base_root.findall("plurals")}
     base_arrays = {node.attrib.get("name"): node for node in base_root.findall("string-array")}
+    required_localized = {
+        "ar": {
+            "secret", "test", "blur_normal_label", "collage", "tab_collage",
+            "mcp_tool_description", "cd_menu", "live_metrics_decode_speed_format",
+            "live_metrics_speed_empty", "model_tag_asr", "model_tag_tts",
+            "dino_game_ai_lane_label", "dino_game_ai_lane_latency_format",
+            "dino_game_latency_ms_format", "decision_lab_question_type_score",
+        },
+        "fr": {
+            "category_llm", "category_agents", "instructions", "secret", "test",
+            "xrteacher_game_unique_label", "blur_normal_label", "collage",
+            "tab_collage", "live_metrics_decode_speed_format", "live_metrics_speed_empty",
+            "model_tag_asr", "model_tag_tts", "dino_game_ai_lane_label",
+            "dino_game_ai_lane_latency_format", "dino_game_obstacle_badge_cluster",
+            "decision_lab_question_options_label",
+        },
+    }
+    for locale, keys in required_localized.items():
+        locale_root = ET.parse(APP / f"src/main/res/values-{locale}/strings.xml").getroot()
+        locale_values = {
+            node.attrib.get("name"): "".join(node.itertext()).strip()
+            for node in locale_root.findall("string")
+        }
+        base_values = {
+            node.attrib.get("name"): "".join(node.itertext()).strip()
+            for node in base_root.findall("string")
+        }
+        for key in keys:
+            if key not in locale_values or not locale_values[key]:
+                raise RuntimeError(f"{locale}: required localized string is missing: {key}")
+            if locale_values[key] == base_values.get(key):
+                raise RuntimeError(f"{locale}: untranslated English UI string: {key}")
+
     placeholder_re = re.compile(r"%(?:[0-9]+\$)?[sdif]")
     for locale in ("ar", "fr"):
         root = ET.parse(APP / f"src/main/res/values-{locale}/strings.xml").getroot()
@@ -1741,16 +1845,27 @@ def polish_settings_screen() -> None:
     outer = "Modifier.fillMaxSize().padding(10.dp).clickable("
     if outer not in text:
         raise RuntimeError("Full-screen settings container marker was not found.")
-    text = text.replace(outer, "Modifier.fillMaxSize().clickable(", 1)
-    text = text.replace(
-        "shape = RoundedCornerShape(28.dp),",
-        "shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp),",
-        1,
-    )
+    text = text.replace(outer, "Modifier.fillMaxSize().padding(8.dp).clickable(", 1)
+    # Keep all four corners rounded for a balanced full-window settings page.
     text = text.replace("Color(0xFF527CB8)", "Color(0xFF365B83)")
     text = text.replace("Color(0xFFEAF1FA)", "Color(0xFFEAF1F6)")
     text = text.replace("Color(0xFFD7E2F1)", "Color(0xFFD6E0EA)")
     text = text.replace("Color(0xFF7664A8)", "Color(0xFF365B83)")
+    text = text.replace(
+        "icon = Icons.Rounded.Info,\n                accent = Color(0xFF365B83),\n                iconBackground = Color(0xFFEAF1F6),",
+        "icon = Icons.Rounded.Info,\n                accent = Color(0xFFAD8135),\n                iconBackground = Color(0xFFF6F0E4),",
+        1,
+    )
+    text = text.replace(
+        "Box(modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape).padding(10.dp))",
+        "Box(modifier = Modifier.background(Color(0xFFEAF3F1), CircleShape).padding(10.dp))",
+        1,
+    )
+    text = text.replace(
+        "Icon(Icons.Rounded.Analytics, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)",
+        "Icon(Icons.Rounded.Analytics, contentDescription = null, tint = Color(0xFF4D807A))",
+        1,
+    )
     text = text.replace("Color(0xFFF0EDF8)", "Color(0xFFEAF1F6)")
     text = text.replace("Color(0xFF258F88)", "Color(0xFF4D807A)")
     text = text.replace("Color(0xFF248A9B)", "Color(0xFF4D807A)")
@@ -2403,35 +2518,21 @@ def create_brand_assets() -> None:
     android:viewportHeight="108">
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#F4F6F8"
-        android:strokeWidth="5.2"
+        android:strokeColor="#F4F7FB"
+        android:strokeWidth="6.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M54,19 C41,19 35,30 41,42 L54,54 L67,42 C73,30 67,19 54,19 Z" />
+        android:pathData="M25,59 C22,43 32,28 48,24 C63,20 78,28 83,43 C87,55 80,66 69,74" />
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#F4F6F8"
-        android:strokeWidth="5.2"
+        android:strokeColor="#4CB8AE"
+        android:strokeWidth="6.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M89,54 C89,41 78,35 66,41 L54,54 L66,67 C78,73 89,67 89,54 Z" />
+        android:pathData="M83,49 C86,65 76,80 60,84 C45,88 30,80 25,65 C21,53 28,42 39,34" />
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#F4F6F8"
-        android:strokeWidth="5.2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M54,89 C67,89 73,78 67,66 L54,54 L41,66 C35,78 41,89 54,89 Z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#F4F6F8"
-        android:strokeWidth="5.2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M19,54 C19,67 30,73 42,67 L54,54 L42,41 C30,35 19,41 19,54 Z" />
-    <path
-        android:fillColor="#F4F6F8"
-        android:pathData="M54,45 L63,54 L54,63 L45,54 Z" />
+        android:fillColor="#D6B36A"
+        android:pathData="M54,39 C56,47 60,51 69,54 C60,57 56,61 54,69 C51,61 47,57 39,54 C47,51 51,47 54,39 Z" />
 </vector>
 """
     monochrome = """<?xml version="1.0" encoding="utf-8"?>
@@ -2440,11 +2541,9 @@ def create_brand_assets() -> None:
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,19 C41,19 35,30 41,42 L54,54 L67,42 C73,30 67,19 54,19 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M89,54 C89,41 78,35 66,41 L54,54 L66,67 C78,73 89,67 89,54 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,89 C67,89 73,78 67,66 L54,54 L41,66 C35,78 41,89 54,89 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M19,54 C19,67 30,73 42,67 L54,54 L42,41 C30,35 19,41 19,54 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,45 L63,54 L54,63 L45,54 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M25,59 C22,43 32,28 48,24 C63,20 78,28 83,43 C87,55 80,66 69,74" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M83,49 C86,65 76,80 60,84 C45,88 30,80 25,65 C21,53 28,42 39,34" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,39 C56,47 60,51 69,54 C60,57 56,61 54,69 C51,61 47,57 39,54 C47,51 51,47 54,39 Z" />
 </vector>
 """
     write(drawable / "ic_local_ai_foreground.xml", foreground)
@@ -2489,6 +2588,33 @@ def create_brand_assets() -> None:
 
 
 
+
+def configure_release_build_memory() -> None:
+    """Give release lint and R8 more heap and prevent parallel JVM memory spikes."""
+    path = APP.parent / "gradle.properties"
+    if not path.exists():
+        raise RuntimeError(f"Gradle properties file is missing: {path}")
+    content = read(path)
+    heap_args = "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -XX:+HeapDumpOnOutOfMemoryError"
+    heap_pattern = re.compile(r"(?m)^org\.gradle\.jvmargs=.*$")
+    if heap_pattern.search(content):
+        content = heap_pattern.sub(lambda _: heap_args, content, count=1)
+    else:
+        content = content.rstrip() + "\n" + heap_args + "\n"
+    for key, value in (
+        ("org.gradle.parallel", "false"),
+        ("org.gradle.workers.max", "1"),
+        ("kotlin.compiler.execution.strategy", "in-process"),
+    ):
+        pattern = re.compile(r"(?m)^" + re.escape(key) + r"=.*$")
+        line = f"{key}={value}"
+        if pattern.search(content):
+            content = pattern.sub(lambda _: line, content, count=1)
+        else:
+            content = content.rstrip() + "\n" + line + "\n"
+    write(path, content)
+
+
 def update_model_allowlist() -> None:
     allowlists = ROOT / "model_allowlists"
     source = allowlists / "1_0_25.json"
@@ -2510,7 +2636,7 @@ def update_model_allowlist() -> None:
     for model in data.get("models", []):
         if model.get("name") == "EmbeddingGemma-2":
             model["commitHash"] = "86b903a293f96d042bb92e1b7af333d94114458f"
-            model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/86b903a293f96d042bb92e1b7af333d94114458f/embeddinggemma-2-740m.litertlm?download=true"
+            model["url"] = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
             # The optional sample archive endpoint is stale and returns HTTP 404.
             # Samples are not required to run the embedding model, so keep its download independent.
             model.pop("extraDataFiles", None)
@@ -2577,7 +2703,7 @@ def verify_customization() -> None:
     model = next((item for item in allowlist.get("models", []) if item.get("name") == "EmbeddingGemma-2"), None)
     if model is None:
         raise RuntimeError("EmbeddingGemma-2 model entry missing")
-    expected_model_url = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/86b903a293f96d042bb92e1b7af333d94114458f/embeddinggemma-2-740m.litertlm?download=true"
+    expected_model_url = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
     if model.get("url") != expected_model_url or model.get("extraDataFiles"):
         raise RuntimeError("EmbeddingGemma-2 download metadata is not release-ready")
     manifest_text = read(APP / "src/main/AndroidManifest.xml")
@@ -2600,7 +2726,7 @@ def create_build_notes() -> None:
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.33
+- Version: 1.0.35
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
@@ -2631,6 +2757,7 @@ def main() -> None:
     update_locale_support()
     update_gemma_notice()
     update_manifest_and_gradle()
+    configure_release_build_memory()
     create_brand_assets()
     update_model_allowlist()
     create_build_notes()
