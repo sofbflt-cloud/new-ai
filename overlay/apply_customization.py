@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.28"
-APP_VERSION_CODE = 63
+APP_VERSION = "1.0.29"
+APP_VERSION_CODE = 64
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -158,6 +158,10 @@ def update_language_resources() -> None:
         "telegram_contact": "Contact the developer on Telegram",
         "telegram_channel": "Local AI developer channel on Telegram",
         "home_intro_text": "Download a compatible AI model once, then chat and explore its capabilities directly on your phone. Supported models can run offline after download.",
+        "privacy_policy_title": "Privacy policy",
+        "terms_of_use_title": "Terms of use",
+        "privacy_policy_body": "Local AI is designed to run compatible downloaded models on your device. When you chat with a fully local model, the prompt and response are processed by that model on your phone.\n\nInternet is used to browse and download model files and may be required for optional connected services. Model hosting providers receive normal network requests needed for downloads.\n\nIf you enable Usage diagnostics in Settings, the app may send anonymous usage and diagnostic signals through its analytics component. You can turn this option off in Settings.\n\nWhen you connect third-party tools, MCP servers, or skills, information required by those services may be sent to their operators. Review their privacy terms before sharing personal or confidential information.\n\nThe app stores preferences and downloaded model files locally. Third-party models and services may follow different privacy practices.",
+        "terms_of_use_body": "Use Local AI lawfully and responsibly. AI output can be inaccurate, incomplete, biased, or inappropriate. Verify important information and do not treat output as professional advice.\n\nEach model has its own license and usage restrictions. Check the model license before downloading or using it. You are responsible for complying with those terms.\n\nDownloading models and using connected services may require internet access and may be subject to provider terms, fees, and availability.\n\nDo not use the app or connected tools to violate laws, infringe rights, distribute malware, or access data without authorization.\n\nThe app and third-party components are provided as available. Features and model performance vary by device hardware, memory, and third-party availability.",
     }
     for key, value in additions.items():
         if re.search(r'<string\s+name="' + re.escape(key) + r'"', base_xml):
@@ -181,6 +185,10 @@ def update_language_resources() -> None:
             "telegram_contact": "التواصل مع المطوّر عبر تيليجرام",
             "telegram_channel": "قناة المطوّر على تيليجرام",
             "home_intro_text": "نزّل نموذج ذكاء اصطناعي متوافقًا مرة واحدة، ثم تحدث واستكشف إمكاناته مباشرة على هاتفك. تعمل النماذج المدعومة دون اتصال بعد تنزيلها.",
+            "privacy_policy_title": "سياسة الخصوصية",
+            "terms_of_use_title": "شروط الاستخدام",
+            "privacy_policy_body": "صُمّم Local AI لتشغيل نماذج الذكاء الاصطناعي المتوافقة بعد تنزيلها على جهازك. عند استخدام نموذج محلي بالكامل، تتم معالجة رسالتك والرد على هاتفك.\n\nيُستخدم الإنترنت لتصفح ملفات النماذج وتنزيلها، وقد يلزم لبعض الخدمات المتصلة الاختيارية. وتتلقى مواقع استضافة النماذج طلبات الشبكة اللازمة للتنزيل.\n\nعند تفعيل خيار تشخيص الاستخدام في الإعدادات، قد يرسل التطبيق إشارات استخدام وتشخيص مجهولة عبر مكوّن التحليلات. يمكنك إيقاف هذا الخيار من الإعدادات.\n\nعند ربط أدوات أو خوادم MCP أو مهارات من جهات خارجية، قد تُرسل المعلومات اللازمة إلى مشغّلي تلك الخدمات. راجع سياساتهم قبل مشاركة معلومات شخصية أو سرية.\n\nيحفظ التطبيق التفضيلات وملفات النماذج التي تم تنزيلها محليًا. وقد تتبع النماذج والخدمات الخارجية ممارسات خصوصية مختلفة.",
+            "terms_of_use_body": "استخدم Local AI بطريقة قانونية ومسؤولة. قد تكون مخرجات الذكاء الاصطناعي غير دقيقة أو ناقصة أو متحيزة أو غير مناسبة. تحقق من المعلومات المهمة ولا تعتبر المخرجات استشارة مهنية.\n\nلكل نموذج ترخيص وقيود استخدام خاصة به. راجع ترخيص النموذج قبل تنزيله أو استخدامه، وتتحمل مسؤولية الالتزام بشروطه.\n\nقد يتطلب تنزيل النماذج واستخدام الخدمات المتصلة اتصالًا بالإنترنت، وقد يخضع لشروط المزوّد ورسومه ومدى توفر خدماته.\n\nلا تستخدم التطبيق أو الأدوات المتصلة لمخالفة القانون أو انتهاك الحقوق أو نشر البرمجيات الضارة أو الوصول إلى بيانات دون تصريح.\n\nيُقدّم التطبيق والمكونات الخارجية حسب توفرها. وتختلف الميزات وأداء النماذج بحسب عتاد الجهاز والذاكرة وتوفر خدمات الجهات الخارجية.",
             "drawer_settings_label": "الإعدادات",
             "theme_title": "المظهر",
             "theme_auto": "تلقائي",
@@ -285,6 +293,10 @@ def update_language_resources() -> None:
             "telegram_contact": "Contacter le développeur sur Telegram",
             "telegram_channel": "Chaîne Telegram du développeur",
             "home_intro_text": "Téléchargez un modèle d’IA compatible, puis discutez et découvrez ses capacités directement sur votre téléphone. Les modèles compatibles fonctionnent hors ligne après le téléchargement.",
+            "privacy_policy_title": "Politique de confidentialité",
+            "terms_of_use_title": "Conditions d’utilisation",
+            "privacy_policy_body": "Local AI est conçu pour exécuter sur votre appareil les modèles compatibles que vous avez téléchargés. Avec un modèle entièrement local, votre message et la réponse sont traités sur votre téléphone.\n\nInternet sert à parcourir et télécharger les fichiers des modèles et peut être nécessaire pour certains services connectés facultatifs. Les hébergeurs reçoivent les requêtes réseau nécessaires au téléchargement.\n\nSi vous activez les diagnostics d’utilisation dans les paramètres, l’application peut envoyer des signaux anonymes d’utilisation et de diagnostic via son composant d’analyse. Vous pouvez désactiver cette option dans les paramètres.\n\nLorsque vous connectez des outils tiers, des serveurs MCP ou des compétences, les informations nécessaires peuvent être transmises à leurs opérateurs. Consultez leurs politiques avant de partager des informations personnelles ou confidentielles.\n\nL’application conserve localement les préférences et les fichiers de modèles téléchargés. Les modèles et services tiers peuvent appliquer des pratiques différentes.",
+            "terms_of_use_body": "Utilisez Local AI de manière légale et responsable. Les réponses de l’IA peuvent être inexactes, incomplètes, biaisées ou inappropriées. Vérifiez les informations importantes et ne considérez pas ces réponses comme un conseil professionnel.\n\nChaque modèle possède sa propre licence et ses propres restrictions. Consultez sa licence avant de le télécharger ou de l’utiliser. Vous êtes responsable du respect de ces conditions.\n\nLe téléchargement de modèles et l’utilisation de services connectés peuvent nécessiter Internet et être soumis aux conditions, frais et disponibilités des fournisseurs.\n\nN’utilisez pas l’application ou les outils connectés pour enfreindre la loi, violer des droits, diffuser des logiciels malveillants ou accéder à des données sans autorisation.\n\nL’application et les composants tiers sont fournis selon leur disponibilité. Les fonctions et performances varient selon le matériel, la mémoire et les services tiers.",
             "drawer_settings_label": "Paramètres",
             "theme_title": "Apparence",
             "theme_auto": "Automatique",
@@ -553,7 +565,8 @@ def update_settings() -> None:
     text = text.replace("import com.mouhamed.localai.BuildConfig\n", "import com.mouhamed.localai.AppLanguage\nimport com.mouhamed.localai.BuildConfig\n")
     text = text.replace("import com.mouhamed.localai.ui.common.tos.AppTosDialog\n", "")
     text = text.replace("  var showTos by remember { mutableStateOf(false) }\n", "")
-    text = text.replace(") {\n  var selectedTheme by remember", ") {\n  val context = LocalContext.current\n  var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }\n  var selectedTheme by remember")
+    text = text.replace(") {\n  var selectedTheme by remember", ") {\n  val context = LocalContext.current\n  var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }
+  var legalPage by remember { mutableStateOf<String?>(null) }\n  var selectedTheme by remember")
     text = text.replace("          val context = LocalContext.current\n", "")
 
     if "import androidx.compose.ui.window.DialogProperties" not in text:
@@ -697,6 +710,22 @@ def update_settings() -> None:
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
               )
+              OutlinedButton(
+                onClick = { legalPage = "privacy" },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(12.dp),
+              ) {
+                Text(stringResource(R.string.privacy_policy_title), fontWeight = FontWeight.SemiBold)
+              }
+              OutlinedButton(
+                onClick = { legalPage = "terms" },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(12.dp),
+              ) {
+                Text(stringResource(R.string.terms_of_use_title), fontWeight = FontWeight.SemiBold)
+              }
             }
           }
 
@@ -721,6 +750,43 @@ def update_settings() -> None:
         "Button(onClick = { onDismissed() }) { Text(stringResource(R.string.close)) }",
         "OutlinedButton(\n            onClick = { onDismissed() },\n            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),\n            shape = RoundedCornerShape(12.dp),\n          ) { Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold) }",
     )
+    write(path, text)
+
+    marker = "\n}\n\n@StringRes\nprivate fun themeLabelRes"
+    legal_page_code = """
+  legalPage?.let { page ->
+    val isPrivacy = page == "privacy"
+    LegalDocumentDialog(
+      title = stringResource(if (isPrivacy) R.string.privacy_policy_title else R.string.terms_of_use_title),
+      body = stringResource(if (isPrivacy) R.string.privacy_policy_body else R.string.terms_of_use_body),
+      onDismissed = { legalPage = null },
+    )
+  }
+}
+
+@Composable
+private fun LegalDocumentDialog(title: String, body: String, onDismissed: () -> Unit) {
+  Dialog(onDismissRequest = onDismissed, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Card(modifier = Modifier.fillMaxSize(), shape = RoundedCornerShape(0.dp)) {
+      Column(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+          OutlinedButton(onClick = onDismissed, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), shape = RoundedCornerShape(12.dp)) {
+            Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold)
+          }
+        }
+      }
+    }
+  }
+}
+
+@StringRes
+private fun themeLabelRes
+"""
+    if marker not in text:
+        raise RuntimeError("Settings legal-page insertion marker was not found")
+    text = text.replace(marker, "\n" + legal_page_code, 1)
     write(path, text)
 
 
@@ -930,56 +996,58 @@ def write_png(path: Path, size: int, mode: str) -> None:
 
 
 def create_brand_assets() -> None:
+    from PIL import Image
+
     res = APP / "src/main/res"
-    icon_source = Path(__file__).resolve().parent / "assets/local_ai_foreground.png.b64"
-    if not icon_source.exists():
-        raise RuntimeError("Replacement Local AI icon asset is missing")
-    icon_target = res / "drawable-nodpi/ic_local_ai_foreground.png"
-    icon_target.parent.mkdir(parents=True, exist_ok=True)
-    icon_target.write_bytes(base64.b64decode(read(icon_source).strip()))
-    drawable_dir = res / "drawable"
-    for old_name in (
-        "ic_local_ai_foreground.xml",
-        "icon.xml",
-        "logo.xml",
-        "splash_screen_animated_icon.xml",
-    ):
-        old_path = drawable_dir / old_name
-        if old_path.exists():
-            old_path.unlink()
+    assets = Path(__file__).resolve().parent / "assets"
+    foreground_source = assets / "local_ai_foreground.png"
+    splash_source = assets / "local_ai_splash.png"
+    if not foreground_source.exists() or not splash_source.exists():
+        raise RuntimeError("Local AI icon source images are missing")
 
-    nodpi_dir = res / "drawable-nodpi"
-    nodpi_dir.mkdir(parents=True, exist_ok=True)
-    for icon_name in (
-        "ic_local_ai_foreground.png",
-        "icon.png",
-        "logo.png",
-        "splash_screen_animated_icon.png",
-    ):
-        (nodpi_dir / icon_name).write_bytes(png_bytes)
+    foreground = Image.open(foreground_source).convert("RGBA")
+    splash = Image.open(splash_source).convert("RGBA")
+    foreground_target = res / "drawable-nodpi/ic_local_ai_foreground.png"
+    foreground_target.parent.mkdir(parents=True, exist_ok=True)
+    foreground.save(foreground_target, format="PNG", optimize=True)
 
-    adaptive = '''<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-  <background android:drawable="@color/ic_launcher_background" />
-  <foreground android:drawable="@drawable/ic_local_ai_foreground" />
-  <monochrome android:drawable="@drawable/ic_local_ai_foreground" />
-</adaptive-icon>
-'''
-    write(res / "mipmap-anydpi-v26/ic_launcher.xml", adaptive)
-
-    bg_path = res / "values/ic_launcher_background.xml"
-    if bg_path.exists():
-        bg = read(bg_path)
-        bg = re.sub(r"#[0-9A-Fa-f]{6,8}", "#111827", bg)
-        write(bg_path, bg)
+    monochrome = Image.new("RGBA", foreground.size, (255, 255, 255, 0))
+    monochrome.putalpha(foreground.getchannel("A"))
+    monochrome.save(res / "drawable-nodpi/ic_local_ai_monochrome.png", format="PNG", optimize=True)
+    splash.save(res / "drawable-nodpi/splash_screen_animated_icon.png", format="PNG", optimize=True)
+    for name in ("icon.png", "logo.png"):
+        foreground.save(res / "drawable-nodpi" / name, format="PNG", optimize=True)
 
     for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
         folder = res / f"mipmap-{density}"
-        write_png(folder / "ic_launcher.png", size, "combined")
-        write_png(folder / "ic_launcher_background.png", size, "background")
-        write_png(folder / "ic_launcher_foreground.png", size, "foreground")
-        write_png(folder / "ic_launcher_monochrome.png", size, "monochrome")
+        folder.mkdir(parents=True, exist_ok=True)
+        fg = foreground.resize((size, size), Image.Resampling.LANCZOS)
+        mono = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+        mono.putalpha(fg.getchannel("A"))
+        combined = Image.new("RGBA", (size, size), (0, 0, 0, 255))
+        combined.alpha_composite(fg)
+        combined.save(folder / "ic_launcher.png", format="PNG", optimize=True)
+        combined.save(folder / "ic_launcher_round.png", format="PNG", optimize=True)
+        fg.save(folder / "ic_launcher_foreground.png", format="PNG", optimize=True)
+        Image.new("RGBA", (size, size), (0, 0, 0, 255)).save(folder / "ic_launcher_background.png", format="PNG", optimize=True)
+        mono.save(folder / "ic_launcher_monochrome.png", format="PNG", optimize=True)
 
+    adaptive = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/ic_launcher_background" />
+  <foreground android:drawable="@drawable/ic_local_ai_foreground" />
+  <monochrome android:drawable="@drawable/ic_local_ai_monochrome" />
+</adaptive-icon>
+"""
+    write(res / "mipmap-anydpi-v26/ic_launcher.xml", adaptive)
+    write(res / "mipmap-anydpi-v26/ic_launcher_round.xml", adaptive)
+    write(res / "values/ic_launcher_background.xml", '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#000000</color></resources>\n')
+
+    drawable_dir = res / "drawable"
+    for old_name in ("ic_local_ai_foreground.xml", "icon.xml", "logo.xml", "splash_screen_animated_icon.xml"):
+        old_path = drawable_dir / old_name
+        if old_path.exists():
+            old_path.unlink()
 
 def update_model_allowlist() -> None:
     allowlists = ROOT / "model_allowlists"
@@ -1021,14 +1089,14 @@ def update_model_allowlist() -> None:
     if not any(model.get("name") == qwen["name"] for model in data.get("models", [])):
         data.setdefault("models", []).insert(0, qwen)
 
-    write(allowlists / "1_0_26.json", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    write(allowlists / f"{APP_VERSION.replace('.', '_')}.json", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
 def verify_customization() -> None:
     manifest = read(APP / "src/main/AndroidManifest.xml")
     gradle = read(APP / "build.gradle.kts")
     strings = read(APP / "src/main/res/values/strings.xml")
-    allowlist = json.loads(read(ROOT / "model_allowlists/1_0_26.json"))
+    allowlist = json.loads(read(ROOT / f"model_allowlists/{APP_VERSION.replace('.', '_')}.json"))
 
     if 'android:label="@string/app_name"' not in manifest:
         raise RuntimeError("Manifest label was not changed")
@@ -1075,7 +1143,7 @@ def create_build_notes() -> None:
 
 - Application ID: com.mouhamed.localai
 - Display name: Local AI
-- Version: 1.0.26
+- Version: 1.0.29
 - Compatible downloaded models run their inference on the device.
 - Qwen3-0.6B is included as an additional downloadable LiteRT-LM model.
 - Some gated model downloads may require a Hugging Face OAuth application. Configure the Client ID in Android/src/app/src/main/java/com/mouhamed/localai/common/ProjectConfig.kt and register com.mouhamed.localai:/oauth2redirect as its redirect URI.
