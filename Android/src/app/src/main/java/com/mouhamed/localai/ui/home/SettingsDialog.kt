@@ -21,6 +21,7 @@ import android.app.UiModeManager
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -44,6 +45,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Analytics
+import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -70,6 +80,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -136,34 +149,47 @@ fun SettingsDialog(
       shape = RoundedCornerShape(0.dp),
     ) {
       Column(
-        modifier = Modifier.fillMaxSize().padding(20.dp),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
-        // Dialog title and subtitle.
-        Column {
-          Text(
-            stringResource(R.string.drawer_settings_label),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(bottom = 8.dp),
-          )
-          // Subtitle.
-          Text(
-            "App version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-            style = labelSmallNarrow,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.offset(y = (-6).dp),
-          )
-        }
 
+        Box(
+          modifier = Modifier.fillMaxWidth().background(
+            brush = Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)),
+            shape = RoundedCornerShape(26.dp),
+          ).padding(horizontal = 18.dp, vertical = 20.dp),
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(modifier = Modifier.background(Color.White.copy(alpha = 0.18f), CircleShape).padding(13.dp)) {
+              Icon(Icons.Rounded.Tune, contentDescription = null, tint = Color.White)
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+              Text(stringResource(R.string.drawer_settings_label), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
+              Text("Local AI · v" + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.88f))
+            }
+            IconButton(onClick = onDismissed) {
+              Icon(Icons.Rounded.Close, contentDescription = null, tint = Color.White)
+            }
+          }
+        }
         Column(
           modifier = Modifier.verticalScroll(rememberScrollState()).weight(1f, fill = true),
-          verticalArrangement = Arrangement.spacedBy(16.dp),
+          verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
           // Theme switcher.
-          Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-            Text(
-              stringResource(R.string.theme_title),
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+          Column(
+            modifier = Modifier.fillMaxWidth()
+              .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
+              .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), RoundedCornerShape(22.dp))
+              .padding(16.dp)
+              .semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            SettingsSectionHeading(
+              title = stringResource(R.string.theme_title),
+              icon = Icons.Rounded.Palette,
+              accent = MaterialTheme.colorScheme.primary,
+              iconBackground = MaterialTheme.colorScheme.primaryContainer,
             )
             MultiChoiceSegmentedButtonRow {
               THEME_OPTIONS.forEachIndexed { index, theme ->
@@ -217,100 +243,97 @@ fun SettingsDialog(
           val supportedAsrEngines by
             modelManagerViewModel.supportedAsrEngines.collectAsStateWithLifecycle()
 
+
           // App language selector.
-          Column(
-            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+          Card(
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(22.dp)),
+            shape = RoundedCornerShape(22.dp),
           ) {
-            Text(
-              stringResource(R.string.app_language_title),
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-            )
-            Row(
-              modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Column(
+              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.26f), RoundedCornerShape(22.dp)).padding(16.dp),
+              verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-              listOf(
-                "en" to stringResource(R.string.language_english),
-                "ar" to stringResource(R.string.language_arabic),
-                "fr" to stringResource(R.string.language_french),
-              ).forEach { (languageTag, label) ->
-                OutlinedButton(
-                  onClick = {
+              SettingsSectionHeading(
+                title = stringResource(R.string.app_language_title),
+                icon = Icons.Rounded.Language,
+                accent = MaterialTheme.colorScheme.secondary,
+                iconBackground = MaterialTheme.colorScheme.secondaryContainer,
+              )
+              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                  "en" to stringResource(R.string.language_english),
+                  "ar" to stringResource(R.string.language_arabic),
+                  "fr" to stringResource(R.string.language_french),
+                ).forEach { (languageTag, label) ->
+                  val chooseLanguage = {
                     if (selectedLanguage != languageTag) {
                       AppLanguage.set(context, languageTag)
                       selectedLanguage = languageTag
                       (context as? Activity)?.recreate()
                     }
-                  },
-                  modifier = Modifier.weight(1f),
-                  border = BorderStroke(
-                    1.dp,
-                    if (selectedLanguage == languageTag) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.outline,
-                  ),
-                  shape = RoundedCornerShape(14.dp),
-                ) {
-                  Text(
-                    label,
-                    fontWeight = if (selectedLanguage == languageTag) FontWeight.Bold else FontWeight.Medium,
-                    maxLines = 1,
-                  )
+                  }
+                  if (selectedLanguage == languageTag) {
+                    Button(onClick = chooseLanguage, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
+                      Text(label, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                  } else {
+                    OutlinedButton(onClick = chooseLanguage, modifier = Modifier.weight(1f), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape = RoundedCornerShape(14.dp)) {
+                      Text(label, fontWeight = FontWeight.Medium, maxLines = 1)
+                    }
+                  }
                 }
               }
             }
           }
 
+
           // Local AI identity and developer information.
           Card(
-            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
-            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.24f), RoundedCornerShape(24.dp)),
+            shape = RoundedCornerShape(24.dp),
           ) {
             Column(
-              modifier = Modifier.padding(18.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
+              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.22f), RoundedCornerShape(24.dp)).padding(18.dp),
+              verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-              Text(
-                stringResource(R.string.about_local_ai_title),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+              SettingsSectionHeading(
+                title = stringResource(R.string.about_local_ai_title),
+                icon = Icons.Rounded.Info,
+                accent = MaterialTheme.colorScheme.tertiary,
+                iconBackground = MaterialTheme.colorScheme.tertiaryContainer,
               )
-              Text(
-                stringResource(R.string.about_local_ai_description),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-              Text(
-                stringResource(R.string.developer_label),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-              )
+              Text(stringResource(R.string.about_local_ai_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+              Text(stringResource(R.string.developer_label), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
               ClickableLink(
                 url = "https://t.me/mouhamed_ma",
                 linkText = stringResource(R.string.telegram_contact),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               ClickableLink(
                 url = "https://t.me/illctil",
                 linkText = stringResource(R.string.telegram_channel),
                 icon = Icons.Outlined.Send,
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).padding(10.dp),
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f), RoundedCornerShape(15.dp)).padding(12.dp),
               )
               OutlinedButton(
                 onClick = { legalPage = "privacy" },
                 modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                shape = RoundedCornerShape(14.dp),
               ) {
+                Icon(Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.privacy_policy_title), fontWeight = FontWeight.SemiBold)
               }
               OutlinedButton(
                 onClick = { legalPage = "terms" },
                 modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)),
+                shape = RoundedCornerShape(14.dp),
               ) {
+                Icon(Icons.Rounded.Description, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
                 Text(stringResource(R.string.terms_of_use_title), fontWeight = FontWeight.SemiBold)
               }
             }
@@ -318,12 +341,18 @@ fun SettingsDialog(
 
           // Speech Recognition Engine switcher.
           Column(
-            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth()
+              .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f), RoundedCornerShape(22.dp))
+              .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), RoundedCornerShape(22.dp))
+              .padding(16.dp)
+              .semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
-            Text(
-              stringResource(R.string.asr_engine_title),
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+            SettingsSectionHeading(
+              title = stringResource(R.string.asr_engine_title),
+              icon = Icons.Rounded.GraphicEq,
+              accent = MaterialTheme.colorScheme.primary,
+              iconBackground = MaterialTheme.colorScheme.primaryContainer,
             )
             Column(
               modifier = Modifier.selectableGroup(),
@@ -353,10 +382,17 @@ fun SettingsDialog(
           }
 
             Row(
-              modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+              modifier = Modifier.fillMaxWidth()
+                .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
+                .border(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.20f), RoundedCornerShape(20.dp))
+                .padding(16.dp)
+                .semantics(mergeDescendants = true) {},
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+              Box(modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape).padding(10.dp)) {
+                Icon(Icons.Rounded.Analytics, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+              }
               Column(
                 modifier = Modifier.weight(1f).padding(end = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -384,16 +420,13 @@ fun SettingsDialog(
         }
 
         // Button row.
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-          horizontalArrangement = Arrangement.End,
+        Button(
+          onClick = onDismissed,
+          modifier = Modifier.fillMaxWidth().height(52.dp),
+          shape = RoundedCornerShape(16.dp),
         ) {
-          // Close button
-          OutlinedButton(
-            onClick = { onDismissed() },
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            shape = RoundedCornerShape(12.dp),
-          ) { Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold) }
+          Icon(Icons.Rounded.Close, contentDescription = null)
+          Text(stringResource(R.string.close), fontWeight = FontWeight.Bold)
         }
       }
     }
@@ -407,6 +440,22 @@ fun SettingsDialog(
       body = stringResource(if (isPrivacy) R.string.privacy_policy_body else R.string.terms_of_use_body),
       onDismissed = { legalPage = null },
     )
+  }
+}
+
+
+@Composable
+private fun SettingsSectionHeading(
+  title: String,
+  icon: ImageVector,
+  accent: Color,
+  iconBackground: Color,
+) {
+  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Box(modifier = Modifier.background(iconBackground, CircleShape).padding(10.dp)) {
+      Icon(imageVector = icon, contentDescription = null, tint = accent)
+    }
+    Text(text = title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
   }
 }
 

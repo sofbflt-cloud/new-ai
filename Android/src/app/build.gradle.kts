@@ -38,8 +38,8 @@ android {
     applicationId = "com.mouhamed.localai"
     minSdk = 31
     targetSdk = 37
-    versionCode = 64
-    versionName = "1.0.29"
+    versionCode = 65
+    versionName = "1.0.30"
 
     // Needed for HuggingFace auth workflows.
     // Use the scheme of the "Redirect URLs" in HuggingFace app.
