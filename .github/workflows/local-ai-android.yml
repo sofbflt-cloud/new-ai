@@ -139,11 +139,13 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
+          working-directory: Android/src
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
           script: |
             APK="$GITHUB_WORKSPACE/Android/src/app/build/outputs/apk/release/app-release.apk"
-            echo "Checking APK at $APK"
+            echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
+            echo "Current directory: $(pwd)"
             test -s "$APK"
             adb install "$APK"
             adb shell pm path com.mouhamed.localai
