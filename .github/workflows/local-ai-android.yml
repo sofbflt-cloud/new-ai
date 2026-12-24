@@ -161,12 +161,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
           script: |
-            APK="app/build/outputs/apk/release/app-release.apk"
-            echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
-            echo "Current directory: $(pwd)"
-            ls -lh "$APK"
-            test -s "$APK"
-            adb install "$APK"
+            ls -lh app/build/outputs/apk/release/app-release.apk
+            test -s app/build/outputs/apk/release/app-release.apk
+            adb install app/build/outputs/apk/release/app-release.apk
             adb shell pm path com.mouhamed.localai
             adb shell dumpsys package com.mouhamed.localai | grep -E 'versionCode=86|versionName=1.0.51'
 
