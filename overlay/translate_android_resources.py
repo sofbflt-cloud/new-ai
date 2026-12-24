@@ -53,6 +53,13 @@ def protect(value: str, serial: int) -> tuple[str, dict[str, str]]:
     return PROTECT_RE.sub(replace, value), tokens
 
 
+def escape_android_apostrophes(value: str) -> str:
+    # Android resource strings require a backslash before literal apostrophes.
+    # Do not double-escape strings that already use the Android escape.
+    return re.sub(r"(?<!\\)'", r"\'", value)
+
+
+
 def restore_xml(value: str, tokens: dict[str, str]) -> str:
     if not tokens:
         return escape(value)
@@ -238,6 +245,7 @@ def main() -> None:
             value = old_strings.get(key)
             if value is None:
                 value = translated.get(f"s:{key}", body)
+            value = escape_android_apostrophes(value)
             output.append(f"  {opening}{value}{match.group('close')}")
         for match in plural_matches:
             opening, body = match.group("open"), match.group("body")
@@ -252,6 +260,7 @@ def main() -> None:
                 value = known.get(q)
                 if value is None:
                     value = translated.get(f"p:{key}:{q}", item.group("body"))
+                value = escape_android_apostrophes(value)
                 output.append(f"    {item.group('open')}{value}{item.group('close')}")
             output.append(match.group("close"))
         for match in array_matches:
@@ -263,6 +272,7 @@ def main() -> None:
             known = old_arrays.get(key, [])
             for index, item in enumerate(ITEM_RE.finditer(body)):
                 value = known[index] if index < len(known) else translated.get(f"a:{key}:{index}", item.group("body"))
+                value = escape_android_apostrophes(value)
                 output.append(f"    {item.group('open')}{value}{item.group('close')}")
             output.append(match.group("close"))
         output.append("</resources>")
