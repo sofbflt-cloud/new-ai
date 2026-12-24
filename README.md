@@ -1,44 +1,54 @@
 # Local AI
 
-**Local AI** is a rebranded Android application for discovering, downloading, and running compatible generative AI models directly on the device.
+Local AI is a branded build of the official Google AI Edge Gallery Android application. The Android implementation is taken from the pinned upstream source commit:
 
-## Features
+- Upstream: https://github.com/google-ai-edge/gallery
+- Upstream commit: `8f9a716bf518fd67a0dc288293e71fbc55cdb625`
+- License: Apache-2.0
 
-- On-device text chat and prompt experiments.
-- Model library, downloads, and device performance benchmarks.
-- Image, audio, and other demos supported by the device and selected model.
-- Agent Skills and local device-action demonstrations.
-- Full-screen Settings and About page with developer contact links.
-- Qwen3-0.6B added to the downloadable LiteRT-LM model catalog.
+## What is customized
 
-## Android app
+Only the application identity is customized:
 
-- Display name: Local AI
-- Application ID: com.mouhamed.localai
-- Version: 1.0.51
-- Minimum Android version: 12
-- Main code: Kotlin + Jetpack Compose
-- Inference runtime: LiteRT-LM
+- Display name: **Local AI**
+- Application ID: `com.mouhamed.localai`
+- Launcher icon: the Local AI icon in `overlay/assets/local-ai-icon-256.webp`
+- Hugging Face OAuth redirect scheme: `com.mouhamed.localai`
+- Android version: `1.0.52` (version code `87`)
 
-## Build
+The source's model manager, model catalog entries, download worker, chat, inference, system prompts, settings, speech/model language support and other demos are kept from the pinned upstream commit. The catalog is copied byte-for-value (JSON formatting normalized only) to `model_allowlists/1_0_52.json` because the upstream app selects its catalog by the app version.
 
-GitHub Actions imports the upstream source, applies the Local AI customizations, builds a release APK and App Bundle, validates the package metadata and signature, installs the APK on an Android 14 emulator, uploads the verified outputs, and publishes them as a GitHub Release.
+No custom chat prompt, model redirects, alternate download worker, UI restyling, or machine-generated language resource layer is applied.
 
-Manual build (Android SDK and JDK 21 required):
+## Build and source synchronization
 
-```bash
-cd Android/src
-./gradlew assembleDebug
-```
+GitHub Actions:
 
-See [LOCAL_AI_BUILD.md](LOCAL_AI_BUILD.md) for setup notes. Some gated model downloads may require a Hugging Face OAuth app. Public models such as Qwen3-0.6B do not require a manually entered access token.
+1. Fetches the exact upstream commit above.
+2. Applies the minimal Local AI identity layer.
+3. Saves the refreshed Android source and matching upstream model catalog into this repository.
+4. Runs the upstream unit tests and assembles the APK/AAB.
+5. Verifies package metadata and signatures.
+6. Installs and launches the APK on an Android 14 emulator.
+7. Publishes the verified outputs as a GitHub Release.
 
-## Developer
+The build workflow is `.github/workflows/local-ai-android.yml`.
 
-- محمد
-- Telegram: [@mouhamed_ma](https://t.me/mouhamed_ma)
-- Channel: [illctil](https://t.me/illctil)
+## Android requirements
 
-## Attribution and licensing
+- Minimum Android version: 12 (API 31), as defined by upstream.
+- Application ID: `com.mouhamed.localai`.
+- Main implementation: Kotlin and Jetpack Compose.
+- On-device inference runtime: LiteRT-LM.
 
-This project is a customized build derived from the upstream Android application and is distributed under the Apache-2.0 license. Required upstream copyright and license notices are retained. Third-party libraries and model weights have their own licenses; review the license for each model before use.
+## Language behavior
+
+The pinned upstream snapshot contains its standard default UI string resources and its own speech/model language handling. It does not include separate Arabic and French UI resource directories. This build deliberately removes the previous machine-generated translation layer rather than shipping its inaccurate strings. Model response languages depend on the selected model.
+
+## Model downloads
+
+The official upstream catalog and download implementation are retained. Public models can be downloaded according to their upstream availability and device requirements. Models that require Hugging Face authentication still depend on a valid Hugging Face OAuth app configuration; the redirect scheme is branded for Local AI, but a client ID is not fabricated.
+
+## Attribution
+
+Google's source files and required copyright notices remain intact. The application is distributed under the applicable Apache-2.0 license. Third-party libraries and model weights retain their own licenses.
