@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: local-ai-android-build
+  group: local-ai-android-build-debug
   cancel-in-progress: true
 
 jobs:
