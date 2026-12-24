@@ -2562,13 +2562,25 @@ def create_brand_assets() -> None:
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,19 C35,19 19,35 19,54 C19,73 35,89 54,89 C73,89 89,73 89,54 C89,35 73,19 54,19 Z" />
-    <path android:fillColor="#00000000" android:strokeColor="#F4F6F8" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,29 L54,42 M66,54 L79,54 M54,66 L54,79 M29,54 L42,54" />
-    <path android:fillColor="#4D807A" android:pathData="M54,40 L60,49 L69,54 L60,59 L54,68 L48,59 L39,54 L48,49 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M49,13 A5,5 0 1,0 59,13 A5,5 0 1,0 49,13 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M83,49 A5,5 0 1,0 93,49 A5,5 0 1,0 83,49 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M49,83 A5,5 0 1,0 59,83 A5,5 0 1,0 49,83 Z" />
-    <path android:fillColor="#4D807A" android:pathData="M13,49 A5,5 0 1,0 23,49 A5,5 0 1,0 13,49 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F4F6F8"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,15 L84,32 L84,76 L54,93 L24,76 L24,32 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F4F6F8"
+        android:strokeWidth="4.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,31 L54,45 M54,63 L54,77 M54,54 L39,44 L29,44 M54,54 L69,44 L79,44 M54,54 L39,64 L29,64 M54,54 L69,64 L79,64" />
+    <path android:fillColor="#4D807A" android:pathData="M54,46 A8,8 0 1,0 54,62 A8,8 0 1,0 54,46 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M29,39 A5,5 0 1,0 29,49 A5,5 0 1,0 29,39 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M79,39 A5,5 0 1,0 79,49 A5,5 0 1,0 79,39 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M29,59 A5,5 0 1,0 29,69 A5,5 0 1,0 29,59 Z" />
+    <path android:fillColor="#4D807A" android:pathData="M79,59 A5,5 0 1,0 79,69 A5,5 0 1,0 79,59 Z" />
 </vector>
 """
     monochrome = """<?xml version="1.0" encoding="utf-8"?>
@@ -2577,13 +2589,13 @@ def create_brand_assets() -> None:
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,19 C35,19 19,35 19,54 C19,73 35,89 54,89 C73,89 89,73 89,54 C89,35 73,19 54,19 Z" />
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,29 L54,42 M66,54 L79,54 M54,66 L54,79 M29,54 L42,54" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,40 L60,49 L69,54 L60,59 L54,68 L48,59 L39,54 L48,49 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M49,13 A5,5 0 1,0 59,13 A5,5 0 1,0 49,13 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M83,49 A5,5 0 1,0 93,49 A5,5 0 1,0 83,49 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M49,83 A5,5 0 1,0 59,83 A5,5 0 1,0 49,83 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M13,49 A5,5 0 1,0 23,49 A5,5 0 1,0 13,49 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="5.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,15 L84,32 L84,76 L54,93 L24,76 L24,32 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,31 L54,45 M54,63 L54,77 M54,54 L39,44 L29,44 M54,54 L69,44 L79,44 M54,54 L39,64 L29,64 M54,54 L69,64 L79,64" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,46 A8,8 0 1,0 54,62 A8,8 0 1,0 54,46 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M29,39 A5,5 0 1,0 29,49 A5,5 0 1,0 29,39 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M79,39 A5,5 0 1,0 79,49 A5,5 0 1,0 79,39 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M29,59 A5,5 0 1,0 29,69 A5,5 0 1,0 29,59 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M79,59 A5,5 0 1,0 79,69 A5,5 0 1,0 79,59 Z" />
 </vector>
 """
     write(drawable / "ic_local_ai_foreground.xml", foreground)
