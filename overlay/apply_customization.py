@@ -232,8 +232,8 @@ def prepare_versioned_model_catalog(root: Path) -> None:
     parsed = json.loads(normalized)
     if not isinstance(parsed.get("models"), list) or not parsed["models"]:
         raise RuntimeError("Upstream model catalog is empty or malformed.")
-    # Preserve the upstream bytes and every model URL, requirement and configuration.
-    shutil.copyfile(source, destination)
+    # Normalize upstream JSON formatting only; preserve every model URL, requirement and value.
+    write(destination, json.dumps(parsed, ensure_ascii=False, indent=2) + "\\n")
 
 
 def verify_branding_only(root: Path) -> None:
