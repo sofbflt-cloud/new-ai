@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 
-import java.util.Base64\n\nimport org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Base64
+
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
   alias(libs.plugins.android.application)
