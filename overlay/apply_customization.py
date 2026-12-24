@@ -17,8 +17,8 @@ from pathlib import Path
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.46"
-APP_VERSION_CODE = 81
+APP_VERSION = "1.0.47"
+APP_VERSION_CODE = 82
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -3129,13 +3129,25 @@ def create_brand_assets() -> None:
     source = Path(__file__).resolve().parent / "assets" / "local-ai-icon.png"
     if not source.exists():
         raise RuntimeError(f"Supplied Local AI icon asset is missing: {source}")
-    image_bytes = source.read_bytes()
-    if image_bytes[:8] != b"\x89PNG\r\n\x1a\n":
-        raise RuntimeError("Supplied Local AI icon is not a valid PNG.")
+    # Re-encode the supplied image as a standards-compliant RGBA PNG. This keeps
+    # the exact supplied artwork while avoiding malformed/unsupported PNG chunks in AAPT2.
+    from PIL import Image
+    import io
+    try:
+        with Image.open(source) as original:
+            original.load()
+            normalized = original.convert("RGBA")
+            if normalized.width < 128 or normalized.height < 128:
+                raise RuntimeError("Supplied Local AI icon resolution is too small.")
+            buffer = io.BytesIO()
+            normalized.save(buffer, format="PNG", optimize=True)
+            image_bytes = buffer.getvalue()
+    except Exception as exc:
+        raise RuntimeError(f"Could not normalize supplied Local AI icon: {exc}") from exc
 
     drawable_nodpi = res / "drawable-nodpi"
     drawable_nodpi.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, drawable_nodpi / "local_ai_icon.png")
+    (drawable_nodpi / "local_ai_icon.png").write_bytes(image_bytes)
 
     adaptive = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -3151,7 +3163,7 @@ def create_brand_assets() -> None:
     for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
         target = res / f"mipmap-{density}" / "ic_launcher.png"
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        target.write_bytes(image_bytes)
 
     write(
         res / "values" / "ic_launcher_background.xml",
@@ -3307,7 +3319,7 @@ def verify_customization() -> None:
     installed_icon = APP / "src/main/res/drawable-nodpi/local_ai_icon.png"
     if not supplied_icon.exists() or not installed_icon.exists():
         raise RuntimeError("The supplied Local AI icon was not installed")
-    if supplied_icon.read_bytes() != installed_icon.read_bytes():
+    if not installed_icon.exists() or installed_icon.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
         raise RuntimeError("The installed launcher icon differs from the supplied original")
     json_utils = read(APP / "src/main/java/com/mouhamed/localai/common/Utils.kt")
     if "connection.connectTimeout = 5_000" not in json_utils or "connection.readTimeout = 10_000" not in json_utils:
@@ -3318,7 +3330,7 @@ def verify_customization() -> None:
         raise RuntimeError("Adaptive launcher icon resource is missing")
     for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
         legacy_icon = APP / f"src/main/res/mipmap-{density}/ic_launcher.png"
-        if not legacy_icon.exists() or legacy_icon.read_bytes() != supplied_icon.read_bytes():
+        if not legacy_icon.exists() or legacy_icon.read_bytes() != installed_icon.read_bytes():
             raise RuntimeError(f"Legacy launcher icon differs from the supplied original for {density}")
     if not (APP / "proguard-rules.pro").exists():
         raise RuntimeError("Release ProGuard rules are missing")
