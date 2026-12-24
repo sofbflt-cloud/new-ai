@@ -72,14 +72,24 @@ jobs:
 
       - name: Build Local AI APK
         working-directory: Android/src
+        env:
+          LOCAL_AI_KEYSTORE_BASE64: ${{ secrets.LOCAL_AI_KEYSTORE_BASE64 }}
+          LOCAL_AI_KEYSTORE_PASSWORD: ${{ secrets.LOCAL_AI_KEYSTORE_PASSWORD }}
+          LOCAL_AI_KEY_ALIAS: ${{ secrets.LOCAL_AI_KEY_ALIAS }}
+          LOCAL_AI_KEY_PASSWORD: ${{ secrets.LOCAL_AI_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
+          if [ -z "$LOCAL_AI_KEYSTORE_BASE64" ]; then
+            echo "::warning::No persistent signing keystore configured. This APK is suitable for a clean install, not a guaranteed in-place update."
+          else
+            echo "Persistent Local AI signing keystore detected."
+          fi
           ./gradlew --no-daemon --stacktrace --console=plain --info assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Local-AI-1.0.26-debug
+          name: Local-AI-1.0.27-debug
           path: Android/src/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -87,13 +97,13 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: local-ai-v1.0.26
-          name: Local AI v1.0.26
+          tag_name: local-ai-v1.0.27
+          name: Local AI v1.0.27
           body: |
             Local AI Android build.
 
-            The app runs compatible downloaded models locally. Qwen3-0.6B is included in the model catalog.
-            Debug-signed APK for testing; not a production signing build.
+            Includes the refreshed icon, Arabic/English/French language selector, stronger typography, Telegram contact shortcuts, and removal of the API/example/license/terms links.
+            A persistent signing keystore must be configured through repository Actions secrets to support in-place updates. Without it, this is a debug-signed clean-install build.
           files: Android/src/app/build/outputs/apk/debug/app-debug.apk
           draft: false
           prerelease: false
