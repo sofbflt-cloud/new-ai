@@ -28,6 +28,11 @@ NAME_RE = re.compile(r'\bname="([^"]+)"')
 QUANTITY_RE = re.compile(r'\bquantity="([^"]+)"')
 MAX_BATCH_CHARS = 3200
 MAX_WORKERS = 1
+IDENTICAL_ALLOWED = {
+    "ar": set(["xrteacher_hud_language_pair","xrteacher_vocab_popper_pop_banner","xrteacher_vocab_popper_points_pop_banner","xrteacher_vocab_runner_points_passed","xrteacher_game_streak_multiplier","xrteacher_vocab_popper_multiplied_points_pop_banner","xrteacher_vocab_runner_multiplied_points_passed","mcp","hugging_face_url_placeholder","modelitem_optional_components_progress_format","videomomentfinder_config_number_value","tts_download_progress_with_size","tts_download_progress_percent","tts_voice_display_name_format","tts_voice_display_name_language_only_format","live_metrics_context_usage_format","live_metrics_context_usage_empty_format","model_selection_section_count_format","decision_lab_json_button","photocheck_inset_pct_format","dino_game_progress_pct_format","decision_lab_details_pct_format","decision_lab_question_badge_choice_format","language_arabic", "app_name", "app_name_first_part", "app_name_second_part", "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp", "gemma4_label", "videomomentfinder_similarity_score_format", "dino_game_bezel_brand"]),
+    "fr": set(["config_dialog_tab_audio","ok","xrteacher_input_mode_image","xrteacher_input_mode_audio","xrteacher_hud_language_pair","xrteacher_vocab_popper_pop_banner","xrteacher_game_score_label","xrteacher_game_setting_mode","xrteacher_vocab_popper_points_pop_banner","xrteacher_vocab_runner_points_passed","xrteacher_game_streak_multiplier","xrteacher_vocab_popper_multiplied_points_pop_banner","xrteacher_vocab_runner_multiplied_points_passed","xrteacher_language_hindi","xrteacher_date_time","horizontal","vertical","mcp","sensitive_data_skill_script_label","hugging_face_url_placeholder","hf_explore_compatible_badge","modelitem_optional_components_progress_format","smartalbum_pause","smartalbum_pause_camera","videomomentfinder_cd_pause","videomomentfinder_config_preset_action","videomomentfinder_config_seconds_value","videomomentfinder_config_number_value","tts_pause","tts_download_progress_with_size","tts_speed_value","tts_voice_display_name_format","tts_voice_display_name_language_only_format","live_metrics_power_w_format","live_metrics_power_mw_format","live_metrics_context_usage_format","live_metrics_context_usage_empty_format","model_selection_section_count_format","decision_lab_json_button","photocheck_inset_pct_format","dino_game_latency_ms_format","dino_game_pause","dino_game_obstacle_badge_cactus","dino_game_obstacle_badge_drone","dino_game_spawn_cactus_small","dino_game_spawn_bird_low","decision_lab_latency_backend_format","decision_lab_question_prompt_label","photocheck_photo_short_button","decision_lab_question_type_score","language_french", "app_name", "app_name_first_part", "app_name_second_part", "enter_hugging_face_url_example_link", "config_label_topk", "config_label_topp", "gemma4_label", "videomomentfinder_similarity_score_format", "dino_game_bezel_brand"]),
+}
+
 
 
 def extract_name(opening: str) -> str:
@@ -210,7 +215,7 @@ def main() -> None:
         pending: list[dict] = []
         for match in string_matches:
             key = extract_name(match.group("open"))
-            if key and not is_untranslatable(match.group("open")) and key not in old_strings:
+            if key and not is_untranslatable(match.group("open")) and (key not in old_strings or (old_strings[key].strip() == match.group("body").strip() and key not in IDENTICAL_ALLOWED[target])):
                 pending.append({"id": f"s:{key}", "body": match.group("body")})
         for match in plural_matches:
             key = extract_name(match.group("open"))
@@ -220,7 +225,7 @@ def main() -> None:
             for index, item in enumerate(ITEM_RE.finditer(match.group("body"))):
                 quantity = QUANTITY_RE.search(item.group("open"))
                 q = quantity.group(1) if quantity else str(index)
-                if q not in known:
+                if q not in known or known[q].strip() == item.group("body").strip():
                     pending.append({"id": f"p:{key}:{q}", "body": item.group("body")})
         for match in array_matches:
             key = extract_name(match.group("open"))
@@ -228,7 +233,7 @@ def main() -> None:
                 continue
             known = old_arrays.get(key, [])
             for index, item in enumerate(ITEM_RE.finditer(match.group("body"))):
-                if index >= len(known):
+                if index >= len(known) or known[index].strip() == item.group("body").strip():
                     pending.append({"id": f"a:{key}:{index}", "body": item.group("body")})
 
         print(f"[{target}] {len(old_strings)} existing strings retained; {len(pending)} resources need translation.")
@@ -245,7 +250,7 @@ def main() -> None:
             if is_untranslatable(opening):
                 continue
             value = old_strings.get(key)
-            if value is None:
+            if value is None or (value.strip() == body.strip() and key not in IDENTICAL_ALLOWED[target]):
                 value = translated.get(f"s:{key}", body)
             value = escape_android_apostrophes(value)
             output.append(f"  {opening}{value}{match.group('close')}")
@@ -260,8 +265,9 @@ def main() -> None:
                 quantity = QUANTITY_RE.search(item.group("open"))
                 q = quantity.group(1) if quantity else str(index)
                 value = known.get(q)
-                if value is None:
-                    value = translated.get(f"p:{key}:{q}", item.group("body"))
+                source_body = item.group("body")
+                if value is None or value.strip() == source_body.strip():
+                    value = translated.get(f"p:{key}:{q}", source_body)
                 value = escape_android_apostrophes(value)
                 output.append(f"    {item.group('open')}{value}{item.group('close')}")
             output.append(match.group("close"))
@@ -274,8 +280,9 @@ def main() -> None:
             known = old_arrays.get(key, [])
             for index, item in enumerate(ITEM_RE.finditer(body)):
                 value = known[index] if index < len(known) else None
-                if value is None or value == item.group("body"):
-                    value = translated.get(f"a:{key}:{index}", item.group("body"))
+                source_body = item.group("body")
+                if value is None or value.strip() == source_body.strip():
+                    value = translated.get(f"a:{key}:{index}", source_body)
                 value = escape_android_apostrophes(value)
                 output.append(f"    {item.group('open')}{value}{item.group('close')}")
             output.append(match.group("close"))
@@ -285,6 +292,26 @@ def main() -> None:
         ET.parse(locale_path)  # Fail early if translated Android XML is malformed.
 
         final_strings, final_plurals, final_arrays = parse_existing(locale_path)
+        remaining_english = []
+        source_strings = {
+            extract_name(match.group("open")): match
+            for match in string_matches
+            if extract_name(match.group("open")) and not is_untranslatable(match.group("open"))
+        }
+        for key, source_match in source_strings.items():
+            if key in IDENTICAL_ALLOWED[target]:
+                continue
+            source_body = source_match.group("body").strip()
+            translated_body = final_strings.get(key, "").strip()
+            if source_body and translated_body == source_body:
+                remaining_english.append(key)
+        if remaining_english:
+            preview = ", ".join(remaining_english[:30])
+            raise RuntimeError(
+                f"[{target}] unchanged English strings remain: "
+                f"{len(remaining_english)} ({preview}). Release blocked."
+            )
+
         final_total = len(final_strings) + sum(len(x) for x in final_plurals.values()) + sum(len(x) for x in final_arrays.values())
         print(f"[{target}] locale now contains {final_total} resource entries; base translatable resources: {base_total}.")
         if final_total < base_total:

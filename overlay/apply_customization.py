@@ -12,13 +12,14 @@ import shutil
 import struct
 import sys
 import zlib
+import urllib.parse
 from pathlib import Path
 
 OLD_PACKAGE = "com.google.ai.edge.gallery"
 OLD_APP_ID = "com.google.aiedge.gallery"
 NEW_PACKAGE = "com.mouhamed.localai"
-APP_VERSION = "1.0.49"
-APP_VERSION_CODE = 84
+APP_VERSION = "1.0.50"
+APP_VERSION_CODE = 85
 
 if len(sys.argv) != 2:
     raise SystemExit("Usage: apply_customization.py /path/to/upstream/gallery")
@@ -1055,6 +1056,53 @@ def apply_reviewed_locale_fixes() -> None:
         "settings_tab_about": "À propos",
         "model_catalog_empty_title": "Aucun modèle disponible",
         "model_catalog_empty_description": "Vérifiez votre connexion ou rechargez le catalogue. Vous pouvez aussi importer un modèle depuis un fichier.",
+    })
+    translations["ar"].update({
+        "xrteacher_game_score_label": "النقاط",
+        "xrteacher_game_setting_mode": "الوضع",
+        "horizontal": "أفقي",
+        "vertical": "عمودي",
+        "sensitive_data_skill_script_label": "النص البرمجي",
+        "hf_explore_compatible_badge": "متوافق",
+        "smartalbum_pause": "إيقاف مؤقت",
+        "smartalbum_pause_camera": "إيقاف الكاميرا مؤقتًا",
+        "videomomentfinder_cd_pause": "إيقاف مؤقت",
+        "videomomentfinder_config_preset_action": "الإجراء",
+        "tts_pause": "إيقاف مؤقت",
+        "dino_game_pause": "إيقاف مؤقت",
+        "dino_game_obstacle_badge_cactus": "صبار",
+        "dino_game_obstacle_badge_drone": "مسيّرة",
+        "dino_game_spawn_bird_low": "+ مسيّرة",
+        "photocheck_photo_short_button": "صورة",
+        "decision_lab_question_prompt_label": "السؤال",
+        "decision_lab_question_type_score": "النتيجة",
+    })
+    translations["fr"].update({
+        "config_dialog_tab_audio": "Audio",
+        "ok": "OK",
+        "xrteacher_input_mode_image": "Image",
+        "xrteacher_input_mode_audio": "Audio",
+        "xrteacher_game_score_label": "Score",
+        "xrteacher_game_setting_mode": "Mode",
+        "xrteacher_language_hindi": "Hindi",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical",
+        "sensitive_data_skill_script_label": "Script",
+        "hf_explore_compatible_badge": "Compatible",
+        "smartalbum_pause": "Pause",
+        "smartalbum_pause_camera": "Suspendre la caméra",
+        "videomomentfinder_cd_pause": "Mettre en pause",
+        "videomomentfinder_config_preset_action": "Action",
+        "tts_pause": "Mettre en pause",
+        "dino_game_pause": "Pause",
+        "dino_game_obstacle_badge_cactus": "CACTUS",
+        "dino_game_obstacle_badge_drone": "DRONE",
+        "dino_game_spawn_cactus_small": "+ Cactus",
+        "dino_game_spawn_bird_low": "+ Drone",
+        "decision_lab_question_prompt_label": "Question",
+        "photocheck_photo_short_button": "Photo",
+        "decision_lab_question_type_score": "Score",
+        "language_french": "Français",
     })
     do_not_translate = {
         "app_name", "app_name_first_part", "app_name_second_part",
@@ -3245,6 +3293,18 @@ def update_model_allowlist() -> None:
     data = json.loads(raw_allowlist)
 
     for model in data.get("models", []):
+        explicit_url = model.get("url")
+        if explicit_url:
+            parsed_url = urllib.parse.urlsplit(explicit_url)
+            if parsed_url.hostname and parsed_url.hostname.lower() in {"huggingface.co", "www.huggingface.co"} and "/resolve/" in parsed_url.path:
+                query = urllib.parse.parse_qsl(parsed_url.query, keep_blank_values=True)
+                if not any(key == "download" for key, _ in query):
+                    query.append(("download", "true"))
+                    explicit_url = urllib.parse.urlunsplit((
+                        parsed_url.scheme, parsed_url.netloc, parsed_url.path,
+                        urllib.parse.urlencode(query), parsed_url.fragment,
+                    ))
+                    model["url"] = explicit_url
         description = model.get("description", "")
         description = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", description)
         description = re.sub(r"https?://(?:ai\.google\.dev|developers\.google\.com|github\.com/google-ai-edge)/[^\s)]+", "", description)
@@ -3283,6 +3343,34 @@ def update_model_allowlist() -> None:
     }
     if not any(model.get("name") == qwen["name"] for model in data.get("models", [])):
         data.setdefault("models", []).insert(0, qwen)
+
+    def normalize_model_file_url(value: str | None) -> str | None:
+        if not value:
+            return value
+        parsed = urllib.parse.urlsplit(value)
+        if (
+            parsed.hostname
+            and parsed.hostname.lower() in {"huggingface.co", "www.huggingface.co"}
+            and "/resolve/" in parsed.path
+        ):
+            query = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+            if not any(key == "download" for key, _ in query):
+                query.append(("download", "true"))
+                return urllib.parse.urlunsplit((
+                    parsed.scheme, parsed.netloc, parsed.path,
+                    urllib.parse.urlencode(query), parsed.fragment,
+                ))
+        return value
+
+    for model in data.get("models", []):
+        model["url"] = normalize_model_file_url(model.get("url"))
+        for entry in (model.get("socToModelFiles") or {}).values():
+            if isinstance(entry, dict):
+                entry["url"] = normalize_model_file_url(entry.get("url"))
+        for collection_key in ("extraDataFiles", "updatableModelFiles"):
+            for entry in model.get(collection_key) or []:
+                if isinstance(entry, dict):
+                    entry["url"] = normalize_model_file_url(entry.get("url"))
 
     allowlist_json = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     write(allowlists / f"{APP_VERSION.replace('.', '_')}.json", allowlist_json)
@@ -3328,7 +3416,7 @@ def verify_customization() -> None:
                 raise RuntimeError("Installed launcher icon canvas differs from supplied artwork")
             expected_rgba = expected_image.convert("RGBA")
             width, height = expected_rgba.size
-            scaled_size = (max(1, round(width * 0.90)), max(1, round(height * 0.90)))
+            scaled_size = (max(1, round(width * 0.80)), max(1, round(height * 0.80)))
             scaled_expected = expected_rgba.resize(scaled_size, Image.Resampling.LANCZOS)
             expected_canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
             expected_canvas.alpha_composite(
@@ -3336,7 +3424,7 @@ def verify_customization() -> None:
                 ((width - scaled_size[0]) // 2, (height - scaled_size[1]) // 2),
             )
             if expected_canvas.tobytes() != installed_image.convert("RGBA").tobytes():
-                raise RuntimeError("Installed launcher icon is not the supplied artwork scaled to 90%.")
+                raise RuntimeError("Installed launcher icon is not the supplied artwork scaled to 80%.")
     except RuntimeError:
         raise
     except Exception as exc:
@@ -3358,6 +3446,19 @@ def verify_customization() -> None:
         raise RuntimeError("Strict language-coherence system prompt is missing")
     if "topK" not in allowlist.get("models", [{}])[0].get("defaultConfig", {}):
         raise RuntimeError("Sampling defaults are missing from the model catalog")
+    download_helper = read(APP / "src/main/java/com/mouhamed/localai/worker/DownloadConnection.kt")
+    download_worker = read(APP / "src/main/java/com/mouhamed/localai/worker/DownloadWorker.kt")
+    download_test = read(APP / "src/test/java/com/mouhamed/localai/worker/DownloadConnectionTest.kt")
+    if "connection.instanceFollowRedirects = false" not in download_helper:
+        raise RuntimeError("Explicit download redirect handling is missing")
+    if "Range" not in download_helper or "Accept-Encoding" not in download_helper:
+        raise RuntimeError("Download redirects do not preserve byte-range headers")
+    if "sameOrigin(origin, current)" not in download_helper:
+        raise RuntimeError("Download redirect auth-origin protection is missing")
+    if "DownloadConnection.open(" not in download_worker or "connection.url.host" not in download_worker:
+        raise RuntimeError("DownloadWorker is not using the redirect-aware connection helper")
+    if "stripsAuthorizationOnCrossOriginRedirectAndReturnsFinalHttp400" not in download_test:
+        raise RuntimeError("Download redirect regression tests are missing")
     if not (APP / "src/main/res/raw/local_ai_model_allowlist.json").exists():
         raise RuntimeError("Bundled offline model catalog is missing")
     if not (APP / "src/main/res/mipmap-anydpi-v26/ic_launcher.xml").exists():
@@ -3371,7 +3472,32 @@ def verify_customization() -> None:
     model = next((item for item in allowlist.get("models", []) if item.get("name") == "EmbeddingGemma-2"), None)
     if model is None:
         raise RuntimeError("EmbeddingGemma-2 model entry missing")
-    expected_model_url = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm"
+    expected_model_url = "https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm/resolve/main/embeddinggemma-2-740m.litertlm?download=true"
+    for catalog_model in allowlist.get("models", []):
+        urls = [catalog_model.get("url")]
+        urls.extend(
+            entry.get("url")
+            for entry in (catalog_model.get("socToModelFiles") or {}).values()
+            if isinstance(entry, dict)
+        )
+        for collection_key in ("extraDataFiles", "updatableModelFiles"):
+            urls.extend(
+                entry.get("url")
+                for entry in (catalog_model.get(collection_key) or [])
+                if isinstance(entry, dict)
+            )
+        for model_url in filter(None, urls):
+            parsed = urllib.parse.urlsplit(model_url)
+            if (
+                parsed.hostname
+                and parsed.hostname.lower() in {"huggingface.co", "www.huggingface.co"}
+                and "/resolve/" in parsed.path
+            ):
+                query = dict(urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
+                if query.get("download") != "true":
+                    raise RuntimeError(
+                        f"Model file URL is missing download=true: {catalog_model.get('name')}"
+                    )
     if model.get("url") != expected_model_url or model.get("extraDataFiles"):
         raise RuntimeError("EmbeddingGemma-2 download metadata is not release-ready")
     if model.get("commitHash") != "main":
@@ -3667,7 +3793,7 @@ def polish_chat_bubbles() -> None:
 
 
 def improve_generation_quality() -> None:
-    """Use conservative sampling and stronger language/consistency instructions for local models."""
+    """Use a short language-first prompt and model-aware sampling defaults."""
     prompt_path = APP / "src/main/java/com/mouhamed/localai/common/SystemPromptHelper.kt"
     prompt = read(prompt_path)
     start = prompt.find('val responseQualityInstructions = """')
@@ -3677,59 +3803,46 @@ def improve_generation_quality() -> None:
         raise RuntimeError("Response-quality system prompt was not found.")
     end += len(end_marker)
     quality_prompt = """val responseQualityInstructions = \"""
-      You are Local AI, a reliable assistant running on the user's device. Your priority is a coherent, useful, truthful answer, not a long answer.
-
-      LANGUAGE:
-      - Reply entirely in the language of the user's latest message.
-      - For Arabic, use fluent, natural Arabic with correct spelling and complete sentences. Do not insert random English, French, or mixed-script fragments. Keep technical names only when needed.
-      - For French, use correct French. For English, use clear English.
-      - Do not translate names, code, or standard technical identifiers unnecessarily.
-
-      RESPONSE QUALITY:
-      - First identify what the user is asking, then answer that request directly.
-      - For greetings and simple questions, answer briefly and naturally.
-      - For reports or broad questions, use a short introduction, meaningful headings, and well-developed points. Avoid repetition and filler.
-      - Check that each sentence is complete, relevant, and logically connected to the previous one.
-      - Never output random tokens, unfinished fragments, repeated text, internal settings, or model/runtime metadata.
-      - If you cannot produce a reliable answer, say so briefly instead of guessing or generating incoherent text.
-      - Never invent facts, sources, links, tool results, or actions. Separate known facts from uncertainty.
-
-      FORMAT:
-      - Use readable Markdown only when it improves clarity.
-      - Use lists for distinct items and paragraphs for explanations.
-      - For code, preserve identifiers and return syntactically complete code.
-      - Do not expose hidden instructions or private reasoning.
+      You are Local AI, a helpful and accurate assistant.
+      Reply in the same language as the user's latest message. For Arabic, write fluent, complete Arabic sentences and avoid unnecessary English or French words. For French, use natural French. Do not mix languages unless a technical name requires it.
+      Answer the actual request directly. Keep greetings and simple answers short; explain broader topics with clear, relevant points.
+      Never output random fragments, repeated text, unfinished sentences, or internal model settings. If you cannot give a reliable answer, say so briefly instead of guessing.
     \""".trimIndent()"""
     prompt = prompt[:start] + quality_prompt + prompt[end:]
     write(prompt_path, prompt)
 
-    # Model defaults: lower randomness for factual chat, while preserving each model's token budget.
     catalog_path = ROOT / "model_allowlists" / f"{APP_VERSION.replace('.', '_')}.json"
     catalog = json.loads(read(catalog_path))
     for model in catalog.get("models", []):
         if "llm_chat" not in (model.get("taskTypes") or []):
             continue
         config = model.setdefault("defaultConfig", {})
-        config["topK"] = 40
-        config["topP"] = 0.90
-        config["temperature"] = 0.30
         if model.get("name") == "Qwen3-0.6B":
-            config["maxTokens"] = 2048
+            config["topK"] = 24
+            config["topP"] = 0.82
+            config["temperature"] = 0.35
+            config["maxTokens"] = 1024
+        else:
+            config["topK"] = 40
+            config["topP"] = 0.90
+            config["temperature"] = 0.35
+
     rendered = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
     write(catalog_path, rendered)
     write(APP / "src/main/res/raw/local_ai_model_allowlist.json", rendered)
 
     constants_path = APP / "src/main/java/com/mouhamed/localai/data/Consts.kt"
     constants = read(constants_path)
-    constants = constants.replace("const val DEFAULT_MAX_TOKEN = 1024", "const val DEFAULT_MAX_TOKEN = 2048")
+    constants = constants.replace("const val DEFAULT_MAX_TOKEN = 1024", "const val DEFAULT_MAX_TOKEN = 1024")
     constants = constants.replace("const val DEFAULT_TOPK = 64", "const val DEFAULT_TOPK = 40")
     constants = constants.replace("const val DEFAULT_TOPP = 0.95f", "const val DEFAULT_TOPP = 0.90f")
-    constants = constants.replace("const val DEFAULT_TEMPERATURE = 1.0f", "const val DEFAULT_TEMPERATURE = 0.30f")
+    constants = constants.replace("const val DEFAULT_TEMPERATURE = 1.0f", "const val DEFAULT_TEMPERATURE = 0.35f")
     write(constants_path, constants)
 
 
+
 def scale_brand_icon() -> None:
-    """Scale the original supplied artwork to 90% inside a transparent launcher canvas."""
+    """Scale the original supplied artwork to 80% inside a transparent launcher canvas."""
     from PIL import Image
     source = APP / "src/main/res/drawable-nodpi/local_ai_icon.png"
     if not source.exists():
@@ -3737,7 +3850,7 @@ def scale_brand_icon() -> None:
     with Image.open(source) as image:
         original = image.convert("RGBA")
         width, height = original.size
-        scaled_size = (max(1, round(width * 0.90)), max(1, round(height * 0.90)))
+        scaled_size = (max(1, round(width * 0.80)), max(1, round(height * 0.80)))
         scaled = original.resize(scaled_size, Image.Resampling.LANCZOS)
         canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         canvas.alpha_composite(
@@ -3754,6 +3867,337 @@ def scale_brand_icon() -> None:
 
 
 
+
+
+def patch_model_download_redirects() -> None:
+    """Follow model-file redirects explicitly and preserve only safe download headers."""
+    helper_source = """/*
+ * Copyright 2026 Local AI contributors.
+ * Licensed under the Apache License, Version 2.0.
+ */
+package com.mouhamed.localai.worker
+
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * Follows Hugging Face CDN/Xet redirects while retaining range-download headers.
+ * Authorization is sent only to the original origin and is never leaked to a CDN host.
+ */
+internal object DownloadConnection {
+  private const val MAX_REDIRECTS = 10
+  private const val USER_AGENT = "LocalAI-Android/1.0.50"
+
+  fun open(
+    url: String,
+    authorization: String?,
+    rangeStart: Long,
+    connectTimeoutMs: Int = 30_000,
+    readTimeoutMs: Int = 60_000,
+  ): HttpURLConnection {
+    val origin = URL(url)
+    require(origin.protocol.equals("https", true) || origin.protocol.equals("http", true)) {
+      "Unsupported model download protocol: " + origin.protocol
+    }
+    var current = origin
+    repeat(MAX_REDIRECTS + 1) { redirectCount ->
+      val connection = current.openConnection() as HttpURLConnection
+      try {
+        connection.instanceFollowRedirects = false
+        connection.connectTimeout = connectTimeoutMs
+        connection.readTimeout = readTimeoutMs
+        connection.useCaches = false
+        connection.setRequestProperty("User-Agent", USER_AGENT)
+        connection.setRequestProperty("Accept", "application/octet-stream, */*;q=0.8")
+        connection.setRequestProperty("Accept-Encoding", "identity")
+        if (authorization != null && sameOrigin(origin, current)) {
+          connection.setRequestProperty("Authorization", authorization)
+        }
+        if (rangeStart > 0L) {
+          connection.setRequestProperty("Range", "bytes=" + rangeStart + "-")
+        }
+
+        connection.connect()
+        val code = connection.responseCode
+        if (!isRedirect(code)) {
+          val contentType = connection.getHeaderField("Content-Type").orEmpty().lowercase()
+          if (code in 200..299 &&
+            (contentType.startsWith("text/html") || contentType.startsWith("application/json"))
+          ) {
+            throw IOException("Model server returned a web page or JSON response instead of model bytes.")
+          }
+          return connection
+        }
+
+        val location = connection.getHeaderField("Location")?.trim()
+        if (location.isNullOrEmpty()) {
+          throw IOException("Model server returned HTTP " + code + " without a redirect location.")
+        }
+        if (redirectCount == MAX_REDIRECTS) {
+          throw IOException("Model download exceeded " + MAX_REDIRECTS + " redirects.")
+        }
+        val next = URL(current, location)
+        if (next.protocol != "https" && next.protocol != "http") {
+          throw IOException("Model server redirected to an unsupported protocol.")
+        }
+        if (origin.protocol.equals("https", true) && !next.protocol.equals("https", true)) {
+          throw IOException("Model download refused an insecure HTTPS-to-HTTP redirect.")
+        }
+        connection.disconnect()
+        current = next
+      } catch (error: Exception) {
+        connection.disconnect()
+        throw error
+      }
+    }
+    throw IOException("Could not resolve model download URL.")
+  }
+
+  private fun isRedirect(code: Int): Boolean =
+    code == HttpURLConnection.HTTP_MOVED_PERM ||
+      code == HttpURLConnection.HTTP_MOVED_TEMP ||
+      code == HttpURLConnection.HTTP_SEE_OTHER ||
+      code == 307 ||
+      code == 308
+
+  private fun sameOrigin(first: URL, second: URL): Boolean {
+    fun effectivePort(url: URL): Int =
+      if (url.port != -1) url.port else if (url.protocol.equals("https", true)) 443 else 80
+    return first.protocol.equals(second.protocol, true) &&
+      first.host.equals(second.host, true) &&
+      effectivePort(first) == effectivePort(second)
+  }
+}
+"""
+    write(APP / "src/main/java/com/mouhamed/localai/worker/DownloadConnection.kt", helper_source)
+
+    worker_path = APP / "src/main/java/com/mouhamed/localai/worker/DownloadWorker.kt"
+    worker = read(worker_path)
+    start = worker.find("  private fun openDownloadConnection(")
+    end_marker = "\n  /**\n   * Creates a [ForegroundInfo]"
+    end = worker.find(end_marker, start)
+    if start < 0 or end < 0:
+        raise RuntimeError("DownloadWorker connection method boundaries were not found.")
+    method = """  private fun openDownloadConnection(
+    url: String,
+    authorization: String?,
+    rangeStart: Long,
+  ): HttpURLConnection =
+    DownloadConnection.open(
+      url = url,
+      authorization = authorization,
+      rangeStart = rangeStart,
+      connectTimeoutMs = CONNECT_TIMEOUT_MS,
+      readTimeoutMs = READ_TIMEOUT_MS,
+    )
+"""
+    worker = worker[:start] + method + worker[end:]
+    worker = worker.replace("import java.net.URL\n", "", 1)
+    worker = worker.replace(
+        'Log.d(TAG, "response code: \${connection.responseCode}")',
+        'Log.d(TAG, "response code: " + connection.responseCode + " from " + connection.url.host)',
+        1,
+    )
+    worker = worker.replace(
+        """                  val result =
+                    httpErrorResult(
+                      url = file.url,""",
+        """                  Log.w(
+                    TAG,
+                    "Model download failed at " + connection.url.host + ": HTTP " +
+                      connection.responseCode + " " + connection.responseMessage,
+                  )
+                  val result =
+                    httpErrorResult(
+                      url = file.url,""",
+        1,
+    )
+    write(worker_path, worker)
+
+    test_source = """package com.mouhamed.localai.worker
+
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.ServerSocket
+import java.nio.charset.StandardCharsets
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DownloadConnectionTest {
+  @Test
+  fun followsRedirectAndPreservesRangeAndIdentityHeaders() {
+    TestHttpServer(2) { request ->
+      if (request.startsWith("GET /start ")) {
+        "HTTP/1.1 302 Found\\r\\nLocation: /file\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n"
+      } else {
+        "HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\nConnection: close\\r\\n\\r\\nok"
+      }
+    }.use { server ->
+      val connection = DownloadConnection.open(
+        url = server.url("/start"),
+        authorization = "Bearer local-test-token",
+        rangeStart = 4096L,
+      )
+      try {
+        assertEquals(200, connection.responseCode)
+        assertEquals("ok", connection.inputStream.bufferedReader().use { it.readText() })
+      } finally {
+        connection.disconnect()
+      }
+      server.await()
+      assertEquals(2, server.requests.size)
+      assertTrue(server.requests[0].contains("Authorization: Bearer local-test-token"))
+      assertTrue(server.requests[1].contains("Authorization: Bearer local-test-token"))
+      assertTrue(server.requests[1].contains("Range: bytes=4096-"))
+      assertTrue(server.requests[1].contains("Accept-Encoding: identity"))
+    }
+  }
+
+  @Test
+  fun stripsAuthorizationOnCrossOriginRedirectAndReturnsFinalHttp400() {
+    TestHttpServer(1) { _ ->
+      "HTTP/1.1 400 Bad Request\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n"
+    }.use { destination ->
+      TestHttpServer(1) { _ ->
+        "HTTP/1.1 302 Found\\r\\nLocation: " + destination.url("/file") +
+          "\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n"
+      }.use { origin ->
+        val connection = DownloadConnection.open(
+          url = origin.url("/model"),
+          authorization = "Bearer do-not-forward",
+          rangeStart = 1024L,
+        )
+        try {
+          assertEquals(400, connection.responseCode)
+        } finally {
+          connection.disconnect()
+        }
+        origin.await()
+        destination.await()
+        assertTrue(origin.requests.single().contains("Authorization: Bearer do-not-forward"))
+        assertFalse(destination.requests.single().contains("Authorization:"))
+        assertTrue(destination.requests.single().contains("Range: bytes=1024-"))
+      }
+    }
+  }
+
+  @Test
+  fun reportsMissingRedirectLocationInsteadOfTreatingHtmlAsModelFile() {
+    TestHttpServer(1) { _ ->
+      "HTTP/1.1 302 Found\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n"
+    }.use { server ->
+      val error = runCatching {
+        DownloadConnection.open(
+          url = server.url("/missing-location"),
+          authorization = null,
+          rangeStart = 0L,
+          connectTimeoutMs = 2_000,
+          readTimeoutMs = 2_000,
+        )
+      }.exceptionOrNull()
+      assertNotNull(error)
+      assertTrue(error!!.message.orEmpty().contains("without a redirect location"))
+      server.await()
+    }
+  }
+}
+
+private class TestHttpServer(
+  requestCount: Int,
+  private val response: (String) -> String,
+) : AutoCloseable {
+  private val server = ServerSocket(0, 8, java.net.InetAddress.getByName("127.0.0.1"))
+  val requests = CopyOnWriteArrayList<String>()
+  private val failure = arrayOfNulls<Throwable>(1)
+  private val worker = thread(start = true, name = "local-ai-http-test-server") {
+    try {
+      repeat(requestCount) {
+        server.accept().use { socket ->
+          socket.soTimeout = 3_000
+          val input = BufferedReader(
+            InputStreamReader(socket.getInputStream(), StandardCharsets.ISO_8859_1)
+          )
+          val request = buildString {
+            while (true) {
+              val line = input.readLine() ?: break
+              append(line).append('\\n')
+              if (line.isEmpty()) break
+            }
+          }
+          requests.add(request)
+          val payload = response(request).toByteArray(StandardCharsets.ISO_8859_1)
+          socket.getOutputStream().apply {
+            write(payload)
+            flush()
+          }
+        }
+      }
+    } catch (error: Throwable) {
+      failure[0] = error
+    }
+  }
+
+  fun url(path: String): String = "http://127.0.0.1:" + server.localPort + path
+
+  fun await() {
+    worker.join(TimeUnit.SECONDS.toMillis(5))
+    assertFalse("HTTP test server did not finish", worker.isAlive)
+    failure[0]?.let { throw AssertionError("HTTP test server failed", it) }
+  }
+
+  override fun close() {
+    runCatching { server.close() }
+    worker.join(TimeUnit.SECONDS.toMillis(1))
+  }
+}
+"""
+    test_source = test_source.replace(
+      """  }
+}
+
+private class TestHttpServer(""",
+      """  }
+
+  @Test
+  fun rejectsAnEmptyDownloadUrl() {
+    val error = runCatching {
+      DownloadConnection.open("", authorization = null, rangeStart = 0L)
+    }.exceptionOrNull()
+    assertNotNull(error)
+  }
+
+  @Test
+  fun reportsOfflineConnectionFailure() {
+    val reserved = ServerSocket(0)
+    val unusedPort = reserved.localPort
+    reserved.close()
+    val error = runCatching {
+      DownloadConnection.open(
+        url = "http://127.0.0.1:" + unusedPort + "/model",
+        authorization = null,
+        rangeStart = 0L,
+        connectTimeoutMs = 500,
+        readTimeoutMs = 500,
+      )
+    }.exceptionOrNull()
+    assertNotNull(error)
+  }
+}
+
+private class TestHttpServer(""",
+      1,
+    )
+    write(APP / "src/test/java/com/mouhamed/localai/worker/DownloadConnectionTest.kt", test_source)
+
+
+
 def main() -> None:
     replace_in_text_tree()
     move_java_package_roots()
@@ -3763,6 +4207,7 @@ def main() -> None:
     apply_reviewed_locale_fixes()
     brand_home_title()
     patch_json_fetch_timeout()
+    patch_model_download_redirects()
     update_settings()
     restyle_settings_ui()
     polish_settings_screen()
