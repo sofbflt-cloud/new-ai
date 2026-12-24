@@ -130,6 +130,24 @@ jobs:
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "sdkVersion:'31'"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "targetSdkVersion:'37'"
 
+      - name: Enable KVM permissions for Android emulator
+        shell: bash
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo chmod 666 /dev/kvm
+            ls -l /dev/kvm
+            if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+              echo "KVM is readable and writable; emulator hardware acceleration is available."
+            else
+              echo "::warning::KVM permissions are unavailable; emulator may fall back to slower TCG."
+            fi
+          else
+            echo "::warning::/dev/kvm is not present; emulator may fall back to slower TCG."
+          fi
+
       - name: Install APK on Android 14 emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
