@@ -644,7 +644,7 @@ if (!localAiKeyStoreBase64.isNullOrBlank()) {
     ?: error("LOCAL_AI_KEY_PASSWORD is required")
   val localAiStoreFile = layout.buildDirectory.file("local-ai-upload.jks").get().asFile
   localAiStoreFile.parentFile.mkdirs()
-  localAiStoreFile.writeBytes(java.util.Base64.getDecoder().decode(localAiKeyStoreBase64))
+  localAiStoreFile.writeBytes(Base64.getDecoder().decode(localAiKeyStoreBase64))
   android {
     signingConfigs {
       create("localAiUpload") {
@@ -665,6 +665,11 @@ if (!localAiKeyStoreBase64.isNullOrBlank()) {
   }
 }
 """
+    if "import java.util.Base64" not in gradle:
+        gradle = gradle.replace(
+            "import org.jetbrains.kotlin.gradle.dsl.JvmTarget",
+            "import java.util.Base64\\n\\nimport org.jetbrains.kotlin.gradle.dsl.JvmTarget",
+        )
     write(gradle_path, gradle)
 
     config_path = APP / "src/main/java/com/mouhamed/localai/common/ProjectConfig.kt"
