@@ -410,16 +410,16 @@ private fun IntroText(enableAnimation: Boolean) {
 def update_settings() -> None:
     path = APP / "src/main/java/com/mouhamed/localai/ui/home/SettingsDialog.kt"
     text = read(path)
-    text = text.replace("import android.app.UiModeManager\\n", "import android.app.Activity\\nimport android.app.UiModeManager\\n")
-    text = text.replace("import android.content.Intent\\n", "")
-    text = text.replace("import androidx.compose.foundation.clickable\\n", "import androidx.compose.foundation.clickable\\nimport androidx.compose.foundation.BorderStroke\\n")
-    text = text.replace("import androidx.compose.material.icons.rounded.CheckCircle\\n", "import androidx.compose.material.icons.rounded.CheckCircle\\nimport androidx.compose.material.icons.outlined.Send\\n")
-    text = text.replace("import com.google.android.gms.oss.licenses.OssLicensesMenuActivity\\n", "")
-    text = text.replace("import com.mouhamed.localai.BuildConfig\\n", "import com.mouhamed.localai.AppLanguage\\nimport com.mouhamed.localai.BuildConfig\\n")
-    text = text.replace("import com.mouhamed.localai.ui.common.tos.AppTosDialog\\n", "")
-    text = text.replace("  var showTos by remember { mutableStateOf(false) }\\n", "")
-    text = text.replace(") {\\n  var selectedTheme by remember", ") {\\n  val context = LocalContext.current\\n  var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }\\n  var selectedTheme by remember")
-    text = text.replace("          val context = LocalContext.current\\n", "")
+    text = text.replace("import android.app.UiModeManager\n", "import android.app.Activity\nimport android.app.UiModeManager\n")
+    text = text.replace("import android.content.Intent\n", "")
+    text = text.replace("import androidx.compose.foundation.clickable\n", "import androidx.compose.foundation.clickable\nimport androidx.compose.foundation.BorderStroke\n")
+    text = text.replace("import androidx.compose.material.icons.rounded.CheckCircle\n", "import androidx.compose.material.icons.rounded.CheckCircle\nimport androidx.compose.material.icons.outlined.Send\n")
+    text = text.replace("import com.google.android.gms.oss.licenses.OssLicensesMenuActivity\n", "")
+    text = text.replace("import com.mouhamed.localai.BuildConfig\n", "import com.mouhamed.localai.AppLanguage\nimport com.mouhamed.localai.BuildConfig\n")
+    text = text.replace("import com.mouhamed.localai.ui.common.tos.AppTosDialog\n", "")
+    text = text.replace("  var showTos by remember { mutableStateOf(false) }\n", "")
+    text = text.replace(") {\n  var selectedTheme by remember", ") {\n  val context = LocalContext.current\n  var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }\n  var selectedTheme by remember")
+    text = text.replace("          val context = LocalContext.current\n", "")
 
     if "import androidx.compose.ui.window.DialogProperties" not in text:
         text = text.replace(
@@ -576,10 +576,15 @@ def update_settings() -> None:
     if remove_start < 0 or button_row < 0 or remove_end < 0:
         raise RuntimeError("Settings license and terms sections were not found")
     text = text[:remove_start] + text[remove_end:]
-    text = re.sub(r"\\n  if \\(showTos\\) \\{\\n    AppTosDialog.*?\\n  \\}\\n", "\\n", text, flags=re.S)
+    tos_start = text.find("  if (showTos) {")
+    if tos_start >= 0:
+        tos_end = text.find("\n}\n\n@StringRes", tos_start)
+        if tos_end < 0:
+            raise RuntimeError("Old terms dialog block could not be removed")
+        text = text[:tos_start] + text[tos_end + 1:]
     text = text.replace(
         "Button(onClick = { onDismissed() }) { Text(stringResource(R.string.close)) }",
-        "OutlinedButton(\\n            onClick = { onDismissed() },\\n            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),\\n            shape = RoundedCornerShape(12.dp),\\n          ) { Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold) }",
+        "OutlinedButton(\n            onClick = { onDismissed() },\n            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),\n            shape = RoundedCornerShape(12.dp),\n          ) { Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold) }",
     )
     write(path, text)
 
